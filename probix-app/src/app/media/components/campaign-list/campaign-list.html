@@ -1,0 +1,208 @@
+<div class="card">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+            <div class="text-2xl font-semibold">Ad Campaigns</div>
+            <div class="text-muted-color">Ads are made in Meta Ads Manager. Here you see which ones are delivering and what they cost and bring in.</div>
+        </div>
+        <div class="flex gap-2">
+            @if (canWrite()) {
+            <p-button label="Sync from Meta" icon="pi pi-sync" severity="secondary" [outlined]="true" [loading]="busy" [disabled]="!metaReady()"
+                [pTooltip]="metaReady() ? 'Read every ad of the Meta ad account now' : 'Meta access is not configured on the server'" (onClick)="syncAll()" />
+            <p-button label="Plan campaign" icon="pi pi-plus" (onClick)="newCampaign()" />
+            }
+        </div>
+    </div>
+
+    @if (metaConfig.value()?.data; as cfg) {
+    @if (cfg.missing.length) {
+    <p-message severity="warn" class="mb-3">
+        Meta isn't fully connected. Ask the server admin to set: <b>{{ cfg.missing.join(', ') }}</b>. Until then ads and numbers aren't imported.
+    </p-message>
+    }
+    }
+
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-4">
+        @for (t of tabs; track t.value) {
+        <button type="button" class="text-left p-3 rounded border cursor-pointer transition-colors"
+            [ngClass]="view() === t.value ? 'border-primary bg-primary-50 dark:bg-primary-900/20' : 'border-surface-200 dark:border-surface-700 hover:bg-surface-50 dark:hover:bg-surface-800'"
+            (click)="view.set(t.value)">
+            <div class="text-sm text-muted-color"><i [class]="t.icon" class="mr-1"></i>{{ t.label }}</div>
+            <div class="text-2xl font-semibold" [ngClass]="t.cls">{{ counts.value()?.data?.[t.value] ?? '–' }}</div>
+        </button>
+        }
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="text-sm text-muted-color">
+            @switch (view()) {
+            @case ('live') { Ads Meta is delivering right now. }
+            @case ('attention') { Rejected by Meta, with problems, in review or waiting for billing. Fix these in Ads Manager. }
+            @case ('paused') { Switched off in Ads Manager (the ad, its ad set or its campaign). }
+            @case ('unlinked') { Live ads not yet attached to a property. }
+            @case ('planned') { Plans prepared here, before the ad exists in Meta. }
+            @case ('ended') { Finished, archived or cancelled. }
+            }
+        </div>
+        <div class="flex items-center gap-2">
+            <p-iconfield>
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text" placeholder="Name, PI code, ad id, area" (input)="onSearch($any($event.target).value)" />
+            </p-iconfield>
+            <p-button icon="pi pi-refresh" [text]="true" [rounded]="true" pTooltip="Refresh" (onClick)="campaigns.reload(); counts.reload()" />
+        </div>
+    </div>
+
+    @if (campaigns.error()) {
+    <p-message severity="error">Couldn't load campaigns.</p-message>
+    } @else if (campaigns.isLoading() && !campaigns.value()) {
+    <div class="flex flex-col gap-3">
+        @for (i of [1, 2, 3]; track i) { <p-skeleton height="3rem" /> }
+    </div>
+    } @else {
+    <p-table [value]="campaigns.value()?.data ?? []" dataKey="id" [rowHover]="true" [paginator]="(campaigns.value()?.data?.length ?? 0) > 20"
+        [rows]="20" [tableStyle]="{ 'min-width': '72rem' }">
+        <ng-template #header>
+            <tr>
+                <th style="min-width: 14rem">Campaign</th>
+                <th>Property</th>
+                <th>Budget</th>
+                <th>Status</th>
+                <th class="text-right">Spend</th>
+                <th class="text-right">Clicks</th>
+                <th class="text-right">Queries / Leads</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-c>
+            <tr>
+                <td>
+                    <a class="cursor-pointer font-semibold text-primary hover:underline" (click)="openPerformance(c.id)">{{ c.name }}</a>
+                    @if (c.leadGoal === 2) { <span class="ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-300 align-middle">Owners</span> }
+                    <div class="text-xs text-muted-color">
+                        {{ objective(c)?.label }}@if (c.cta) { · CTA {{ c.cta }} }
+                    </div>
+                    @if (c.metaCampaignName) { <div class="text-xs text-muted-color truncate max-w-64" [pTooltip]="c.metaCampaignName">{{ c.metaCampaignName }}</div> }
+                    @if (c.metaAdId) { <div class="text-xs text-muted-color">Ad {{ c.metaAdId }}</div> }
+                </td>
+                <td>
+                    @if (c.piCode || c.road) {
+                    <div class="font-medium">{{ c.piCode }}</div>
+                    <div class="text-xs text-muted-color">{{ c.road }}, {{ c.areaName }}</div>
+                    } @else {
+                    <span class="text-xs text-orange-500">Not attached</span>
+                    }
+                </td>
+                <td>
+                    @if (c.budgetAmount) {
+                    {{ c.budgetAmount | currency: currencyOf(c) : 'symbol' : '1.0-2' }}
+                    <div class="text-xs text-muted-color">{{ c.budgetType === budgetTypeEnum.Daily ? 'per day' : 'lifetime' }}@if (bdt(c.budgetAmount); as b) { · ≈ {{ b | currency: 'BDT' : 'code' : '1.0-0' }} }</div>
+                    } @else { <span class="text-muted-color">—</span> }
+                </td>
+                <td>
+                    @if (delivery(c); as d) {
+                    <p-tag [value]="d.label" [severity]="d.severity" [icon]="d.icon" [pTooltip]="d.hint" />
+                    } @else {
+                    <p-tag [value]="status(c)?.label" [severity]="status(c)?.severity" [icon]="status(c)?.icon" />
+                    }
+                    @if (c.lastError) {
+                    <div class="text-xs text-red-500 mt-1 max-w-56 truncate" [pTooltip]="c.lastError">{{ c.lastError }}</div>
+                    }
+                </td>
+                <td class="text-right">
+                    {{ c.spend | currency: currencyOf(c) : 'symbol' : '1.0-2' }}
+                    @if (bdt(c.spend); as b) { <div class="text-xs text-muted-color">≈ {{ b | currency: 'BDT' : 'code' : '1.0-0' }}</div> }
+                </td>
+                <td class="text-right">
+                    {{ c.linkClicks | number }}
+                    <div class="text-xs text-muted-color">{{ c.clicks | number }} all</div>
+                </td>
+                <td class="text-right">
+                    <span pTooltip="Form submissions received from this ad (people who filled the form)">{{ c.queries | number }} {{ c.queries === 1 ? 'query' : 'queries' }}</span>
+                    <div class="text-xs text-muted-color" pTooltip="Queries a sales person took over after follow-up">{{ c.crmLeads | number }} {{ c.crmLeads === 1 ? 'lead' : 'leads' }}</div>
+                </td>
+                <td class="text-right whitespace-nowrap">
+                    <p-button icon="pi pi-chart-line" [rounded]="true" [text]="true" pTooltip="Performance" (onClick)="openPerformance(c.id)" />
+                    @if (canWrite()) {
+                    @if (c.source === 'plan' && !c.metaAdId && c.status !== statusEnum.Cancelled) {
+                    <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" pTooltip="Edit plan" (onClick)="edit(c)" />
+                    <p-button icon="pi pi-link" [rounded]="true" [text]="true" severity="success" pTooltip="Link the Meta ad made for this plan" (onClick)="openLinkAd(c)" />
+                    <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" pTooltip="Cancel plan" (onClick)="askCancel(c)" />
+                    }
+                    @if (canChoosePerson() && c.metaAdId) {
+                    <p-button icon="pi pi-user-edit" [rounded]="true" [text]="true" severity="secondary" pTooltip="Form query settings: who follows up, and what a lead from this ad is" (onClick)="openFollowUp(c)" />
+                    }
+                    @if (c.source === 'meta' && !c.productId) {
+                    <p-button icon="pi pi-home" [rounded]="true" [text]="true" severity="success" pTooltip="Attach to a property" (onClick)="openAttach(c)" />
+                    }
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr><td colspan="8" class="text-center text-muted-color py-10">
+                <i class="pi pi-inbox text-3xl mb-2 block"></i>
+                {{ emptyText[view()] }}
+            </td></tr>
+        </ng-template>
+    </p-table>
+    }
+    <p-confirmdialog [style]="{ width: '28rem', 'max-width': '95vw' }" />
+</div>
+
+<p-dialog [header]="linkPlan ? 'Link the Meta ad' : 'Attach to a property'" [modal]="true" [visible]="!!linkPlan || !!attachAd"
+    (visibleChange)="!$event && closePick()" [style]="{ width: '34rem', 'max-width': '95vw' }">
+    <div class="flex flex-col gap-3">
+        @if (linkPlan) {
+        <p class="m-0 text-muted-color">Pick the ad created in Meta for “{{ linkPlan.name }}”. Its status and numbers then follow the plan.</p>
+        <p-select fluid [(ngModel)]="pickId" [options]="adOptions()" optionLabel="label" optionValue="id" [filter]="true" filterBy="label"
+            placeholder="Imported Meta ad" emptyMessage="No unattached Meta ad. Press “Sync from Meta” first." appendTo="body" [invalid]="pickSubmitted && !pickId" />
+        } @else if (attachAd) {
+        <p class="m-0 text-muted-color">Pick the property “{{ attachAd.name }}” advertises, so its queries, leads and cost show on that property. Type a PI code, house, road or area to search every property.</p>
+        <p-select fluid [(ngModel)]="pickId" [options]="propertyOptions()" optionLabel="label" optionValue="id" [filter]="true" filterBy="label" [resetFilterOnHide]="true"
+            (onFilter)="onPropertyFilter($event.filter)" placeholder="Search a property" emptyMessage="No property matches" emptyFilterMessage="No property matches"
+            appendTo="body" [invalid]="pickSubmitted && !pickId" />
+        }
+    </div>
+    <ng-template #footer>
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="closePick()" />
+        <p-button label="Save" icon="pi pi-check" [loading]="busy" (onClick)="confirmPick()" />
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Lead form settings" [modal]="true" [visible]="!!followTarget" (visibleChange)="!$event && (followTarget = null)"
+    [style]="{ width: '32rem', 'max-width': '95vw' }">
+    @if (followTarget) {
+    <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+            <label class="font-semibold text-sm">What does this ad collect?</label>
+            <p-selectbutton [(ngModel)]="leadGoal" [options]="goalOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" />
+            @if (leadGoal === 2) {
+            <p class="m-0 text-xs text-muted-color">People who fill this form want to list a property. They go to <strong>Owner Follow-up</strong>: the call center phones them, then sends the genuine ones to a product person to add the property. Applies to forms filled from now on.</p>
+            } @else {
+            <p class="m-0 text-xs text-muted-color">People who fill this form want to buy or rent. They go to <strong>Form Queries</strong>, and the call center makes a lead for a sales person.</p>
+            }
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label class="font-semibold text-sm">Who follows up</label>
+            <p class="m-0 text-xs text-muted-color">Pick one or more people in the call center to follow up people who fill the lead form of “{{ followTarget.name }}”. Each new query goes to the least busy of them. Leave empty for anyone. The deadline follows the office-time limit in Settings.</p>
+            <p-multiselect fluid [(ngModel)]="followPersonIds" [options]="followOptions()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name"
+                placeholder="Anyone (least busy first)" display="chip" [showClear]="true" appendTo="body" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label class="font-semibold text-sm">{{ leadGoal === 2 ? 'What owners from this ad usually list' : 'What a lead from this ad is' }}</label>
+            <p class="m-0 text-xs text-muted-color">@if (leadGoal === 2) { Pre-filled on every owner submission of this ad (optional): the call center can still change it. } @else { Used when the call center makes a lead from a query of this ad. It is never guessed from the form — until it is set (or the ad has a property), a lead can't be made. }</p>
+            <p-select fluid [(ngModel)]="leadPurpose" (onChange)="onLeadPurposeChange()" [options]="leadPurposeOptions" optionLabel="label" optionValue="value" appendTo="body" placeholder="Purpose" />
+            @if (leadPurpose > 0) {
+            <p-select fluid [(ngModel)]="leadTypeId" [options]="leadTypeOptions()" optionLabel="name" optionValue="id" appendTo="body" placeholder="Property type" />
+            <p-select fluid [(ngModel)]="leadAreaId" [options]="leadAreaOptions()" optionLabel="name" optionValue="id" appendTo="body" placeholder="Area" />
+            }
+        </div>
+    </div>
+    }
+    <ng-template #footer>
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="followTarget = null" />
+        <p-button label="Save" icon="pi pi-check" [loading]="busy" (onClick)="saveFollowUp()" />
+    </ng-template>
+</p-dialog>

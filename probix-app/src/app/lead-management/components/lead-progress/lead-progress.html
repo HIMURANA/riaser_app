@@ -1,0 +1,168 @@
+<p-dialog header="{{title}}" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    <form [formGroup]="leadForm">
+        @if(status == leadActivityStatus.Prospect) {
+        <p-table #dt [value]="schedules" dataKey="id" stripedRows [rowHover]="true" styleClass="p-datatable-sm p-datatable-gridlines rounded-xl overflow-hidden shadow-sm">
+            <!-- Header (only when data exists) -->
+            <ng-template pTemplate="header">
+                @if (schedules?.length) {
+                <tr class="bg-gray-50">
+                    <th class="text-left text-sm font-semibold text-gray-600 w-30">Visited By</th>
+                    <th class="text-left text-sm font-semibold text-gray-600 w-30">Visited At</th>
+                    <th class="text-left text-sm font-semibold text-gray-600">Client Feedback</th>
+                </tr>
+                }
+            </ng-template>
+
+            <!-- Body -->
+            <ng-template pTemplate="body" let-schedule>
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td>
+                        <p-tag [value]="users | userName:schedule?.createdBy " severity="success"> </p-tag>
+                    </td>
+                    <td class="py-3">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-sm font-medium text-gray-800"> {{ schedule.completedDate | date: 'dd MMM yyyy' }} </span>
+                            <span class="text-xs text-gray-500 flex items-center gap-1">
+                                <i class="pi pi-clock text-[10px]"></i>
+                                {{ schedule.completedDate | date: 'hh:mm a' }}
+                            </span>
+                        </div>
+                    </td>
+
+                    <td class="py-3">
+                        <p class="text-sm text-gray-700 leading-relaxed">{{ schedule.completedNote || '—' }}</p>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <!-- Empty State -->
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="2" class="py-10 text-center">
+                        <div class="flex flex-col items-center gap-2 text-amber-500">
+                            <i class="pi pi-exclamation-triangle text-3xl"></i>
+
+                            <span class="text-sm font-semibold"> Property visit not completed yet </span>
+
+                            <span class="text-xs text-gray-500 text-center max-w-xs">
+                                You must complete at least one property visit before changing the lead status from
+                                <strong>KYC</strong> to <strong>Prospect</strong>.
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+
+        @if (schedules?.length) {
+        <div class="grid grid-cols-1 gap-4 mt-4">
+            <div>
+                <textarea id="remarks" class="w-full" pTextarea formControlName="remarks" pSize="small" placeholder="Write the client’s latest feedback or remarks" [rows]="6"></textarea>
+            </div>
+        </div>
+        }} @if(status == leadActivityStatus.HighProspect) {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div class="mb-4">
+                <label class="block mb-1 text-md">Price Matched</label>
+                <p-selectButton class="custom-select-box" formControlName="priceMatch" [invalid]="isInvalid('priceMatch')" [options]="priceMatchOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+                @if (isInvalid('priceMatch')) {
+                <div class="block mt-2">
+                    @if(priceMatchControl.hasError('required')){
+                    <p-message severity="error" size="small" variant="simple">Price Match is required</p-message>
+                    }
+                </div>
+                }
+            </div>
+            <div class="mb-4">
+                <label class="block mb-1 text-md">Offered Price</label>
+                <p-inputnumber class="w-full mr-1" formControlName="offeredPrice" [invalid]="isInvalid('offeredPrice')" placeholder="Offered Price" />
+                @if (isInvalid('offeredPrice')) {
+                <div class="block mt-2">
+                    @if(offeredPriceControl.hasError('required')){
+                    <p-message severity="error" size="small" variant="simple">Offered Price is required</p-message>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 mt-4">
+            <div>
+                <textarea id="remarks" class="w-full" pTextarea formControlName="remarks" pSize="small" placeholder="Write the client’s latest feedback or remarks" [rows]="6"></textarea>
+            </div>
+        </div>
+        } @if(status == leadActivityStatus.Token || status == leadActivityStatus.Registration) {
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div class="mb-4">
+                <label class="block mb-1 text-md">Date</label>
+                <p-datepicker formControlName="activityAt" appendTo="body" dateFormat="dd/mm/yy" [invalid]="isInvalid('activityAt')" />
+                @if (isInvalid('activityAt')) {
+                <div class="block mt-2">
+                    @if(activityAtControl.hasError('required')){
+                    <p-message severity="error" size="small" variant="simple">Date is required</p-message>
+                    }
+                </div>
+                }
+            </div>
+            @if(status == leadActivityStatus.Token){
+            <div class="mb-4">
+                <label class="block mb-1 text-md">Token Amount</label>
+                <p-inputnumber class="w-full mr-1" formControlName="tokenAmount" [invalid]="isInvalid('tokenAmount')" [min]="0" placeholder="Token amount" />
+                @if (isInvalid('tokenAmount')) {
+                <div class="block mt-2">
+                    <p-message severity="error" size="small" variant="simple">Token amount must be more than 0</p-message>
+                </div>
+                }
+            </div>
+            }
+            @if(status == leadActivityStatus.Registration){
+            <div class="mb-4">
+                <label class="block mb-1 text-md">Registration Amount</label>
+                <p-inputnumber class="w-full mr-1" formControlName="registrationAmount" [invalid]="isInvalid('registrationAmount')" [min]="0" placeholder="Registration amount" />
+                @if (isInvalid('registrationAmount')) {
+                <div class="block mt-2"><p-message severity="error" size="small" variant="simple">Registration amount must be more than 0</p-message></div>
+                }
+            </div>
+            <div class="mb-4">
+                <label class="block mb-1 text-md">Commission Amount</label>
+                <p-inputnumber class="w-full mr-1" formControlName="commissionAmount" [invalid]="isInvalid('commissionAmount')" [min]="0" placeholder="Commission amount" />
+                @if (isInvalid('commissionAmount')) {
+                <div class="block mt-2"><p-message severity="error" size="small" variant="simple">Commission amount is required (0 or more)</p-message></div>
+                }
+            </div>
+            }
+            <div class="mb-4 md:col-span-2">
+                <label class="block mb-1 text-md">{{ status == leadActivityStatus.Token ? 'Token for which product?' : 'Which product was registered?' }}</label>
+                <app-product-picker formControlName="productId" [multiple]="false" scope="listed" [detailed]="true" placeholder="Search by PI code, address or size (sqft)" [invalid]="!!isInvalid('productId')" />
+                @if (isInvalid('productId')) {
+                <div class="block mt-2"><p-message severity="error" size="small" variant="simple">Choose the product</p-message></div>
+                }
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 mt-4">
+            <div>
+                <textarea id="remarks" class="w-full" pTextarea formControlName="remarks" pSize="small" placeholder="Write the client’s latest feedback or remarks" [rows]="12"></textarea>
+            </div>
+        </div>
+        }
+    </form>
+
+    @if (needsNextFollowUp) {
+    <next-follow-up [form]="nextGroup" [stepName]="stepName" [submitted]="formSubmitted" />
+    } @else {
+    <div class="rounded-2xl border border-green-300/60 bg-green-500/10 p-4 mt-4 text-sm">
+        <p class="m-0 font-semibold flex items-center gap-2"><i class="pi pi-flag text-green-600"></i> This is the last step</p>
+        <p class="m-0 mt-1 text-muted-color">When you save, all open follow-ups of this lead are marked <strong>done</strong>. No new follow-up is needed.</p>
+    </div>
+    }
+
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onCancel()" />
+            <p-button class="mt-4" iconPos="right" [loading]="isLoading" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSave()" />
+        </div>
+    </ng-template>
+</p-dialog>

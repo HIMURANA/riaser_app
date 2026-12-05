@@ -1,0 +1,279 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex items-start gap-3">
+        <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" ariaLabel="Back" (onClick)="cancel()"></p-button>
+        <span class="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary shrink-0"><i [class]="isEdit() ? 'pi pi-user-edit text-xl' : 'pi pi-user-plus text-xl'"></i></span>
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold m-0">{{ isEdit() ? 'Edit candidate' : 'Add candidate' }}</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">{{ isEdit() ? 'Correct or complete this person\'s details, then save.' : 'Add someone who did not apply through email or the website. Upload their CV and the details fill in for you.' }}</p>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="card !mb-0 flex flex-col gap-3">
+        <p-skeleton height="2.5rem"></p-skeleton>
+        <p-skeleton height="2.5rem"></p-skeleton>
+        <p-skeleton height="8rem"></p-skeleton>
+    </div>
+    } @else {
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+        <!-- ===== Main column ===== -->
+        <div class="xl:col-span-2 flex flex-col gap-5">
+            <!-- CV upload (new candidates) -->
+            @if (!isEdit()) {
+            <section class="card !mb-0 flex flex-col gap-4">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-violet-500/10 text-violet-600 shrink-0"><i class="pi pi-file-import"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Step 1 · Start from a CV <span class="text-xs font-normal text-muted-color">(optional)</span></h2>
+                        <p class="m-0 text-sm text-muted-color">Upload the CV and the form below fills in automatically. You can then correct anything before saving.</p>
+                    </div>
+                </header>
+
+                @if (cv(); as attached) {
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-green-300 bg-green-50 dark:bg-green-500/10 dark:border-green-500/40 px-4 py-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i class="pi pi-file text-2xl text-green-600"></i>
+                        <div class="min-w-0">
+                            <p class="m-0 font-medium truncate">{{ attached.cv_original_name }}</p>
+                            <p class="m-0 text-xs text-muted-color">Attached · it will be saved with the candidate</p>
+                        </div>
+                    </div>
+                    <p-button icon="pi pi-times" [text]="true" [rounded]="true" severity="secondary" ariaLabel="Remove CV" (onClick)="removeCv()"></p-button>
+                </div>
+                } @else {
+                <label
+                    class="flex flex-col items-center justify-center gap-2 text-center rounded-lg border-2 border-dashed px-4 py-10 cursor-pointer transition-colors"
+                    [class.border-primary]="dragging()"
+                    [class.border-surface-300]="!dragging()"
+                    (dragover)="onDragOver($event)"
+                    (dragleave)="dragging.set(false)"
+                    (drop)="onDrop($event)"
+                >
+                    @if (reading()) {
+                    <p-progressSpinner [style]="{ width: '2.5rem', height: '2.5rem' }" strokeWidth="5"></p-progressSpinner>
+                    <span class="font-medium">Reading the CV…</span>
+                    <span class="text-xs text-muted-color">This usually takes a few seconds.</span>
+                    } @else {
+                    <i class="pi pi-cloud-upload text-4xl text-muted-color"></i>
+                    <span class="font-medium">Drop a CV here or <span class="text-primary underline">browse your files</span></span>
+                    <span class="text-xs text-muted-color">PDF, DOCX, JPG or PNG · up to 5 MB</span>
+                    }
+                    <input type="file" class="hidden" [accept]="acceptedTypes" (change)="onFileInput($event)" [disabled]="reading()" />
+                </label>
+                } @if (aiNote(); as note) {
+                <p class="m-0 text-sm flex items-start gap-2 text-muted-color"><i class="pi pi-sparkles mt-1 text-primary"></i><span>{{ note }}</span></p>
+                }
+            </section>
+            }
+
+            <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-5">
+                <!-- Contact -->
+                <section class="card !mb-0 flex flex-col gap-5">
+                    <header class="flex items-start gap-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary shrink-0"><i class="pi pi-user"></i></span>
+                        <div>
+                            <h2 class="text-lg font-semibold m-0">{{ isEdit() ? 'Candidate' : 'Step 2 · Candidate' }}</h2>
+                            <p class="m-0 text-sm text-muted-color">Who they are and how to reach them. A name and an email or phone are required.</p>
+                        </div>
+                    </header>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="name" class="font-medium">Full name <span class="text-red-500">*</span></label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-user" />
+                            <input pInputText id="name" formControlName="name" class="w-full" placeholder="e.g. Rahim Uddin" />
+                        </p-iconfield>
+                        @if (showError('name')) {
+                        <small class="text-red-500">Name is required.</small>
+                        }
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="flex flex-col gap-2">
+                            <label for="email" class="font-medium">Email</label>
+                            <p-iconfield>
+                                <p-inputicon class="pi pi-envelope" />
+                                <input pInputText id="email" type="email" formControlName="email" class="w-full" placeholder="name@example.com" />
+                            </p-iconfield>
+                            @if (showError('email')) {
+                            <small class="text-red-500">Enter a valid email address.</small>
+                            } @else {
+                            <small class="text-muted-color">Used to send interview invitations and letters.</small>
+                            }
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="phone" class="font-medium">Phone</label>
+                            <p-iconfield>
+                                <p-inputicon class="pi pi-phone" />
+                                <input pInputText id="phone" formControlName="phone" class="w-full" placeholder="01XXXXXXXXX" />
+                            </p-iconfield>
+                            <small class="text-muted-color">Used for WhatsApp messages and calls.</small>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="font-medium"><i class="pi pi-megaphone text-muted-color mr-2"></i>Applying for</label>
+                        <p-select
+                            formControlName="job_circular_id"
+                            [options]="circularOptions()"
+                            optionLabel="label"
+                            optionValue="id"
+                            placeholder="Not linked to a job circular"
+                            [showClear]="true"
+                            [filter]="true"
+                            filterBy="label"
+                            class="w-full"
+                        ></p-select>
+                        <small class="text-muted-color">Choose the job they applied for. This is needed to start the hiring process (tests and interviews).</small>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="address" class="font-medium">Address</label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-map-marker" />
+                            <input pInputText id="address" formControlName="address" class="w-full" />
+                        </p-iconfield>
+                    </div>
+                </section>
+
+                <!-- Professional -->
+                <section class="card !mb-0 flex flex-col gap-5">
+                    <header class="flex items-start gap-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-full bg-sky-500/10 text-sky-600 shrink-0"><i class="pi pi-briefcase"></i></span>
+                        <div>
+                            <h2 class="text-lg font-semibold m-0">{{ isEdit() ? 'Professional background' : 'Step 3 · Professional background' }}</h2>
+                            <p class="m-0 text-sm text-muted-color">Experience, pay and skills. All optional — fill in what you know.</p>
+                        </div>
+                    </header>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="flex flex-col gap-2">
+                            <label for="current_position" class="font-medium">Current / last position</label>
+                            <p-iconfield>
+                                <p-inputicon class="pi pi-id-card" />
+                                <input pInputText id="current_position" formControlName="current_position" class="w-full" />
+                            </p-iconfield>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="current_company" class="font-medium">Current / last company</label>
+                            <p-iconfield>
+                                <p-inputicon class="pi pi-building" />
+                                <input pInputText id="current_company" formControlName="current_company" class="w-full" />
+                            </p-iconfield>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="experience_years" class="font-medium"><i class="pi pi-chart-line text-muted-color mr-2"></i>Experience (years)</label>
+                            <p-inputnumber inputId="experience_years" formControlName="experience_years" [min]="0" [max]="60" [minFractionDigits]="0" [maxFractionDigits]="1" class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="education" class="font-medium">Education</label>
+                            <p-iconfield>
+                                <p-inputicon class="pi pi-graduation-cap" />
+                                <input pInputText id="education" formControlName="education" class="w-full" />
+                            </p-iconfield>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="current_salary" class="font-medium"><i class="pi pi-wallet text-muted-color mr-2"></i>Current salary (per month)</label>
+                            <p-inputnumber inputId="current_salary" formControlName="current_salary" [min]="0" prefix="৳ " class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="expected_salary" class="font-medium"><i class="pi pi-money-bill text-muted-color mr-2"></i>Expected salary (per month)</label>
+                            <p-inputnumber inputId="expected_salary" formControlName="expected_salary" [min]="0" prefix="৳ " class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="skills" class="font-medium">Skills</label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-tags" />
+                            <input pInputText id="skills" formControlName="skills" class="w-full" placeholder="Sales, MS Excel, Negotiation" />
+                        </p-iconfield>
+                        <small class="text-muted-color">Separate skills with commas.</small>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="summary" class="font-medium"><i class="pi pi-align-left text-muted-color mr-2"></i>Summary</label>
+                        <textarea pTextarea id="summary" formControlName="summary" rows="3" [autoResize]="true" class="w-full" placeholder="A short description of their background"></textarea>
+                    </div>
+                </section>
+
+                <!-- Notes -->
+                <section class="card !mb-0 flex flex-col gap-5">
+                    <header class="flex items-start gap-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-full bg-amber-500/10 text-amber-600 shrink-0"><i class="pi pi-comment"></i></span>
+                        <div>
+                            <h2 class="text-lg font-semibold m-0">{{ isEdit() ? 'Notes' : 'Step 4 · Notes' }}</h2>
+                            <p class="m-0 text-sm text-muted-color">The candidate's own message, and private notes for the hiring team.</p>
+                        </div>
+                    </header>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="flex flex-col gap-2">
+                            <label for="cover_letter" class="font-medium"><i class="pi pi-envelope text-muted-color mr-2"></i>Cover letter / message</label>
+                            <textarea pTextarea id="cover_letter" formControlName="cover_letter" rows="4" [autoResize]="true" class="w-full"></textarea>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="notes" class="font-medium"><i class="pi pi-lock text-muted-color mr-2"></i>Internal notes</label>
+                            <textarea pTextarea id="notes" formControlName="notes" rows="4" [autoResize]="true" class="w-full" placeholder="Never shown to the candidate"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                @if (duplicateId()) {
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/40 px-4 py-3">
+                    <span class="text-sm"><i class="pi pi-exclamation-triangle text-amber-500 mr-2"></i>This person is already in the candidate list for the same position.</span>
+                    <p-button label="Open existing" size="small" severity="secondary" [outlined]="true" (onClick)="openDuplicate()"></p-button>
+                </div>
+                }
+
+                <!-- Actions -->
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                    <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" (onClick)="cancel()" [disabled]="saving()" styleClass="w-full sm:w-auto"></p-button>
+                    <p-button type="submit" [label]="isEdit() ? 'Save changes' : 'Add candidate'" icon="pi pi-save" [loading]="saving()" [disabled]="reading()" styleClass="w-full sm:w-auto"></p-button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===== Side panel: instructions ===== -->
+        <aside class="flex flex-col gap-5 xl:sticky xl:top-4">
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-1 flex items-center gap-2"><i class="pi pi-list-check text-primary"></i> Before you save</h2>
+                <p class="text-muted-color text-xs mt-0 mb-3">Only these are required.</p>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3">
+                    @for (item of requirements(); track item.label) {
+                    <li class="flex items-start gap-3 text-sm">
+                        <i [class]="item.done ? 'pi pi-check-circle text-green-600 mt-0.5' : 'pi pi-circle text-amber-500 mt-0.5'"></i>
+                        <span>{{ item.label }}</span>
+                    </li>
+                    }
+                </ul>
+            </section>
+
+            @if (!isEdit()) {
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-map text-primary"></i> How adding works</h2>
+                <ol class="m-0 pl-5 text-sm leading-relaxed flex flex-col gap-2">
+                    <li><strong>Upload a CV</strong> (optional). The system reads it and fills the form.</li>
+                    <li><strong>Check the details.</strong> Correct anything that looks wrong — nothing is saved yet.</li>
+                    <li><strong>Choose the job</strong> they applied for, so you can run the hiring process.</li>
+                    <li><strong>Press Add candidate.</strong> They appear in the Candidates list.</li>
+                </ol>
+            </section>
+            }
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-forward text-primary"></i> What happens next</h2>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3 text-sm">
+                    <li class="flex gap-3">
+                        <i class="pi pi-sitemap text-primary mt-0.5"></i><span>Open the candidate and press <strong>Start hiring process</strong> to schedule tests and interviews.</span>
+                    </li>
+                    <li class="flex gap-3"><i class="pi pi-send text-primary mt-0.5"></i><span>Message them by email, WhatsApp or log a call from their page.</span></li>
+                    <li class="flex gap-3"><i class="pi pi-clone text-primary mt-0.5"></i><span>The same person can't be added twice for the same job. You'll be shown the existing record.</span></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+    }
+</div>

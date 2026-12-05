@@ -1,0 +1,210 @@
+<p-toast position="top-right"></p-toast>
+<p-confirmDialog [style]="{width: '420px'}"></p-confirmDialog>
+
+<div class="card p-4">
+    <!-- Page header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-bold m-0">Leave Types</h2>
+            <p class="text-surface-500 text-sm mt-1 m-0">Manage all leave categories and their rules</p>
+        </div>
+        <p-button label="Add Leave Type" icon="pi pi-plus" (onClick)="openNew()" severity="success"></p-button>
+    </div>
+
+    <!-- Cards grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <ng-container *ngFor="let lt of leaveTypes">
+            <div class="leave-card">
+                <!-- ── Card top: name + max-days badge ── -->
+                <div class="leave-card-header">
+                    <div class="leave-card-title-row">
+                        <h3 class="leave-card-name">{{lt.name}}</h3>
+
+                        <!-- Max days badge — top right, colorful -->
+                        <div
+                            class="max-days-badge"
+                            [class.unlimited]="(lt.max_days_allowed === null || lt.max_days_allowed === undefined) && !lt.isRoaster"
+                            pTooltip="Maximum leave days allowed per cycle (or earned for roster)"
+                            tooltipPosition="left"
+                        >
+                            <span class="max-days-number">
+                                <ng-container *ngIf="lt.max_days_allowed !== null && lt.max_days_allowed !== undefined; else noMaxNum"> {{lt.max_days_allowed}} </ng-container>
+                                <ng-template #noMaxNum> {{lt.isRoaster ? '+' : '∞'}} </ng-template>
+                            </span>
+                            <span class="max-days-label">
+                                <ng-container *ngIf="lt.max_days_allowed !== null && lt.max_days_allowed !== undefined; else noMaxLabel"> days </ng-container>
+                                <ng-template #noMaxLabel> {{lt.isRoaster ? 'earned' : 'unlimited'}} </ng-template>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Type badges row -->
+                    <div class="leave-type-badges">
+                        <span *ngIf="lt.isUnPaid" class="badge badge-unpaid"> <i class="pi pi-ban"></i> Unpaid </span>
+                        <span *ngIf="lt.isRoaster" class="badge badge-roster"> <i class="pi pi-calendar"></i> Roster </span>
+                        <span *ngIf="!lt.isUnPaid && !lt.isRoaster" class="badge badge-paid"> <i class="pi pi-check"></i> Paid </span>
+                    </div>
+                </div>
+
+                <!-- ── Description ── -->
+                <p class="leave-card-desc">{{lt.description || 'No description provided.'}}</p>
+
+                <!-- ── Feature pills ── -->
+                <div class="leave-feature-pills">
+                    <span *ngIf="lt.is_partial_day_request_allowed" class="feature-pill pill-green" pTooltip="Employees can take half-day or partial-day leave" tooltipPosition="top"> <i class="pi pi-clock"></i> Partial Day </span>
+                    <span *ngIf="lt.auto_assign_new_employee_enabled" class="feature-pill pill-purple" pTooltip="Auto-assigned to all new employees" tooltipPosition="top"> <i class="pi pi-user-plus"></i> Auto Assign </span>
+                    <span *ngIf="lt.is_past_date_leave_allowed" class="feature-pill pill-blue" pTooltip="Employees can apply for this leave for past dates" tooltipPosition="top"> <i class="pi pi-history"></i> Past Date </span>
+                </div>
+
+                <!-- ── Advance days info strip ── -->
+                <div class="advance-days-strip" *ngIf="lt.is_leave_in_advance_days_enabled; else noAdvance">
+                    <div class="advance-days-icon">
+                        <i class="pi pi-send"></i>
+                    </div>
+                    <div class="advance-days-text">
+                        <span class="advance-days-title">Apply <strong>{{lt.leave_in_advance_days}} day{{lt.leave_in_advance_days !== 1 ? 's' : ''}}</strong> in advance</span>
+                        <span class="advance-days-sub">Request must be submitted before the leave date</span>
+                    </div>
+                </div>
+                <ng-template #noAdvance>
+                    <div class="advance-days-strip no-advance">
+                        <div class="advance-days-icon">
+                            <i class="pi pi-bolt"></i>
+                        </div>
+                        <div class="advance-days-text">
+                            <span class="advance-days-title">No advance notice required</span>
+                            <span class="advance-days-sub">Employees can apply any time</span>
+                        </div>
+                    </div>
+                </ng-template>
+
+                <!-- ── Footer actions ── -->
+                <div class="leave-card-footer">
+                    <p-button icon="pi pi-pencil" label="Edit" (onClick)="editLeaveType(lt)" [text]="true" severity="info" size="small"></p-button>
+                    <p-button icon="pi pi-trash" label="Delete" (onClick)="deleteLeaveType(lt)" [text]="true" severity="danger" size="small"></p-button>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Empty state -->
+        <div *ngIf="leaveTypes.length === 0 && !loading" class="col-span-full flex flex-col items-center justify-center p-12 bg-surface-50 rounded-xl border border-surface-200 border-dashed">
+            <i class="pi pi-folder-open text-5xl text-surface-300 mb-4"></i>
+            <p class="text-surface-500 font-medium">No leave types found</p>
+            <p class="text-surface-400 text-sm">Click <strong>Add Leave Type</strong> to get started</p>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ DIALOG ═══════════════════════ -->
+<p-dialog [(visible)]="leaveTypeDialog" [style]="{width: '620px'}" [header]="isEditMode ? 'Edit Leave Type' : 'Add Leave Type'" [modal]="true" styleClass="p-fluid leave-type-dialog">
+    <ng-template pTemplate="content">
+        <form [formGroup]="leaveTypeForm" class="flex flex-col gap-5 mt-4">
+            <!-- Name -->
+            <div class="field">
+                <label for="name" class="form-label">
+                    Name <span class="text-red-500">*</span>
+                    <i class="pi pi-info-circle info-icon" pTooltip="Display name for this leave category (e.g. 'Sick Leave', 'Annual Leave'). Max 255 characters." tooltipPosition="right"></i>
+                </label>
+                <input class="w-full" type="text" pInputText id="name" formControlName="name" placeholder="e.g. Annual Leave" autofocus />
+                <small class="p-error block mt-1" *ngIf="leaveTypeForm.controls['name'].invalid && leaveTypeForm.controls['name'].touched"> Leave type name is required. </small>
+            </div>
+
+            <!-- Description -->
+            <div class="field">
+                <label for="description" class="form-label">
+                    Description
+                    <i class="pi pi-info-circle info-icon" pTooltip="Optional details about this leave type — rules, eligibility, or usage guidelines." tooltipPosition="right"></i>
+                </label>
+                <textarea id="description" pTextarea formControlName="description" rows="2" class="w-full" placeholder="Describe when this leave is applicable…"></textarea>
+            </div>
+
+            <!-- Max Days + Advance Days (side by side) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Max Days -->
+                <div class="field">
+                    <label for="max_days" class="form-label">
+                        Max Days Allowed
+                        <i class="pi pi-info-circle info-icon" pTooltip="Maximum days per cycle (e.g. per year). Leave empty for unlimited." tooltipPosition="top"></i>
+                    </label>
+                    <div class="p-inputgroup">
+                        <p-inputNumber id="max_days" formControlName="max_days_allowed" [min]="1" [max]="365" placeholder="Leave empty = unlimited"></p-inputNumber>
+                        <span class="p-inputgroup-addon">
+                            <i class="pi pi-calendar"></i>
+                        </span>
+                    </div>
+                    <small class="text-surface-400 text-xs mt-1 block">Leave blank for unlimited days</small>
+                </div>
+
+                <!-- Advance Notice -->
+                <div class="field advance-notice-field" [class.advance-enabled]="leaveTypeForm.get('is_leave_in_advance_days_enabled')?.value">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="form-label m-0">
+                            Advance Notice
+                            <i class="pi pi-info-circle info-icon" pTooltip="Require employees to apply N days before the leave start date." tooltipPosition="top"></i>
+                        </label>
+                        <p-toggleSwitch inputId="adv_enabled" formControlName="is_leave_in_advance_days_enabled"> </p-toggleSwitch>
+                    </div>
+
+                    <div *ngIf="leaveTypeForm.get('is_leave_in_advance_days_enabled')?.value" class="advance-days-input-row">
+                        <i class="pi pi-send text-primary"></i>
+                        <p-inputNumber id="adv_days" formControlName="leave_in_advance_days" [min]="1" [max]="90" placeholder="Days before leave" class="flex-1"></p-inputNumber>
+                        <span class="adv-days-unit">days before</span>
+                    </div>
+
+                    <small *ngIf="!leaveTypeForm.get('is_leave_in_advance_days_enabled')?.value" class="text-surface-400 text-xs"> Toggle ON to set a minimum notice period </small>
+                </div>
+            </div>
+
+            <!-- Toggle flags grid -->
+            <div class="toggles-section">
+                <p class="toggles-section-title">Leave Policies</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Allow Partial Day</span>
+                            <span class="toggle-desc">Employees can take half-day leave</span>
+                        </div>
+                        <p-toggleSwitch inputId="is_partial_day" formControlName="is_partial_day_request_allowed"> </p-toggleSwitch>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Auto Assign to New Employees</span>
+                            <span class="toggle-desc">Added automatically on hire</span>
+                        </div>
+                        <p-toggleSwitch inputId="auto_assign" formControlName="auto_assign_new_employee_enabled"> </p-toggleSwitch>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Unpaid Leave</span>
+                            <span class="toggle-desc">Salary deducted for this leave</span>
+                        </div>
+                        <p-toggleSwitch inputId="isUnPaid" formControlName="isUnPaid"></p-toggleSwitch>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Roster / Shift Based</span>
+                            <span class="toggle-desc">Linked to shift scheduling</span>
+                        </div>
+                        <p-toggleSwitch inputId="isRoaster" formControlName="isRoaster"></p-toggleSwitch>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Allow Past Date</span>
+                            <span class="toggle-desc">Can request leave in the past</span>
+                        </div>
+                        <p-toggleSwitch inputId="is_past_date_leave" formControlName="is_past_date_leave_allowed"></p-toggleSwitch>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <p-button label="Cancel" icon="pi pi-times" [text]="true" (onClick)="hideDialog()"></p-button>
+        <p-button label="{{isEditMode ? 'Update' : 'Create'}}" icon="{{isEditMode ? 'pi pi-check' : 'pi pi-plus'}}" (onClick)="saveLeaveType()" [disabled]="leaveTypeForm.invalid"></p-button>
+    </ng-template>
+</p-dialog>

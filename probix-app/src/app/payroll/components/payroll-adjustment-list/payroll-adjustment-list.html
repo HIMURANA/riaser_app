@@ -1,0 +1,130 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="card">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <div>
+            <h5 class="m-0 font-semibold text-lg">Payroll Adjustments</h5>
+            <p class="m-0 text-sm text-surface-500">Ad hoc allowances, penalties, and advance adjustments to apply on next payroll generation.</p>
+        </div>
+        @if (menuStore.hasPermission(contentKeyEnum.PayrollAdjustments, permissionEnum.Write)) {
+            <p-button label="Add Adjustment" icon="pi pi-plus" size="small" (onClick)="openNew()" />
+        }
+    </div>
+
+    <!-- Filter bar -->
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-4 bg-surface-50 dark:bg-surface-900 p-3 rounded-lg border border-surface-200 dark:border-surface-700">
+        <div class="flex flex-col md:flex-row gap-3 w-full xl:w-auto">
+            <p-select class="flex-1 md:flex-initial w-full md:w-64" [(ngModel)]="filterUserId" [options]="userOptions()" optionLabel="label" optionValue="value" placeholder="All employees" [filter]="true" [showClear]="true" appendTo="body" (onChange)="load()" (onClear)="load()" />
+            <p-select class="w-full md:w-40" [(ngModel)]="filterMonth" [options]="filterMonthOptions" optionLabel="label" optionValue="value" placeholder="Month" [showClear]="true" appendTo="body" (onChange)="load()" (onClear)="load()" />
+            <p-inputNumber class="w-full md:w-32" [(ngModel)]="filterYear" [useGrouping]="false" placeholder="Year" (onInput)="load()" />
+        </div>
+        <p-selectButton [(ngModel)]="filterCategory" [options]="filterCategoryOptions" optionLabel="label" optionValue="value" class="w-full xl:w-auto shadow-sm" />
+    </div>
+
+    <div class="payroll-data-card">
+        <p-table [value]="filteredItems" [loading]="loading" [paginator]="filteredItems.length > 10" [rows]="10" dataKey="id" [breakpoint]="'768px'" styleClass="p-datatable-sm" [scrollable]="true" scrollHeight="480px">
+        <ng-template #header>
+            <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Month</th>
+                <th>Amount</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th style="width: 8rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>
+                    @let emp = employeeInfo(item.user_id);
+                    <div class="employee-cell">
+                        <div class="avatar-wrap">
+                            <img [src]="emp.avatar" [alt]="item.user?.name" class="emp-avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&background=6366f1&color=fff'" />
+                        </div>
+                        <div class="emp-info">
+                            <span class="emp-name">{{ item.user?.name || getUserName(item.user_id) }}</span>
+                            <div class="emp-meta">
+                                @if (emp.employeeId) {
+                                    <span class="meta-chip id-chip"><i class="pi pi-id-card"></i> {{ emp.employeeId }}</span>
+                                }
+                                <span class="meta-chip role-chip">{{ emp.designation }}</span>
+                            </div>
+                            <div class="emp-location">
+                                <i class="pi pi-building"></i>
+                                <span>{{ emp.branch }}</span>
+                                @if (emp.department !== '—') {
+                                    <span class="loc-sep">•</span>
+                                    <span>{{ emp.department }}</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ item.payHeadType?.name }}</td>
+                <td>{{ monthLabel(item.month) }} {{ item.year }}</td>
+                <td>{{ item.amount | number: '1.2-2' }}</td>
+                <td class="max-w-xs truncate" [pTooltip]="item.reason">{{ item.reason }}</td>
+                <td>
+                    <p-tag [value]="item.status" [severity]="item.status === 'Applied' ? 'success' : 'warning'" />
+                </td>
+                <td>
+                    @if (menuStore.hasPermission(contentKeyEnum.PayrollAdjustments, permissionEnum.Write) && item.status === 'Pending') {
+                        <div class="flex items-center gap-1">
+                            <p-button icon="pi pi-pencil" size="small" variant="text" severity="info" (onClick)="editItem(item)" />
+                            <p-button icon="pi pi-trash" size="small" variant="text" severity="danger" (onClick)="deleteItem(item)" />
+                        </div>
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #empty>
+            <tr>
+                <td colspan="7" class="text-center p-4">No adjustments found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+    </div>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Adjustment' : 'Add Adjustment'" [modal]="true" [style]="{ width: '560px', 'max-width': '95vw' }">
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-2">
+        <div>
+            <label class="block mb-1 text-sm font-medium">Employee *</label>
+            <p-select class="w-full" formControlName="user_id" [options]="userOptions()" optionLabel="label" optionValue="value" [filter]="true" appendTo="body" placeholder="Select employee" />
+        </div>
+        
+        <div class="flex justify-center mt-2 mb-1">
+            <p-selectButton formControlName="category" [options]="adjustmentCategoryOptions" optionLabel="label" optionValue="value" (onChange)="onCategoryChange()" />
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Adjustment Type *</label>
+            <p-select class="w-full" formControlName="pay_head_type_id" [options]="filteredPayHeadTypes" optionLabel="name" optionValue="id" placeholder="Select type" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Month *</label>
+                <p-select class="w-full" formControlName="month" [options]="formMonthOptions" optionLabel="label" optionValue="value" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Year *</label>
+                <p-inputNumber formControlName="year" [useGrouping]="false" class="w-full" fluid />
+            </div>
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Amount *</label>
+            <p-inputNumber formControlName="amount" mode="decimal" [minFractionDigits]="2" [min]="0" class="w-full" fluid />
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Reason *</label>
+            <textarea pTextarea formControlName="reason" class="w-full" rows="2" placeholder="Explain why this adjustment applies"></textarea>
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="form.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

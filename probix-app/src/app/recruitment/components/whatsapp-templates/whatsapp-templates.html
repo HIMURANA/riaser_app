@@ -1,0 +1,173 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold m-0">WhatsApp Templates</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">Messages the system can send to candidates on WhatsApp. WhatsApp requires each one to be approved first.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <p-button label="Refresh status" icon="pi pi-refresh" severity="secondary" [outlined]="true" [loading]="loading()" (onClick)="load()" styleClass="w-full sm:w-auto"></p-button>
+            @if (canWrite() && info()?.can_manage && missingCount() > 0) {
+            <p-button [label]="'Submit ' + missingCount() + ' to Meta'" icon="pi pi-send" [loading]="busy()" (onClick)="submit()" styleClass="w-full sm:w-auto"></p-button>
+            }
+        </div>
+    </div>
+
+    @if (loading() && !info()) {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 flex flex-col gap-4">
+            @for (i of [1, 2]; track i) {
+            <div class="card !mb-0 flex flex-col gap-3"><p-skeleton width="40%" height="1.2rem"></p-skeleton><p-skeleton height="6rem"></p-skeleton></div>
+            }
+        </div>
+        <div class="card !mb-0"><p-skeleton height="12rem"></p-skeleton></div>
+    </div>
+    } @else if (error() && !info()) {
+    <div class="card !mb-0 text-center py-10">
+        <i class="pi pi-exclamation-circle text-4xl text-muted-color"></i>
+        <p class="font-medium mt-3 mb-1">Couldn't load the templates</p>
+        <p class="text-muted-color text-sm m-0">{{ error() }}</p>
+        <p-button label="Try again" icon="pi pi-refresh" class="mt-3" (onClick)="load()"></p-button>
+    </div>
+    } @else if (info(); as data) {
+    <!-- Summary tiles (also filters) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        @for (t of tiles(); track t.key) {
+        <button
+            type="button"
+            (click)="filter.set(t.key)"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="filter() === t.key"
+            [class.border-transparent]="filter() !== t.key"
+            [attr.aria-pressed]="filter() === t.key"
+        >
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-100 dark:bg-surface-800 shrink-0"><i [class]="t.icon + ' text-lg ' + t.tone"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ t.value === null ? '—' : t.value }}</span>
+                <span class="block text-xs font-medium mt-1">{{ t.label }}</span>
+                <span class="block text-xs text-muted-color truncate">{{ t.hint }}</span>
+            </span>
+        </button>
+        }
+    </div>
+
+    @if (!statusKnown()) {
+    <div class="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/40 px-4 py-3">
+        <i class="pi pi-info-circle text-amber-500 mt-0.5"></i>
+        <p class="m-0 text-sm">
+            Approval status isn't shown because the <strong>WhatsApp Business Account ID</strong> isn't set. Add <code>WhatsAppCloud:BusinessAccountId</code> to see live status and submit from here, or follow the manual steps on the right.
+        </p>
+    </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <!-- Templates -->
+        <div class="lg:col-span-2 grid grid-cols-1 2xl:grid-cols-2 gap-4">
+            @for (t of visible(); track t.name) {
+            <section class="card !mb-0 flex flex-col gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary shrink-0"><i [class]="usage(t).icon"></i></span>
+                        <div class="min-w-0">
+                            <h2 class="text-base font-semibold m-0">{{ t.label }}</h2>
+                            <p class="m-0 mt-1 text-xs font-mono text-muted-color break-all">{{ t.name }}</p>
+                        </div>
+                    </div>
+                    <p-tag [value]="statusText(t.status)" [severity]="statusSeverity(t.status)" class="shrink-0"></p-tag>
+                </div>
+
+                <p class="m-0 text-sm text-muted-color">{{ usage(t).when }}</p>
+
+                @if (t.reason) {
+                <p class="m-0 text-sm text-red-500"><i class="pi pi-times-circle mr-1"></i>Meta rejected this: {{ t.reason }}</p>
+                }
+
+                <!-- Message preview -->
+                <div>
+                    <p class="m-0 mb-2 text-xs font-medium uppercase tracking-wide text-muted-color">Message preview</p>
+                    <div class="rounded-2xl rounded-tl-sm bg-green-50 dark:bg-green-500/10 border border-green-200 dark:border-green-500/30 px-4 py-3 text-sm leading-relaxed break-words">
+                        @for (s of segments(t); track $index) { @if (s.variable) {
+                        <span class="inline-block px-1.5 rounded bg-primary/15 text-primary font-medium">{{ s.text }}</span>
+                        } @else { {{ s.text }} } }
+                    </div>
+                    <p class="m-0 mt-2 text-xs text-muted-color">Highlighted words are filled in automatically for each candidate.</p>
+                </div>
+
+                <details class="text-sm">
+                    <summary class="cursor-pointer text-primary select-none">Create it by hand in Meta</summary>
+                    <div class="mt-3 flex flex-col gap-3">
+                        <div>
+                            <p class="m-0 mb-1 text-xs font-medium text-muted-color">Template name</p>
+                            <div class="flex items-center gap-2">
+                                <code class="px-2 py-1 rounded bg-surface-100 dark:bg-surface-800 text-xs break-all">{{ t.name }}</code>
+                                <p-button icon="pi pi-copy" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Copy name" (onClick)="copy(t.name, 'Name')"></p-button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="m-0 mb-1 text-xs font-medium text-muted-color">Body text (paste this)</p>
+                            <div class="rounded-lg border border-surface-200 dark:border-surface-700 px-3 py-2 text-xs break-words">{{ numberedBody(t) }}</div>
+                        </div>
+                        <div>
+                            <p class="m-0 mb-1 text-xs font-medium text-muted-color">Variables</p>
+                            <ul class="m-0 p-0 list-none flex flex-wrap gap-2 text-xs">
+                                @for (v of variableMap(t); track v.n) {
+                                <li class="px-2 py-1 rounded bg-surface-100 dark:bg-surface-800"><span class="font-mono">{{ v.token }}</span> = {{ v.name }}</li>
+                                }
+                            </ul>
+                        </div>
+                        <div>
+                            <p-button label="Copy body text" icon="pi pi-copy" size="small" severity="secondary" [outlined]="true" (onClick)="copy(numberedBody(t), 'Template text')"></p-button>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            } @empty {
+            <div class="card !mb-0 text-center py-10 2xl:col-span-2">
+                <i class="pi pi-filter text-3xl text-muted-color"></i>
+                <p class="font-medium mt-2 mb-1">No templates in this view</p>
+                <p-button label="Show all" severity="secondary" [outlined]="true" size="small" (onClick)="filter.set('all')"></p-button>
+            </div>
+            }
+        </div>
+
+        <!-- Guide -->
+        <aside class="flex flex-col gap-5 lg:sticky lg:top-4">
+            <section class="card !mb-0 flex flex-col gap-3">
+                <h2 class="text-lg font-semibold m-0">Setup checklist</h2>
+                <div class="flex items-start gap-3 text-sm">
+                    <i [class]="data.can_send ? 'pi pi-check-circle text-green-600 mt-0.5' : 'pi pi-times-circle text-red-500 mt-0.5'"></i>
+                    <span><strong>WhatsApp connected</strong><br /><span class="text-muted-color">{{ data.can_send ? 'Phone number and access token are set.' : 'Set WhatsAppCloud:PhoneNumberId and WhatsAppCloud:AccessToken.' }}</span></span>
+                </div>
+                <div class="flex items-start gap-3 text-sm">
+                    <i [class]="data.can_manage ? 'pi pi-check-circle text-green-600 mt-0.5' : 'pi pi-info-circle text-amber-500 mt-0.5'"></i>
+                    <span
+                        ><strong>Business Account ID</strong><br /><span class="text-muted-color"
+                            >{{ data.can_manage ? 'Set. Status is read from Meta and you can submit from here.' : 'Optional. Set WhatsAppCloud:BusinessAccountId to see status and submit from this page.' }}</span
+                        ></span
+                    >
+                </div>
+                <div class="flex items-start gap-3 text-sm">
+                    <i [class]="statusKnown() && missingCount() === 0 && tiles()[2].value === 0 ? 'pi pi-check-circle text-green-600 mt-0.5' : 'pi pi-circle text-muted-color mt-0.5'"></i>
+                    <span><strong>All templates approved</strong><br /><span class="text-muted-color">WhatsApp only delivers approved templates.</span></span>
+                </div>
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3">How to get them approved</h2>
+                <ol class="m-0 pl-5 text-sm leading-relaxed flex flex-col gap-2">
+                    <li><strong>Automatic:</strong> if the Business Account ID is set, press <em>Submit to Meta</em> at the top of the page.</li>
+                    <li>
+                        <strong>By hand:</strong> open <em>Meta Business Suite → WhatsApp Manager → Message templates → Create template</em>. Choose category <em>Utility</em>, language <em>English (US)</em>, then copy the name and body text from each
+                        card's "Create it by hand in Meta".
+                    </li>
+                    <li>Wait for <strong>Approved</strong> (usually minutes to a day), then press <em>Refresh status</em>.</li>
+                    <li>Approved templates can then be sent from a candidate's <em>Communication</em> section and from <em>Offer Letters</em>.</li>
+                </ol>
+                <p class="m-0 mt-3 text-xs text-muted-color">The company name in each message comes from <code>Recruitment:CompanyName</code>. Set it before submitting — approved wording can't be edited.</p>
+            </section>
+        </aside>
+    </div>
+    }
+</div>

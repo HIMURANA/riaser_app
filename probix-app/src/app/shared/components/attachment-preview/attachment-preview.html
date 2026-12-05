@@ -1,0 +1,22 @@
+<p-dialog [visible]="visible" (visibleChange)="!$event && close()" [modal]="true" [dismissableMask]="true" [style]="{ width: '780px', maxWidth: '95vw' }" [contentStyle]="{ padding: '0' }" [header]="displayName">
+    <div class="ap-body">
+        @if (isImage) {
+            <img [src]="target?.url" [alt]="displayName" class="ap-image" />
+        } @else if (isPdf) {
+            <iframe [src]="safePdfUrl" class="ap-pdf" title="PDF preview"></iframe>
+        } @else {
+            <div class="ap-fallback">
+                <i class="pi pi-file"></i>
+                <p>Preview isn't available for this file type.</p>
+                <p class="ap-fallback-sub">Use the download button below to open it.</p>
+            </div>
+        }
+    </div>
+
+    <ng-template #footer>
+        <a [href]="target?.url" target="_blank" rel="noopener">
+            <p-button label="Open / Download" icon="pi pi-download" severity="secondary" outlined="true" />
+        </a>
+        <p-button label="Close" icon="pi pi-times" (onClick)="close()" />
+    </ng-template>
+</p-dialog>

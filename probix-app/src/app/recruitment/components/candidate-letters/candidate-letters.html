@@ -1,0 +1,45 @@
+<section class="card !mb-0">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div>
+            <h2 class="text-lg font-semibold m-0">Offer &amp; appointment</h2>
+            <p class="text-muted-color text-sm mt-1 mb-0">Letters issued to this candidate.</p>
+        </div>
+        @if (canWrite()) { @if (readyForOffer()) {
+        <p-button label="Create offer letter" icon="pi pi-file-edit" size="small" (onClick)="create('Offer')"></p-button>
+        } @else if (canCreateAppointment()) {
+        <p-button label="Create appointment letter" icon="pi pi-file-edit" size="small" (onClick)="create('Appointment')"></p-button>
+        } }
+    </div>
+
+    @if (userId()) {
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-green-300 bg-green-50 dark:bg-green-500/10 dark:border-green-500/40 px-4 py-3 mb-3">
+        <span class="text-sm"><i class="pi pi-check-circle text-green-600 mr-2"></i><strong>Joined.</strong> A Probix account has been created for this candidate.</span>
+        <p-button label="View employee" icon="pi pi-user" size="small" severity="secondary" [outlined]="true" (onClick)="openEmployee()"></p-button>
+    </div>
+    } @else if (canConvert()) {
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 mb-3">
+        <span class="text-sm"><i class="pi pi-user-plus text-primary mr-2"></i><strong>Accepted.</strong> When they join, create their Probix account.</span>
+        <p-button label="Convert to employee" icon="pi pi-user-plus" size="small" (onClick)="convertToEmployee()"></p-button>
+    </div>
+    } @if (loading()) {
+    <p-skeleton height="3rem"></p-skeleton>
+    } @else if (letters().length === 0) {
+    <p class="text-sm text-muted-color m-0 py-3 text-center">{{ readyForOffer() ? 'All steps are passed — you can make an offer.' : 'No letters yet. An offer can be made after every hiring step is passed.' }}</p>
+    } @else {
+    <ul class="list-none m-0 p-0 flex flex-col gap-3">
+        @for (l of letters(); track l.id) {
+        <li class="flex items-center gap-3 rounded-lg border border-surface-200 dark:border-surface-700 p-3 cursor-pointer hover:shadow-md transition-shadow" (click)="open(l)" (keydown.enter)="open(l)" tabindex="0">
+            <i [class]="(l.type === 'Offer' ? 'pi pi-file-edit' : 'pi pi-verified') + ' text-xl text-primary'"></i>
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-medium text-sm">{{ typeLabel[l.type] }}</span>
+                    <p-tag [value]="l.status" [severity]="statusSeverity(l.status)"></p-tag>
+                </div>
+                <p class="m-0 mt-1 text-xs text-muted-color truncate">{{ l.designation }} · {{ formatSalary(l.salary) }} · <span class="font-mono">{{ l.reference_no }}</span></p>
+            </div>
+            <i class="pi pi-angle-right text-muted-color"></i>
+        </li>
+        }
+    </ul>
+    }
+</section>

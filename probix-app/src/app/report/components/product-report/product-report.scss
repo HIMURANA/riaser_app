@@ -1,0 +1,112 @@
+.sel-sm {
+    min-width: 10rem;
+}
+
+.stuck-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    padding: 0.2rem 0.3rem 0.2rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-color-secondary);
+}
+
+.attn-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: rgba(239, 68, 68, 0.09);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 0.9rem;
+    padding: 0.8rem 1.1rem;
+    color: #991b1b;
+
+    > i {
+        font-size: 1.4rem;
+    }
+    span {
+        margin: 0 0.3rem;
+    }
+    button {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        color: #b91c1c;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}
+
+.dot {
+    display: inline-block;
+    min-width: 1.2rem;
+    padding: 0 0.35rem;
+    margin-left: 0.3rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+
+    &.bad {
+        background: #ef4444;
+    }
+}
+
+.flag {
+    margin-top: 0.25rem;
+    font-size: 0.74rem;
+    color: #b91c1c;
+
+    i {
+        font-size: 0.65rem;
+        margin-right: 0.25rem;
+    }
+}
+
+tr.row-bad td {
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.stage-row {
+    grid-template-columns: 10rem 1fr 3rem !important;
+
+    .f-bar span.live {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+    .f-bar span.sold {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+    }
+    .f-bar span.rej {
+        background: linear-gradient(90deg, #f87171, #dc2626);
+    }
+}
+
+.foot-note.top {
+    margin: 0 0 0.8rem;
+}
+
+.warn-t {
+    color: #b45309;
+    font-weight: 600;
+}
+
+.mis-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.count-pill {
+    margin-left: 0.4rem;
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+    border-radius: 999px;
+    padding: 0.05rem 0.55rem;
+    font-size: 0.8rem;
+}

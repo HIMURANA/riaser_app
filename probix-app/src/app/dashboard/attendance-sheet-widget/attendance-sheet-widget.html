@@ -1,0 +1,283 @@
+<div class="att-sheet-widget">
+    <!-- ═══════════════════ HEADER ═══════════════════ -->
+    <div class="att-header">
+        <div class="att-header-left">
+            <div class="att-icon-wrap">
+                <i class="pi pi-users"></i>
+            </div>
+            <div>
+                <h2 class="att-title">Daily Attendance</h2>
+                <span class="att-subtitle">Today's live workforce status</span>
+            </div>
+        </div>
+        <div class="live-pill"><span class="live-dot"></span> Live</div>
+        <div class="att-header-actions">
+            <button class="att-action-btn settings-btn" (click)="openSettings()" pTooltip="Configure WhatsApp Report" tooltipPosition="bottom">
+                <i class="pi pi-cog"></i>
+                <span>Configure</span>
+            </button>
+            <button class="att-action-btn download-btn" (click)="downloadPdf()" pTooltip="Download PDF Report" tooltipPosition="bottom">
+                <i class="pi pi-file-pdf"></i>
+                <span>Download PDF</span>
+            </button>
+            <button class="att-action-btn send-btn" (click)="sendReport()" [disabled]="isSendingReport()" pTooltip="Send WhatsApp Report Now" tooltipPosition="bottom">
+                @if (isSendingReport()) {
+                <i class="pi pi-spin pi-spinner"></i>
+                } @else {
+                <i class="pi pi-whatsapp"></i>
+                }
+                <span>{{ isSendingReport() ? 'Sending...' : 'Send Report' }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ STAT PILLS ═══════════════════ -->
+    <div class="stat-pills">
+        <button class="stat-pill" [class.active]="statusFilter() === 'all'" (click)="setFilter('all')">
+            <span class="pill-icon all-icon"><i class="pi pi-th-large"></i></span>
+            <span class="pill-val">{{ stats().total }}</span>
+            <span class="pill-lbl">Total</span>
+        </button>
+        <button class="stat-pill" [class.active]="statusFilter() === 'present'" (click)="setFilter('present')">
+            <span class="pill-icon present-icon"><i class="pi pi-check-circle"></i></span>
+            <span class="pill-val">{{ stats().present }}</span>
+            <span class="pill-lbl">On Time</span>
+        </button>
+        <button class="stat-pill" [class.active]="statusFilter() === 'late'" (click)="setFilter('late')">
+            <span class="pill-icon late-icon"><i class="pi pi-clock"></i></span>
+            <span class="pill-val">{{ stats().late }}</span>
+            <span class="pill-lbl">Late</span>
+        </button>
+        <button class="stat-pill" [class.active]="statusFilter() === 'absent'" (click)="setFilter('absent')">
+            <span class="pill-icon absent-icon"><i class="pi pi-times-circle"></i></span>
+            <span class="pill-val">{{ stats().absent }}</span>
+            <span class="pill-lbl">Absent</span>
+        </button>
+        <button class="stat-pill" [class.active]="statusFilter() === 'leave'" (click)="setFilter('leave')">
+            <span class="pill-icon leave-icon"><i class="pi pi-calendar-minus"></i></span>
+            <span class="pill-val">{{ stats().leave }}</span>
+            <span class="pill-lbl">On Leave</span>
+        </button>
+        <button class="stat-pill" [class.active]="statusFilter() === 'on-the-way'" (click)="setFilter('on-the-way')">
+            <span class="pill-icon on-way-icon"><i class="pi pi-car"></i></span>
+            <span class="pill-val">{{ stats().onWay }}</span>
+            <span class="pill-lbl">On Way</span>
+        </button>
+        <button class="stat-pill break-pill" [class.active]="statusFilter() === 'break'" (click)="setFilter('break')" pTooltip="Currently on break" tooltipPosition="top">
+            <span class="pill-icon break-icon"><i class="pi pi-pause-circle"></i></span>
+            <span class="pill-val">{{ stats().onBreak }}</span>
+            <span class="pill-lbl">On Break</span>
+        </button>
+        <button class="stat-pill" [class.active]="statusFilter() === 'pending'" (click)="setFilter('pending')">
+            <span class="pill-icon pending-icon"><i class="pi pi-clock"></i></span>
+            <span class="pill-val">{{ stats().pending }}</span>
+            <span class="pill-lbl">Pending</span>
+        </button>
+    </div>
+
+    <!-- ═══════════════════ SEARCH ═══════════════════ -->
+    <div class="att-search-bar">
+        <span class="search-icon-wrap"><i class="pi pi-search"></i></span>
+        <input type="text" class="att-search-input" placeholder="Search by name, ID, role, branch…" (input)="onSearch($any($event.target).value)" />
+    </div>
+
+    <!-- ═══════════════════ TABLE ═══════════════════ -->
+    <div class="att-table-wrap">
+        <table class="att-table">
+            <thead>
+                <tr>
+                    <th class="col-employee">Employee</th>
+                    <th class="col-punch">Punch Time</th>
+                    <th class="col-status">Status</th>
+                    <th class="col-break">Break / Requests</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loading skeleton rows -->
+                @if (isLoading()) { @for (i of [1,2,3,4,5,6]; track i) {
+                <tr class="skeleton-row">
+                    <td>
+                        <div class="employee-cell">
+                            <p-skeleton shape="circle" size="2.5rem" />
+                            <div class="emp-info">
+                                <p-skeleton width="110px" height="13px" styleClass="mb-1" />
+                                <p-skeleton width="75px" height="10px" />
+                            </div>
+                        </div>
+                    </td>
+                    <td><p-skeleton width="60px" height="12px" /></td>
+                    <td><p-skeleton width="60px" height="22px" borderRadius="20px" /></td>
+                    <td><p-skeleton width="70px" height="22px" borderRadius="20px" /></td>
+                </tr>
+                } }
+
+                <!-- Data rows -->
+                @if (!isLoading()) { @for (row of filteredRows(); track row.userId) {
+                <tr class="att-row" [class.is-absent]="row.status === 'absent'" (click)="navigateToDetail(row.userId)" style="cursor: pointer" title="View {{ row.name }}'s attendance">
+                    <!-- ── Employee ── -->
+                    <td class="col-employee">
+                        <div class="employee-cell">
+                            <div class="avatar-wrap">
+                                <img [src]="row.imgUrl" [alt]="row.name" class="emp-avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&background=6366f1&color=fff'" />
+                                <span
+                                    class="status-dot"
+                                    [class.dot-present]="row.status === 'present'"
+                                    [class.dot-late]="row.status === 'late'"
+                                    [class.dot-absent]="row.status === 'absent'"
+                                    [class.dot-leave]="row.status === 'leave'"
+                                    [class.dot-off]="row.status === 'off'"
+                                    [class.dot-on-way]="row.status === 'on-the-way'"
+                                ></span>
+                            </div>
+                            <div class="emp-info">
+                                <span class="emp-name">{{ row.name }}</span>
+                                <div class="emp-meta">
+                                    @if (row.employeeId) {
+                                    <span class="meta-chip id-chip"> <i class="pi pi-id-card"></i> {{ row.employeeId }} </span>
+                                    }
+                                    <span class="meta-chip role-chip">{{ row.designation }}</span>
+                                </div>
+                                <div class="emp-location">
+                                    <i class="pi pi-building"></i>
+                                    <span>{{ row.branch }}</span>
+                                    @if (row.department !== '—') {
+                                    <span class="loc-sep">·</span>
+                                    <span>{{ row.department }}</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- ── Punch In ── -->
+                    <td class="col-punch">
+                        @if (row.punchInTime) {
+                        <div class="punch-time mb-1">
+                            <i class="pi pi-sign-in punch-icon in-icon" pTooltip="Punch In"></i>
+                            <span>{{ formatTime(row.punchInTime) }}</span>
+                            @if (row.inLat != null && row.inLng != null) {
+                            <a class="punch-map-link" [href]="mapsLink(row.inLat, row.inLng)" target="_blank" rel="noopener" pTooltip="Punch-in location — open in Google Maps"><i class="pi pi-map-marker"></i></a>
+                            }
+                        </div>
+                        @if (row.punchOutTime) {
+                        <div class="punch-time">
+                            <i class="pi pi-sign-out punch-icon out-icon" pTooltip="Punch Out"></i>
+                            <span>{{ formatTime(row.punchOutTime) }}</span>
+                            @if (row.outLat != null && row.outLng != null) {
+                            <a class="punch-map-link" [href]="mapsLink(row.outLat, row.outLng)" target="_blank" rel="noopener" pTooltip="Punch-out location — open in Google Maps"><i class="pi pi-map-marker"></i></a>
+                            }
+                        </div>
+                        } } @else {
+                        <span class="no-punch">—</span>
+                        }
+                    </td>
+
+                    <!-- ── Status & Pending Status Requests ── -->
+                    <td class="col-status">
+                        @if (row.pendingRequestId && (row.pendingRequestType === 1 || row.pendingRequestType === 2 || row.pendingRequestType === 3)) {
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="status-badge badge-on-way" style="background: rgba(245, 158, 11, 0.12); color: #b45309; border-color: rgba(245, 158, 11, 0.2); padding: 0.25rem 0.5rem; height: auto">
+                                <div class="flex flex-col items-center">
+                                    <div><i class="pi pi-clock text-xs"></i> {{ getPendingRequestName(row.pendingRequestType) }} (Pending)</div>
+                                    @if(row.pendingRequestTime) {
+                                    <div class="text-xs" style="opacity: 0.85; font-size: 0.7rem">{{ row.pendingRequestTime | date:'MMM d, hh:mm a' }}</div>
+                                    }
+                                    @if (row.pendingRequestLat != null && row.pendingRequestLng != null) {
+                                    <a
+                                        class="text-xs"
+                                        style="opacity: 0.85; font-size: 0.7rem"
+                                        [href]="mapsLink(row.pendingRequestLat, row.pendingRequestLng)"
+                                        target="_blank"
+                                        rel="noopener"
+                                        (click)="$event.stopPropagation()"
+                                        pTooltip="Open in Google Maps"
+                                    >
+                                        <i class="pi pi-map-marker"></i> {{ row.pendingRequestLat | number: '1.6-6' }}, {{ row.pendingRequestLng | number: '1.6-6' }}
+                                    </a>
+                                    }
+                                    @if (row.pendingRequestNote) {
+                                    <div class="text-xs" style="opacity: 0.85; font-size: 0.7rem" [pTooltip]="row.pendingRequestNote">
+                                        <i class="pi pi-comment"></i> {{ row.pendingRequestNote }}
+                                    </div>
+                                    }
+                                </div>
+                            </span>
+                            <div class="flex gap-1" (click)="$event.stopPropagation()">
+                                <button pButton icon="pi pi-check" class="p-button-rounded p-button-success p-button-sm h-1.5rem w-1.5rem" (click)="approveRequest(row.pendingRequestId)" pTooltip="Approve"></button>
+                                <button pButton icon="pi pi-times" class="p-button-rounded p-button-danger p-button-sm p-button-outlined h-1.5rem w-1.5rem" (click)="rejectRequest(row.pendingRequestId)" pTooltip="Reject"></button>
+                            </div>
+                        </div>
+                        } @else { @if (row.status === 'present') {
+                        <span class="status-badge badge-present"> <i class="pi pi-check"></i> On Time </span>
+                        } @else if (row.status === 'late') {
+                        <span class="status-badge badge-late"> <i class="pi pi-exclamation-circle"></i> Late </span>
+                        } @else if (row.status === 'on-the-way') {
+                        <span class="status-badge badge-on-way"> <i class="pi pi-car"></i> On the Way </span>
+                        } @else if (row.status === 'leave') {
+                        <span class="status-badge badge-leave"> <i class="pi pi-calendar-minus"></i> On Leave </span>
+                        } @else if (row.status === 'off') {
+                        <span class="status-badge badge-off" [pTooltip]="row.holidayName ? ('Holiday: ' + row.holidayName) : 'Off Day'"> <i class="pi pi-sun"></i> {{ row.holidayName ? 'Holiday' : 'Off Day' }} </span>
+                        } @else {
+                        <span class="status-badge badge-absent"> <i class="pi pi-minus-circle"></i> Absent </span>
+                        } }
+                    </td>
+
+                    <!-- ── On Break & Pending Break Requests ── -->
+                    <td class="col-break">
+                        @if (row.pendingRequestId && (row.pendingRequestType === 4 || row.pendingRequestType === 5)) {
+                        <div class="flex flex-col items-center gap-1">
+                            <span class="status-badge badge-on-way" style="background: rgba(245, 158, 11, 0.12); color: #b45309; border-color: rgba(245, 158, 11, 0.2); padding: 0.25rem 0.5rem; height: auto">
+                                <div class="flex flex-col items-center">
+                                    <div><i class="pi pi-clock text-xs"></i> {{ getPendingRequestName(row.pendingRequestType) }} (Pending)</div>
+                                    @if(row.pendingRequestTime) {
+                                    <div class="text-xs" style="opacity: 0.85; font-size: 0.7rem">{{ row.pendingRequestTime | date:'MMM d, hh:mm a' }}</div>
+                                    }
+                                </div>
+                            </span>
+                            <div class="flex gap-1" (click)="$event.stopPropagation()">
+                                <button pButton icon="pi pi-check" class="p-button-rounded p-button-success p-button-sm h-1.5rem w-1.5rem" (click)="approveRequest(row.pendingRequestId)" pTooltip="Approve"></button>
+                                <button pButton icon="pi pi-times" class="p-button-rounded p-button-danger p-button-sm p-button-outlined h-1.5rem w-1.5rem" (click)="rejectRequest(row.pendingRequestId)" pTooltip="Reject"></button>
+                            </div>
+                        </div>
+                        } @else { @if (row.allBreaks && row.allBreaks.length > 0) {
+                        <div class="flex flex-col items-center gap-1">
+                            @for (brk of row.allBreaks; track $index) { @if (brk.end) {
+                            <div class="flex flex-col items-center text-[0.8rem] text-gray-600 border border-gray-200 rounded px-2 py-0.5" style="line-height: 1.2">
+                                <div><i class="pi pi-play text-[0.6rem] text-green-500 mr-1"></i>{{ formatTime(brk.start) }}</div>
+                                <div><i class="pi pi-stop text-[0.6rem] text-red-500 mr-1"></i>{{ formatTime(brk.end) }}</div>
+                            </div>
+                            } @else {
+                            <span class="status-badge badge-break"> <i class="pi pi-pause-circle"></i> On Break </span>
+                            <div class="text-xs text-gray-500 font-medium">Since {{ formatTime(brk.start) }}</div>
+                            } }
+                        </div>
+                        } @else {
+                        <span class="no-break">—</span>
+                        } }
+                    </td>
+                </tr>
+                }
+
+                <!-- Empty state -->
+                @if (filteredRows().length === 0) {
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <i class="pi pi-users"></i>
+                            <p>No employees match your filter</p>
+                        </div>
+                    </td>
+                </tr>
+                } }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer row count -->
+    @if (!isLoading()) {
+    <div class="att-footer">Showing <strong>{{ filteredRows().length }}</strong> of <strong>{{ stats().total }}</strong> employees</div>
+    }
+
+    <p-toast position="top-right" />
+    <app-whatsapp-settings-dialog [(visible)]="showSettingsVal" (saved)="onSettingsSaved($event)" />
+</div>

@@ -1,0 +1,289 @@
+<p-toast></p-toast>
+<p-menu #rowMenu [model]="menuItems()" [popup]="true" appendTo="body"></p-menu>
+
+<div class="flex flex-col gap-5">
+    <!-- ═════════ Header ═════════ -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+            <span class="hidden sm:flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary shrink-0"><i class="pi pi-users text-xl"></i></span>
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold m-0">Employee Overview</h1>
+                <p class="text-muted-color mt-1 mb-0 text-sm">Everyone who works here, by branch and department. Click a number or bar to filter the list.</p>
+            </div>
+        </div>
+        @if (canAddEmployee()) {
+        <p-button label="Add employee" icon="pi pi-user-plus" (onClick)="addEmployee()" styleClass="w-full sm:w-auto"></p-button>
+        }
+    </div>
+
+    @if (users.isLoading() && !users.hasValue()) {
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="card !mb-0 !p-4"><p-skeleton height="2.5rem"></p-skeleton></div>
+        }
+    </div>
+    <div class="card !mb-0 flex flex-col gap-3">
+        @for (i of [1, 2, 3, 4]; track i) {
+        <div class="flex items-center gap-4">
+            <p-skeleton shape="circle" size="3rem"></p-skeleton>
+            <div class="flex-1 flex flex-col gap-2"><p-skeleton width="40%" height="1rem"></p-skeleton><p-skeleton width="65%" height="0.8rem"></p-skeleton></div>
+        </div>
+        }
+    </div>
+    } @else if (users.error()) {
+    <div class="card !mb-0 text-center py-12 flex flex-col items-center gap-2">
+        <i class="pi pi-exclamation-circle text-4xl text-muted-color"></i>
+        <p class="font-medium m-0">Couldn't load employees</p>
+        <p class="text-muted-color text-sm m-0">Check your connection and try again.</p>
+        <p-button label="Try again" icon="pi pi-refresh" class="mt-2" (onClick)="users.reload()"></p-button>
+    </div>
+    } @else {
+    <!-- ═════════ Summary tiles ═════════ -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <button
+            type="button"
+            (click)="setStatus('all')"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="statusFilter() === 'all'"
+            [class.border-transparent]="statusFilter() !== 'all'"
+            [attr.aria-pressed]="statusFilter() === 'all'"
+        >
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 shrink-0"><i class="pi pi-users text-lg text-primary"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ stats().total }}</span>
+                <span class="block text-xs font-medium mt-1">Total employees</span>
+            </span>
+        </button>
+        <button
+            type="button"
+            (click)="setStatus('active')"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="statusFilter() === 'active'"
+            [class.border-transparent]="statusFilter() !== 'active'"
+            [attr.aria-pressed]="statusFilter() === 'active'"
+        >
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/10 shrink-0"><i class="pi pi-check-circle text-lg text-green-600"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ stats().active }}</span>
+                <span class="block text-xs font-medium mt-1">Active</span>
+            </span>
+        </button>
+        <button
+            type="button"
+            (click)="setStatus('inactive')"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="statusFilter() === 'inactive'"
+            [class.border-transparent]="statusFilter() !== 'inactive'"
+            [attr.aria-pressed]="statusFilter() === 'inactive'"
+        >
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-red-500/10 shrink-0"><i class="pi pi-ban text-lg text-red-500"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ stats().inactive }}</span>
+                <span class="block text-xs font-medium mt-1">Inactive</span>
+            </span>
+        </button>
+        <div class="card !mb-0 !p-4 flex items-center gap-3">
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-sky-500/10 shrink-0"><i class="pi pi-building text-lg text-sky-600"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ branchBuckets().length }}</span>
+                <span class="block text-xs font-medium mt-1">Branches</span>
+            </span>
+        </div>
+        <div class="card !mb-0 !p-4 flex items-center gap-3 col-span-2 lg:col-span-1">
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-violet-500/10 shrink-0"><i class="pi pi-sitemap text-lg text-violet-600"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ departmentBuckets().length }}</span>
+                <span class="block text-xs font-medium mt-1">Departments</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- ═════════ By branch / by department ═════════ -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <section class="card !mb-0 !p-4 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-500/10 px-3 py-2 -mx-1 -mt-1">
+                <h2 class="text-base font-bold m-0 flex items-center gap-2 text-sky-800 dark:text-sky-300">
+                    <i class="pi pi-building"></i> Employees by branch <span class="text-xs font-semibold rounded-full bg-sky-600 text-white px-2.5 py-0.5">Total {{ stats().total }}</span>
+                    <span class="text-xs font-medium text-sky-700 dark:text-sky-400">· {{ branchBuckets().length }} {{ branchBuckets().length === 1 ? "branch" : "branches" }}</span>
+                </h2>
+                @if (branchFilter()) {
+                <p-button label="Clear" icon="pi pi-times" size="small" [text]="true" severity="secondary" (onClick)="setBranch(null)"></p-button>
+                }
+            </div>
+            <ul class="list-none m-0 p-0 flex flex-col gap-1 max-h-40 overflow-y-auto">
+                @for (b of branchBuckets(); track b.name) {
+                <li>
+                    <button
+                        type="button"
+                        class="w-full text-left rounded-lg px-2 py-1 cursor-pointer transition-colors border"
+                        [ngClass]="branchFilter() === b.name ? 'border-primary bg-primary/5' : 'border-transparent hover:bg-surface-100 dark:hover:bg-surface-800'"
+                        (click)="pickBranch(b.name)"
+                        [attr.aria-pressed]="branchFilter() === b.name"
+                    >
+                        <span class="flex items-center justify-between gap-3 text-xs">
+                            <span class="font-medium truncate" [class.text-muted-color]="b.name === 'No branch'">{{ b.name }}</span>
+                            <span class="font-semibold shrink-0">{{ b.count }}</span>
+                        </span>
+                        <span class="block h-1 mt-1 rounded-full bg-surface-200 dark:bg-surface-700 overflow-hidden"><span class="block h-full rounded-full bg-sky-500" [style.width.%]="b.percent"></span></span>
+                    </button>
+                </li>
+                } @empty {
+                <li class="text-sm text-muted-color py-4 text-center">No branch data yet.</li>
+                }
+            </ul>
+        </section>
+
+        <section class="card !mb-0 !p-4 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-violet-500/10 px-3 py-2 -mx-1 -mt-1">
+                <h2 class="text-base font-bold m-0 flex items-center gap-2 text-violet-800 dark:text-violet-300">
+                    <i class="pi pi-sitemap"></i> Employees by department <span class="text-xs font-semibold rounded-full bg-violet-600 text-white px-2.5 py-0.5">Total {{ stats().total }}</span>
+                    <span class="text-xs font-medium text-violet-700 dark:text-violet-400">· {{ departmentBuckets().length }} {{ departmentBuckets().length === 1 ? "department" : "departments" }}</span>
+                </h2>
+                @if (departmentFilter()) {
+                <p-button label="Clear" icon="pi pi-times" size="small" [text]="true" severity="secondary" (onClick)="setDepartment(null)"></p-button>
+                }
+            </div>
+            <ul class="list-none m-0 p-0 flex flex-col gap-1 max-h-40 overflow-y-auto">
+                @for (d of departmentBuckets(); track d.name) {
+                <li>
+                    <button
+                        type="button"
+                        class="w-full text-left rounded-lg px-2 py-1 cursor-pointer transition-colors border"
+                        [ngClass]="departmentFilter() === d.name ? 'border-primary bg-primary/5' : 'border-transparent hover:bg-surface-100 dark:hover:bg-surface-800'"
+                        (click)="pickDepartment(d.name)"
+                        [attr.aria-pressed]="departmentFilter() === d.name"
+                    >
+                        <span class="flex items-center justify-between gap-3 text-xs">
+                            <span class="font-medium truncate" [class.text-muted-color]="d.name === 'No department'">{{ d.name }}</span>
+                            <span class="font-semibold shrink-0">{{ d.count }}</span>
+                        </span>
+                        <span class="block h-1 mt-1 rounded-full bg-surface-200 dark:bg-surface-700 overflow-hidden"><span class="block h-full rounded-full bg-violet-500" [style.width.%]="d.percent"></span></span>
+                    </button>
+                </li>
+                } @empty {
+                <li class="text-sm text-muted-color py-4 text-center">No department data yet.</li>
+                }
+            </ul>
+        </section>
+    </div>
+    <p class="m-0 -mt-2 text-xs text-muted-color"><i class="pi pi-info-circle mr-1"></i>An employee with roles in more than one branch or department is counted in each of them, so these numbers can add up to more than the total.</p>
+
+    <!-- ═════════ Employee list ═════════ -->
+    <section class="card !mb-0 !p-0 overflow-hidden">
+        <!-- Toolbar -->
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3 p-4 border-b border-surface-200 dark:border-surface-700">
+            <div class="lg:flex-1 min-w-0">
+                <h2 class="text-lg font-semibold m-0">Employees <span class="text-sm font-normal text-muted-color">· {{ filtered().length }}{{ hasFilters() ? ' of ' + stats().total : '' }}</span></h2>
+            </div>
+            <p-iconfield class="w-full lg:w-72">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" class="w-full" placeholder="Search name, ID, phone, email or role" [ngModel]="search()" (ngModelChange)="setSearch($event)" />
+            </p-iconfield>
+            <p-select class="w-full lg:w-52" [options]="branchOptions()" optionLabel="label" optionValue="value" [ngModel]="branchFilter()" (ngModelChange)="setBranch($event)" ariaLabel="Filter by branch"></p-select>
+            <p-select class="w-full lg:w-52" [options]="departmentOptions()" optionLabel="label" optionValue="value" [ngModel]="departmentFilter()" (ngModelChange)="setDepartment($event)" ariaLabel="Filter by department"></p-select>
+            @if (hasFilters()) {
+            <p-button label="Clear" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters()" styleClass="w-full lg:w-auto"></p-button>
+            }
+        </div>
+
+        <!-- Scrolling list: the column headings stay in view while you scroll through everyone -->
+        <div class="max-h-[68vh] overflow-y-auto">
+            <!-- Column headings (large screens) -->
+            <div class="hidden lg:grid grid-cols-12 gap-4 px-4 py-2 sticky top-0 z-10 bg-surface-50 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700 text-xs font-semibold uppercase tracking-wide text-muted-color">
+                <span class="col-span-4">Employee</span>
+                <span class="col-span-3">Role &amp; department</span>
+                <span class="col-span-2">Branch</span>
+                <span class="col-span-1">Status</span>
+                <span class="col-span-2 text-right">Actions</span>
+            </div>
+
+            @if (filtered().length === 0) {
+            <div class="text-center py-14 flex flex-col items-center gap-2">
+                <i class="pi pi-search text-4xl text-muted-color"></i>
+                <p class="font-medium m-0">{{ stats().total === 0 ? 'No employees yet' : 'No employees match your filters' }}</p>
+                @if (stats().total > 0) {
+                <p-button label="Clear filters" icon="pi pi-filter-slash" severity="secondary" [outlined]="true" size="small" (onClick)="clearFilters()"></p-button>
+                }
+            </div>
+            } @else { @for (e of filtered(); track e.id) {
+            <article class="flex flex-col lg:grid lg:grid-cols-12 gap-3 lg:gap-4 lg:items-center px-4 py-3 border-b border-surface-200 dark:border-surface-700 last:border-b-0 hover:bg-surface-50 dark:hover:bg-surface-800/50 transition-colors">
+                <!-- Employee -->
+                <div class="lg:col-span-4 flex items-center gap-3 min-w-0">
+                    <span class="relative shrink-0">
+                        @if (e.imgUrl) {
+                        <img [src]="e.imgUrl" [alt]="e.name" class="w-12 h-12 rounded-full object-cover" />
+                        } @else {
+                        <span class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary font-semibold">{{ initials(e.name) }}</span>
+                        }
+                        <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-surface-0 dark:border-surface-900" [ngClass]="e.isActive ? 'bg-green-500' : 'bg-red-500'"></span>
+                    </span>
+                    <div class="min-w-0">
+                        <p class="m-0 font-semibold truncate">{{ e.name }}</p>
+                        <p class="m-0 mt-0.5 text-xs text-muted-color flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                            @if (e.employeeId) {
+                            <span class="inline-flex items-center gap-1"><i class="pi pi-id-card"></i>{{ e.employeeId }}</span>
+                            } @if (e.joined) {
+                            <span class="inline-flex items-center gap-1"><i class="pi pi-calendar"></i>Joined {{ e.joined | date: 'MMM y' }}</span>
+                            }
+                        </p>
+                        <p class="m-0 mt-0.5 text-xs text-muted-color flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                            @if (e.phone) {
+                            <span class="inline-flex items-center gap-1"><i class="pi pi-phone"></i>{{ e.phone }}</span>
+                            } @if (e.email) {
+                            <span class="inline-flex items-center gap-1 break-all"><i class="pi pi-envelope"></i>{{ e.email }}</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Role & department -->
+                <div class="lg:col-span-3 flex flex-col gap-1 min-w-0">
+                    <span class="lg:hidden text-[11px] font-semibold uppercase tracking-wide text-muted-color">Role &amp; department</span>
+                    @if (e.isSuper) {
+                    <span class="inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 text-xs font-medium"><i class="pi pi-star-fill"></i>Administrator</span>
+                    } @for (r of e.roles.slice(0, 2); track $index) {
+                    <span class="text-sm leading-tight"
+                        ><span class="font-medium">{{ r.roleName }}</span> @if (r.departmentName) {
+                        <span class="text-muted-color"> · {{ r.departmentName }}</span>
+                        }</span
+                    >
+                    } @if (e.roles.length > 2) {
+                    <span class="text-xs text-primary font-medium">+{{ e.roles.length - 2 }} more {{ e.roles.length - 2 === 1 ? 'role' : 'roles' }}</span>
+                    } @if (e.roles.length === 0 && !e.isSuper) {
+                    <span class="text-sm text-muted-color">No role assigned</span>
+                    }
+                </div>
+
+                <!-- Branch -->
+                <div class="lg:col-span-2 flex flex-col gap-1 min-w-0">
+                    <span class="lg:hidden text-[11px] font-semibold uppercase tracking-wide text-muted-color">Branch</span>
+                    @if (e.branches.length) { @for (b of e.branches.slice(0, 2); track b) {
+                    <span class="inline-flex items-center gap-1.5 text-sm"><i class="pi pi-building text-sky-600 text-xs"></i><span class="truncate">{{ b }}</span></span>
+                    } @if (e.branches.length > 2) {
+                    <span class="text-xs text-primary font-medium">+{{ e.branches.length - 2 }} more</span>
+                    } } @else {
+                    <span class="text-sm text-muted-color">—</span>
+                    }
+                </div>
+
+                <!-- Status -->
+                <div class="lg:col-span-1">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" [ngClass]="e.isActive ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-red-600'">
+                        <span class="w-1.5 h-1.5 rounded-full" [ngClass]="e.isActive ? 'bg-green-500' : 'bg-red-500'"></span>{{ e.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                </div>
+
+                <!-- Actions: one main button + one menu -->
+                <div class="lg:col-span-2 flex items-center justify-end gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-surface-200 dark:border-surface-700">
+                    @if (isAdminOrHR) {
+                    <p-button label="View profile" icon="pi pi-id-card" size="small" severity="secondary" [outlined]="true" (onClick)="viewProfile(e)" styleClass="whitespace-nowrap"></p-button>
+                    } @if (hasMenu(e)) {
+                    <p-button icon="pi pi-ellipsis-v" [text]="true" [rounded]="true" severity="secondary" size="small" ariaLabel="More actions" (onClick)="openMenu($event, e)"></p-button>
+                    }
+                </div>
+            </article>
+            } }
+        </div>
+    </section>
+    }
+</div>

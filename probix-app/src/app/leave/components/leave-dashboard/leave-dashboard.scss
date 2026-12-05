@@ -1,0 +1,293 @@
+/* ── Outer widget card — matches Attendance Sheet solid style ── */
+.widget-card {
+  background: var(--surface-card);
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.25s ease;
+
+  &:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* ── Widget header ── */
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+
+  .title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: -0.01em;
+
+    i {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 1rem;
+      /* Purple-indigo gradient icon — Leave Requests */
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-color-secondary);
+    font-weight: 500;
+  }
+}
+
+/* ── Individual leave request cards ── */
+.leave-card {
+  background: var(--surface-section, var(--surface-ground));
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1.5px solid var(--surface-border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: background 0.15s, box-shadow 0.2s, transform 0.2s;
+
+  &:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Pending amber left accent */
+  &.pending {
+    border-left: 3px solid #f59e0b;
+  }
+
+  .leave-details {
+    border-top-color: var(--surface-border) !important;
+  }
+
+  /* ── Delegate ("Assign Responsibilities To") chip ── */
+  .delegate-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-top: 0.5rem;
+    width: fit-content;
+
+    i { font-size: 0.65rem; }
+
+    &.delegate-pending {
+      background: rgba(245, 158, 11, 0.1);
+      color: #b45309;
+    }
+
+    &.delegate-accepted {
+      background: rgba(34, 197, 94, 0.1);
+      color: #15803d;
+    }
+
+    &.delegate-declined {
+      background: rgba(239, 68, 68, 0.1);
+      color: #b91c1c;
+    }
+  }
+
+  .hr-actions {
+    border-top: 1px solid var(--surface-border);
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* ── Approve / Reject action buttons ── */
+  .action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.18s ease;
+
+    i { font-size: 0.7rem; }
+
+    &.btn-approve {
+      background: rgba(34, 197, 94, 0.08);
+      color: #16a34a;
+      border-color: rgba(34, 197, 94, 0.22);
+
+      &:hover {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        transform: translateY(-1px);
+      }
+    }
+
+    &.btn-reject {
+      background: rgba(239, 68, 68, 0.07);
+      color: #dc2626;
+      border-color: rgba(239, 68, 68, 0.18);
+
+      &:hover {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+/* ── Timestamp block inside leave cards ── */
+.leave-timestamps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--surface-section, #f8fafc);
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  margin-top: 2px;
+}
+
+.ts-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+
+  i {
+    font-size: 0.62rem;
+    flex-shrink: 0;
+    width: 12px;
+    text-align: center;
+  }
+
+  .ts-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    flex-shrink: 0;
+    min-width: 58px;
+  }
+
+  .ts-value {
+    color: var(--text-color);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+
+  &.ts-requested { i, .ts-label { color: #6366f1; } }
+  &.ts-approved  { i, .ts-label { color: #16a34a; } }
+  &.ts-rejected  { i, .ts-label { color: #dc2626; } }
+}
+
+/* ── Loading skeleton ── */
+.animate-pulse {
+  background: var(--surface-section, var(--surface-ground));
+  border-radius: 12px;
+  border: 1.5px solid var(--surface-border);
+}
+
+/* ── Empty state ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  color: var(--text-color-secondary);
+  text-align: center;
+  gap: 0.5rem;
+
+  i {
+    font-size: 2.5rem;
+    color: #a5b4fc;
+    opacity: 0.6;
+  }
+
+  p { margin: 0.25rem 0 0; font-size: 0.85rem; }
+}
+
+/* ── Scrollbar ── */
+.results-grid {
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--surface-border);
+    border-radius: 4px;
+    &:hover { background: var(--text-color-secondary); }
+  }
+}
+
+/* ── Mobile: filters, status tabs and cards ── */
+@media (max-width: 768px) {
+  .widget-card { padding-left: 0; padding-right: 0; }
+  .widget-header { padding: 0 1rem; flex-wrap: wrap; gap: 0.25rem; }
+
+  .filters-toolbar {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    gap: 0.625rem !important;
+
+    > div { width: 100%; }
+
+    /* Status tabs: one equal-width row, no overflow */
+    ::ng-deep .p-togglebutton-group,
+    ::ng-deep .p-selectbutton {
+      display: flex;
+      width: 100%;
+    }
+    ::ng-deep .p-togglebutton,
+    ::ng-deep .p-selectbutton .p-button {
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+      padding: 0.5rem 0.25rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    ::ng-deep p-datepicker,
+    ::ng-deep .p-datepicker { width: 100%; }
+    ::ng-deep .p-datepicker-input { width: 100%; }
+  }
+
+  .results-grid {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .hr-actions { gap: 0.5rem; }
+  .action-btn { flex: 1; justify-content: center; padding: 0.625rem 0.5rem; }
+}

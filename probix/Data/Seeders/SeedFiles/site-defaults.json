@@ -1,0 +1,890 @@
+{
+ "settings": {
+  "company_name": {
+   "en": "Property Index",
+   "bn": "প্রপার্টি ইনডেক্স"
+  },
+  "footer_about": {
+   "en": "Property Index Ltd. helps you buy, sell and rent verified flats, plots and commercial space in Bashundhara R/A, Uttara and across Dhaka.",
+   "bn": "প্রপার্টি ইনডেক্স লিমিটেড বসুন্ধরা আর/এ, উত্তরা ও ঢাকার সর্বত্র যাচাইকৃত ফ্ল্যাট, প্লট ও বাণিজ্যিক স্পেস কেনা, বেচা ও ভাড়ায় সহায়তা করে।"
+  },
+  "footer_tagline": {
+   "en": "Bangladesh's trusted property marketplace",
+   "bn": "বাংলাদেশের বিশ্বস্ত প্রপার্টি মার্কেটপ্লেস"
+  },
+  "address": {
+   "en": "Rupayan Shopping Square, Unit-E7 (Lift-7), Plot-C2, Block-G, Bashundhara R/A, Dhaka, Bangladesh",
+   "bn": "রূপায়ণ শপিং স্কয়ার, ইউনিট-ই৭ (লিফট-৭), প্লট-সি২, ব্লক-জি, বসুন্ধরা আ/এ, ঢাকা, বাংলাদেশ"
+  },
+  "advisor_phone": "01619913922",
+  "phones": [
+   {
+    "label": "Advisor",
+    "number": "+880 1619-913922"
+   },
+   {
+    "label": "Office",
+    "number": "+880 1321-218183"
+   }
+  ],
+  "socials": [
+   {
+    "id": "facebook",
+    "label": "Facebook",
+    "url": "https://www.facebook.com/PropertyIndexLtd"
+   },
+   {
+    "id": "youtube",
+    "label": "YouTube",
+    "url": "https://www.youtube.com/@PropertyIndexPropertyTour"
+   },
+   {
+    "id": "instagram",
+    "label": "Instagram",
+    "url": "https://www.instagram.com/propertyindexltd/"
+   },
+   {
+    "id": "linkedin",
+    "label": "LinkedIn",
+    "url": "https://www.linkedin.com/company/103798811/"
+   },
+   {
+    "id": "x",
+    "label": "X",
+    "url": "https://x.com/propertyindexbd"
+   }
+  ]
+ },
+ "pages": [
+  {
+   "page_key": "home",
+   "seo_title": {
+    "en": "Property Index — Properties for sale & rent in Bangladesh",
+    "bn": "প্রপার্টি ইনডেক্স — বাংলাদেশে বিক্রয় ও ভাড়ার প্রপার্টি"
+   },
+   "seo_description": {
+    "en": "Find apartments, land and commercial properties for sale and rent in Bangladesh on Property Index.",
+    "bn": "প্রপার্টি ইনডেক্সে বাংলাদেশের অ্যাপার্টমেন্ট, জমি ও বাণিজ্যিক প্রপার্টি বিক্রয় ও ভাড়ার জন্য খুঁজুন।"
+   },
+   "eyebrow": {
+    "en": "",
+    "bn": ""
+   },
+   "title": {
+    "en": "",
+    "bn": ""
+   },
+   "subtitle": {
+    "en": "",
+    "bn": ""
+   }
+  },
+  {
+   "page_key": "properties",
+   "seo_title": {
+    "en": "Properties for sale and rent in Bangladesh",
+    "bn": "বাংলাদেশে বিক্রয় ও ভাড়ার প্রপার্টি"
+   },
+   "seo_description": {
+    "en": "Browse verified apartments, land and commercial properties for sale and rent across Bangladesh.",
+    "bn": "বাংলাদেশজুড়ে বিক্রয় ও ভাড়ার জন্য যাচাইকৃত অ্যাপার্টমেন্ট, জমি ও বাণিজ্যিক প্রপার্টি দেখুন।"
+   },
+   "eyebrow": {
+    "en": "",
+    "bn": ""
+   },
+   "title": {
+    "en": "",
+    "bn": ""
+   },
+   "subtitle": {
+    "en": "",
+    "bn": ""
+   }
+  },
+  {
+   "page_key": "projects",
+   "seo_title": {
+    "en": "Projects by Property Index",
+    "bn": "প্রপার্টি ইনডেক্সের প্রজেক্টসমূহ"
+   },
+   "seo_description": {
+    "en": "Upcoming, ongoing and completed residential projects by Property Index Ltd. in Bashundhara, Uttara and across Dhaka.",
+    "bn": "বসুন্ধরা, উত্তরা ও ঢাকা জুড়ে প্রপার্টি ইনডেক্স লিমিটেডের আপকামিং, চলমান ও সম্পন্ন আবাসিক প্রজেক্ট।"
+   },
+   "eyebrow": {
+    "en": "Our projects",
+    "bn": "আমাদের প্রজেক্ট"
+   },
+   "title": {
+    "en": "Projects built around how you want to live",
+    "bn": "আপনার পছন্দের জীবনযাপনের কথা ভেবে গড়া প্রজেক্ট"
+   },
+   "subtitle": {
+    "en": "Browse upcoming, ongoing and completed Property Index developments, with sizes, locations and a way to book your share.",
+    "bn": "আপকামিং, চলমান ও সম্পন্ন প্রপার্টি ইনডেক্স প্রজেক্ট দেখুন, সাথে সাইজ, লোকেশন এবং শেয়ার বুক করার সুযোগ।"
+   }
+  },
+  {
+   "page_key": "area-guides",
+   "seo_title": {
+    "en": "Area guides: Dhaka neighbourhoods explained",
+    "bn": "এলাকা গাইড: ঢাকার পাড়া-মহল্লা"
+   },
+   "seo_description": {
+    "en": "Explore Dhaka neighbourhoods with insights on lifestyle, schools, hospitals, transport and shopping, plus the verified properties for sale there.",
+    "bn": "জীবনযাত্রা, স্কুল, হাসপাতাল, যাতায়াত ও কেনাকাটা নিয়ে ঢাকার এলাকাগুলো জানুন এবং সেখানকার যাচাই করা প্রপার্টি দেখুন।"
+   },
+   "eyebrow": {
+    "en": "Discover Bangladesh",
+    "bn": "বাংলাদেশ আবিষ্কার করুন"
+   },
+   "title": {
+    "en": "Find the neighbourhood that fits your life",
+    "bn": "আপনার জীবনের সাথে মানানসই এলাকা খুঁজুন"
+   },
+   "subtitle": {
+    "en": "Explore vibrant areas with insights on lifestyle, amenities and local attractions, then see the verified properties there.",
+    "bn": "জীবনযাত্রা, সুযোগ-সুবিধা ও স্থানীয় আকর্ষণ নিয়ে প্রাণবন্ত এলাকাগুলো ঘুরে দেখুন, তারপর সেখানকার যাচাই করা প্রপার্টি দেখুন।"
+   }
+  },
+  {
+   "page_key": "property-guide",
+   "seo_title": {
+    "en": "Property guide: how to buy, sell and rent in Bangladesh",
+    "bn": "প্রপার্টি গাইড: বাংলাদেশে কেনা, বিক্রি ও ভাড়া"
+   },
+   "seo_description": {
+    "en": "Step-by-step guides to buying a flat or land, selling your property and renting a home in Bangladesh, with the document and price checks that protect you.",
+    "bn": "ফ্ল্যাট বা জমি কেনা, প্রপার্টি বিক্রি এবং বাসা ভাড়া নেওয়ার ধাপে ধাপে গাইড, সাথে কাগজপত্র ও দামের যে যাচাইগুলো আপনাকে সুরক্ষিত রাখে।"
+   },
+   "eyebrow": {
+    "en": "Property guide",
+    "bn": "প্রপার্টি গাইড"
+   },
+   "title": {
+    "en": "Your step-by-step guide to buying, selling and renting",
+    "bn": "কেনা, বিক্রি ও ভাড়ার ধাপে ধাপে গাইড"
+   },
+   "subtitle": {
+    "en": "Clear steps, the checks that protect your money, and our team beside you at every stage.",
+    "bn": "স্পষ্ট ধাপ, আপনার টাকা সুরক্ষিত রাখার যাচাই এবং প্রতিটি পর্যায়ে আমাদের টিম আপনার পাশে।"
+   }
+  },
+  {
+   "page_key": "loan-calculator",
+   "seo_title": {
+    "en": "Home loan calculator and bank comparison",
+    "bn": "হোম লোন ক্যালকুলেটর ও ব্যাংক তুলনা"
+   },
+   "seo_description": {
+    "en": "Estimate your monthly home loan payment (EMI) in Bangladesh, compare banks, and let Property Index help you get the loan.",
+    "bn": "বাংলাদেশে আপনার মাসিক হোম লোন কিস্তি (EMI) হিসাব করুন, ব্যাংক তুলনা করুন এবং লোন পেতে প্রপার্টি ইনডেক্সের সাহায্য নিন।"
+   },
+   "eyebrow": {
+    "en": "Home loan",
+    "bn": "হোম লোন"
+   },
+   "title": {
+    "en": "Calculate your monthly payment and compare banks",
+    "bn": "মাসিক কিস্তি হিসাব করুন ও ব্যাংক তুলনা করুন"
+   },
+   "subtitle": {
+    "en": "Enter the price, your down payment, the period and the interest rate to see your EMI. Then compare banks, and we will help you get the loan.",
+    "bn": "দাম, ডাউন পেমেন্ট, মেয়াদ ও সুদের হার দিয়ে আপনার EMI দেখুন। তারপর ব্যাংক তুলনা করুন, লোন পেতে আমরা সাহায্য করব।"
+   }
+  },
+  {
+   "page_key": "land-calculator",
+   "seo_title": {
+    "en": "Land area calculator: katha, bigha, decimal, sqft",
+    "bn": "জমির পরিমাপ ক্যালকুলেটর: কাঠা, বিঘা, শতক, বর্গফুট"
+   },
+   "seo_description": {
+    "en": "Convert land area between katha, bigha, decimal, chhatak, acre, square feet and square metres, find the area of a plot from its length and width, and estimate its price.",
+    "bn": "কাঠা, বিঘা, শতক, ছটাক, একর, বর্গফুট ও বর্গমিটারে জমির পরিমাপ রূপান্তর করুন, দৈর্ঘ্য-প্রস্থ থেকে প্লটের আয়তন বের করুন এবং দামের আনুমানিক হিসাব দেখুন।"
+   },
+   "eyebrow": {
+    "en": "Land calculator",
+    "bn": "জমির ক্যালকুলেটর"
+   },
+   "title": {
+    "en": "Convert land area in seconds",
+    "bn": "জমির পরিমাপ রূপান্তর করুন নিমিষে"
+   },
+   "subtitle": {
+    "en": "Katha, bigha, decimal, chhatak, acre, square feet and more. Get the area of your plot and an estimate of its price.",
+    "bn": "কাঠা, বিঘা, শতক, ছটাক, একর, বর্গফুট ও আরও অনেক। আপনার প্লটের আয়তন ও দামের আনুমানিক হিসাব পান।"
+   }
+  },
+  {
+   "page_key": "home-loan",
+   "seo_title": {
+    "en": "Home loan in Bangladesh: choose a property, choose a bank, apply",
+    "bn": "বাংলাদেশে হোম লোন: প্রপার্টি বাছুন, ব্যাংক বাছুন, আবেদন করুন"
+   },
+   "seo_description": {
+    "en": "Apply for a home loan in three quick steps: pick the property, pick a bank and leave your details. Property Index helps you with banks and paperwork.",
+    "bn": "তিনটি সহজ ধাপে হোম লোনের আবেদন করুন: প্রপার্টি বাছুন, ব্যাংক বাছুন, আপনার তথ্য দিন। ব্যাংক ও কাগজপত্রে প্রপার্টি ইনডেক্স আপনাকে সাহায্য করে।"
+   },
+   "eyebrow": {
+    "en": "Home loan",
+    "bn": "হোম লোন"
+   },
+   "title": {
+    "en": "Get a home loan in three simple steps",
+    "bn": "তিন সহজ ধাপে হোম লোন"
+   },
+   "subtitle": {
+    "en": "Choose your property, choose a bank, and tell us how to reach you. We guide you from there.",
+    "bn": "প্রপার্টি বাছুন, ব্যাংক বাছুন, কীভাবে যোগাযোগ করব জানান। এরপর আমরা আপনাকে গাইড করব।"
+   }
+  },
+  {
+   "page_key": "interior",
+   "seo_title": {
+    "en": "Interior design and renovation services",
+    "bn": "ইন্টেরিয়র ডিজাইন ও সংস্কার সেবা"
+   },
+   "seo_description": {
+    "en": "Commercial interior design and renovation services. Tell us about your space and an advisor will call you.",
+    "bn": "বাণিজ্যিক ইন্টেরিয়র ডিজাইন ও সংস্কার সেবা। আপনার স্থান সম্পর্কে জানান, একজন অ্যাডভাইজার আপনাকে কল করবেন।"
+   },
+   "eyebrow": {
+    "en": "Interior",
+    "bn": "ইন্টেরিয়র"
+   },
+   "title": {
+    "en": "Interiors that make your space work",
+    "bn": "ইন্টেরিয়র যা আপনার স্থানকে কার্যকর করে"
+   },
+   "subtitle": {
+    "en": "From offices and shops to homes, we design, renovate and finish your space with you.",
+    "bn": "অফিস ও দোকান থেকে বাসা পর্যন্ত, আপনার সাথে মিলে আমরা নকশা, সংস্কার ও ফিনিশিং করি।"
+   }
+  },
+  {
+   "page_key": "blog",
+   "seo_title": {
+    "en": "Property blog: guides and news for buyers in Bangladesh",
+    "bn": "প্রপার্টি ব্লগ: বাংলাদেশের ক্রেতাদের জন্য গাইড ও খবর"
+   },
+   "seo_description": {
+    "en": "Guides, market insights and tips on buying, selling and renting flats and land in Dhaka and Bashundhara.",
+    "bn": "ঢাকা ও বসুন্ধরায় ফ্ল্যাট ও জমি কেনা, বিক্রি ও ভাড়া নিয়ে গাইড, বাজারের তথ্য ও পরামর্শ।"
+   },
+   "eyebrow": {
+    "en": "Property blog",
+    "bn": "প্রপার্টি ব্লগ"
+   },
+   "title": {
+    "en": "Guides and insights for smarter property decisions",
+    "bn": "সচেতন প্রপার্টি সিদ্ধান্তের জন্য গাইড ও তথ্য"
+   },
+   "subtitle": {
+    "en": "Practical advice on buying, selling and renting property in Bangladesh.",
+    "bn": "বাংলাদেশে প্রপার্টি কেনা, বিক্রি ও ভাড়া নিয়ে ব্যবহারিক পরামর্শ।"
+   }
+  },
+  {
+   "page_key": "about",
+   "seo_title": {
+    "en": "About Property Index: who we are",
+    "bn": "প্রপার্টি ইনডেক্স সম্পর্কে"
+   },
+   "seo_description": {
+    "en": "Meet Property Index Ltd, our mission, vision, leadership and the team that helps you buy, sell and rent property in Bangladesh.",
+    "bn": "প্রপার্টি ইনডেক্স লিমিটেড, আমাদের মিশন, ভিশন, নেতৃত্ব এবং যে টিম বাংলাদেশে প্রপার্টি কেনা, বিক্রি ও ভাড়ায় আপনাকে সাহায্য করে তাদের জানুন।"
+   },
+   "eyebrow": {
+    "en": "About us",
+    "bn": "আমাদের সম্পর্কে"
+   },
+   "title": {
+    "en": "About Property Index",
+    "bn": "প্রপার্টি ইনডেক্স সম্পর্কে"
+   },
+   "subtitle": {
+    "en": "We connect people with the right property and guide them through every step.",
+    "bn": "আমরা মানুষকে সঠিক প্রপার্টির সাথে যুক্ত করি এবং প্রতিটি ধাপে গাইড করি।"
+   }
+  },
+  {
+   "page_key": "career",
+   "seo_title": {
+    "en": "Careers at Property Index",
+    "bn": "প্রপার্টি ইনডেক্সে ক্যারিয়ার"
+   },
+   "seo_description": {
+    "en": "Join Property Index. See our open positions and apply online.",
+    "bn": "প্রপার্টি ইনডেক্সে যোগ দিন। আমাদের খালি পদগুলো দেখুন এবং অনলাইনে আবেদন করুন।"
+   },
+   "eyebrow": {
+    "en": "Careers",
+    "bn": "ক্যারিয়ার"
+   },
+   "title": {
+    "en": "Turn your passion into your profession",
+    "bn": "আপনার প্যাশনকে পেশায় রূপ দিন"
+   },
+   "subtitle": {
+    "en": "We are always looking for people who want to grow with us.",
+    "bn": "যারা আমাদের সাথে বড় হতে চান, আমরা সবসময় তাদের খুঁজি।"
+   }
+  },
+  {
+   "page_key": "contact",
+   "seo_title": {
+    "en": "Contact Property Index",
+    "bn": "প্রপার্টি ইনডেক্সে যোগাযোগ"
+   },
+   "seo_description": {
+    "en": "Call, WhatsApp or write to Property Index. Find our office address and send us a message.",
+    "bn": "প্রপার্টি ইনডেক্সে কল, হোয়াটসঅ্যাপ বা লিখে জানান। আমাদের অফিসের ঠিকানা দেখুন ও বার্তা পাঠান।"
+   },
+   "eyebrow": {
+    "en": "Contact",
+    "bn": "যোগাযোগ"
+   },
+   "title": {
+    "en": "We would love to hear from you",
+    "bn": "আপনার কথা শুনতে চাই"
+   },
+   "subtitle": {
+    "en": "Questions about a property, a project or a loan? Reach out and an advisor will reply.",
+    "bn": "প্রপার্টি, প্রকল্প বা লোন নিয়ে প্রশ্ন আছে? জানান, একজন অ্যাডভাইজার উত্তর দেবেন।"
+   }
+  },
+  {
+   "page_key": "add-property",
+   "seo_title": {
+    "en": "Add your property",
+    "bn": "আপনার প্রপার্টি যোগ করুন"
+   },
+   "seo_description": {
+    "en": "Tell Property Index about your property in a minute. Share only what you know; our consultant will help with the rest.",
+    "bn": "এক মিনিটে প্রপার্টি ইনডেক্সকে আপনার প্রপার্টির কথা জানান। যতটুকু জানেন ততটুকুই দিন, বাকিটা আমাদের কনসালটেন্ট সাহায্য করবেন।"
+   },
+   "eyebrow": {
+    "en": "List your property",
+    "bn": "আপনার প্রপার্টি যোগ করুন"
+   },
+   "title": {
+    "en": "List your property with Property Index",
+    "bn": "প্রপার্টি ইনডেক্সে আপনার প্রপার্টি তালিকাভুক্ত করুন"
+   },
+   "subtitle": {
+    "en": "Share as much or as little as you like. We'll call you to take care of the rest.",
+    "bn": "যতটুকু ইচ্ছা তথ্য দিন। বাকিটা আমরা ফোন করে জেনে নেব।"
+   }
+  },
+  {
+   "page_key": "privacy",
+   "seo_title": {
+    "en": "",
+    "bn": ""
+   },
+   "seo_description": {
+    "en": "",
+    "bn": ""
+   },
+   "eyebrow": {
+    "en": "Legal",
+    "bn": "আইনি"
+   },
+   "title": {
+    "en": "Privacy policy",
+    "bn": "গোপনীয়তা নীতি"
+   },
+   "subtitle": {
+    "en": "",
+    "bn": ""
+   }
+  }
+ ],
+ "header": [
+  {
+   "label": {
+    "en": "Properties",
+    "bn": "প্রপার্টি"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "Buy",
+      "bn": "কিনুন"
+     },
+     "description": {
+      "en": "Homes and commercial spaces for sale",
+      "bn": "বাড়ি ও বাণিজ্যিক স্পেস বিক্রয়ের জন্য"
+     },
+     "href": "/properties?purpose=buy",
+     "icon": "building",
+     "children": [
+      {
+       "label": {
+        "en": "All properties",
+        "bn": "সব প্রপার্টি"
+       },
+       "description": null,
+       "href": "/properties?purpose=buy",
+       "icon": "grid"
+      },
+      {
+       "label": {
+        "en": "Residential",
+        "bn": "আবাসিক"
+       },
+       "description": {
+        "en": "Apartments, flats and houses",
+        "bn": "অ্যাপার্টমেন্ট, ফ্ল্যাট ও বাড়ি"
+       },
+       "href": "/properties?purpose=buy&category=residential",
+       "icon": "home"
+      },
+      {
+       "label": {
+        "en": "Commercial",
+        "bn": "বাণিজ্যিক"
+       },
+       "description": {
+        "en": "Shops, offices and plazas",
+        "bn": "দোকান, অফিস ও প্লাজা"
+       },
+       "href": "/properties?purpose=buy&category=commercial",
+       "icon": "store"
+      }
+     ]
+    },
+    {
+     "label": {
+      "en": "Rent",
+      "bn": "ভাড়া"
+     },
+     "description": {
+      "en": "Homes and offices available to rent",
+      "bn": "ভাড়ার জন্য বাসা ও অফিস"
+     },
+     "href": "/properties?purpose=rent",
+     "icon": "key",
+     "children": [
+      {
+       "label": {
+        "en": "All properties",
+        "bn": "সব প্রপার্টি"
+       },
+       "description": null,
+       "href": "/properties?purpose=rent",
+       "icon": "grid"
+      },
+      {
+       "label": {
+        "en": "Residential",
+        "bn": "আবাসিক"
+       },
+       "description": {
+        "en": "Apartments, flats and houses",
+        "bn": "অ্যাপার্টমেন্ট, ফ্ল্যাট ও বাড়ি"
+       },
+       "href": "/properties?purpose=rent&category=residential",
+       "icon": "home"
+      },
+      {
+       "label": {
+        "en": "Commercial",
+        "bn": "বাণিজ্যিক"
+       },
+       "description": {
+        "en": "Shops, offices and plazas",
+        "bn": "দোকান, অফিস ও প্লাজা"
+       },
+       "href": "/properties?purpose=rent&category=commercial",
+       "icon": "store"
+      }
+     ]
+    },
+    {
+     "label": {
+      "en": "Land",
+      "bn": "জমি"
+     },
+     "description": {
+      "en": "Plots and land for sale",
+      "bn": "বিক্রয়ের জন্য প্লট ও জমি"
+     },
+     "href": "/properties?purpose=land",
+     "icon": "trees",
+     "children": [
+      {
+       "label": {
+        "en": "All properties",
+        "bn": "সব প্রপার্টি"
+       },
+       "description": null,
+       "href": "/properties?purpose=land",
+       "icon": "grid"
+      },
+      {
+       "label": {
+        "en": "Residential",
+        "bn": "আবাসিক"
+       },
+       "description": {
+        "en": "Plots for homes",
+        "bn": "বাড়ির জন্য প্লট"
+       },
+       "href": "/properties?purpose=land&category=residential",
+       "icon": "home"
+      },
+      {
+       "label": {
+        "en": "Commercial",
+        "bn": "বাণিজ্যিক"
+       },
+       "description": {
+        "en": "Plots for business",
+        "bn": "ব্যবসার জন্য প্লট"
+       },
+       "href": "/properties?purpose=land&category=commercial",
+       "icon": "store"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": {
+    "en": "Projects",
+    "bn": "প্রকল্প"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "Upcoming",
+      "bn": "আসন্ন"
+     },
+     "description": {
+      "en": "Launching soon",
+      "bn": "শীঘ্রই শুরু হচ্ছে"
+     },
+     "href": "/projects?status=upcoming",
+     "icon": "hourglass"
+    },
+    {
+     "label": {
+      "en": "On Going",
+      "bn": "চলমান"
+     },
+     "description": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+     },
+     "href": "/projects?status=ongoing",
+     "icon": "hardhat"
+    },
+    {
+     "label": {
+      "en": "Completed",
+      "bn": "সম্পন্ন"
+     },
+     "description": {
+      "en": "Ready to move in",
+      "bn": "উঠার জন্য প্রস্তুত"
+     },
+     "href": "/projects?status=completed",
+     "icon": "badge"
+    }
+   ]
+  },
+  {
+   "label": {
+    "en": "Guides",
+    "bn": "গাইড"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "Area Guides",
+      "bn": "এলাকা গাইড"
+     },
+     "description": {
+      "en": "Explore neighbourhoods",
+      "bn": "এলাকা সম্পর্কে জানুন"
+     },
+     "href": "/area-guides",
+     "icon": "map"
+    },
+    {
+     "label": {
+      "en": "Property Guide",
+      "bn": "প্রপার্টি গাইড"
+     },
+     "description": {
+      "en": "How to buy, sell and rent",
+      "bn": "কেনা, বিক্রি ও ভাড়ার গাইড"
+     },
+     "href": "/real-estate-solutions",
+     "icon": "book"
+    },
+    {
+     "label": {
+      "en": "Loan Calculator",
+      "bn": "লোন ক্যালকুলেটর"
+     },
+     "description": {
+      "en": "Estimate monthly payments",
+      "bn": "মাসিক কিস্তির হিসাব"
+     },
+     "href": "/loan-calculator",
+     "icon": "calculator"
+    }
+   ]
+  },
+  {
+   "label": {
+    "en": "Services",
+    "bn": "সেবা"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "Land Calculator",
+      "bn": "জমি ক্যালকুলেটর"
+     },
+     "description": {
+      "en": "Convert land units",
+      "bn": "জমির একক রূপান্তর"
+     },
+     "href": "/land-area-calculator",
+     "icon": "ruler"
+    },
+    {
+     "label": {
+      "en": "Home Loan",
+      "bn": "হোম লোন"
+     },
+     "description": {
+      "en": "Compare partner banks",
+      "bn": "পার্টনার ব্যাংক তুলনা"
+     },
+     "href": "/home-loan",
+     "icon": "landmark"
+    },
+    {
+     "label": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+     },
+     "description": {
+      "en": "Design for your home",
+      "bn": "আপনার বাড়ির ডিজাইন"
+     },
+     "href": "/interior",
+     "icon": "sofa"
+    }
+   ]
+  },
+  {
+   "label": {
+    "en": "Blog",
+    "bn": "ব্লগ"
+   },
+   "href": "/blog"
+  },
+  {
+   "label": {
+    "en": "Company",
+    "bn": "কোম্পানি"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "About us",
+      "bn": "আমাদের সম্পর্কে"
+     },
+     "description": {
+      "en": "Who we are and how we work",
+      "bn": "আমরা কারা ও কীভাবে কাজ করি"
+     },
+     "href": "/about-us",
+     "icon": "info"
+    },
+    {
+     "label": {
+      "en": "Career",
+      "bn": "ক্যারিয়ার"
+     },
+     "description": {
+      "en": "Join the Property Index team",
+      "bn": "প্রপার্টি ইনডেক্স টিমে যোগ দিন"
+     },
+     "href": "/career",
+     "icon": "briefcase"
+    },
+    {
+     "label": {
+      "en": "Contact us",
+      "bn": "যোগাযোগ"
+     },
+     "description": {
+      "en": "Talk to our consultants",
+      "bn": "আমাদের কনসালটেন্টদের সাথে কথা বলুন"
+     },
+     "href": "/contact-us",
+     "icon": "mail"
+    }
+   ]
+  }
+ ],
+ "footer": [
+  {
+   "label": {
+    "en": "Explore",
+    "bn": "এক্সপ্লোর"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "Properties for sale",
+      "bn": "বিক্রয়ের প্রপার্টি"
+     },
+     "href": "/properties?purpose=buy"
+    },
+    {
+     "label": {
+      "en": "Properties to rent",
+      "bn": "ভাড়ার প্রপার্টি"
+     },
+     "href": "/properties?purpose=rent"
+    },
+    {
+     "label": {
+      "en": "Plots & land",
+      "bn": "প্লট ও জমি"
+     },
+     "href": "/properties?purpose=land"
+    },
+    {
+     "label": {
+      "en": "New projects",
+      "bn": "নতুন প্রকল্প"
+     },
+     "href": "/projects?status=upcoming"
+    },
+    {
+     "label": {
+      "en": "Sell or rent your property",
+      "bn": "আপনার প্রপার্টি বিক্রি বা ভাড়া দিন"
+     },
+     "href": "/add-property"
+    }
+   ]
+  },
+  {
+   "label": {
+    "en": "Services",
+    "bn": "সেবা"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "Loan calculator",
+      "bn": "লোন ক্যালকুলেটর"
+     },
+     "href": "/loan-calculator"
+    },
+    {
+     "label": {
+      "en": "Home loan",
+      "bn": "হোম লোন"
+     },
+     "href": "/home-loan"
+    },
+    {
+     "label": {
+      "en": "Land area calculator",
+      "bn": "জমির পরিমাপ ক্যালকুলেটর"
+     },
+     "href": "/land-area-calculator"
+    },
+    {
+     "label": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+     },
+     "href": "/interior"
+    },
+    {
+     "label": {
+      "en": "Area guides",
+      "bn": "এলাকা গাইড"
+     },
+     "href": "/area-guides"
+    }
+   ]
+  },
+  {
+   "label": {
+    "en": "Company",
+    "bn": "কোম্পানি"
+   },
+   "children": [
+    {
+     "label": {
+      "en": "About us",
+      "bn": "আমাদের সম্পর্কে"
+     },
+     "href": "/about-us"
+    },
+    {
+     "label": {
+      "en": "Career",
+      "bn": "ক্যারিয়ার"
+     },
+     "href": "/career"
+    },
+    {
+     "label": {
+      "en": "Blog",
+      "bn": "ব্লগ"
+     },
+     "href": "/blog"
+    },
+    {
+     "label": {
+      "en": "Contact us",
+      "bn": "যোগাযোগ"
+     },
+     "href": "/contact-us"
+    },
+    {
+     "label": {
+      "en": "Privacy policy",
+      "bn": "গোপনীয়তা নীতি"
+     },
+     "href": "/privacy"
+    }
+   ]
+  }
+ ],
+ "add_property_how": {
+  "title": {
+   "en": "How it works",
+   "bn": "যেভাবে কাজ করে"
+  },
+  "steps": [
+   {
+    "en": "A Property Index consultant calls you to confirm the details.",
+    "bn": "প্রপার্টি ইনডেক্সের একজন কনসালটেন্ট তথ্য নিশ্চিত করতে ফোন করবেন।"
+   },
+   {
+    "en": "We verify your property and collect anything that's missing.",
+    "bn": "আমরা আপনার প্রপার্টি যাচাই করব এবং যা বাকি আছে তা সংগ্রহ করব।"
+   },
+   {
+    "en": "Once approved, your property is listed on Property Index.",
+    "bn": "অনুমোদনের পর আপনার প্রপার্টি প্রপার্টি ইনডেক্সে তালিকাভুক্ত হবে।"
+   }
+  ]
+ }
+}

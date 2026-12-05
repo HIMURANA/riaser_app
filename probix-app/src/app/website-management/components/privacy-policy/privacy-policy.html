@@ -1,0 +1,20 @@
+<p-toast position="top-right" />
+
+<div class="card">
+    <app-page-guide guideKey="privacy-policy" />
+    <div class="flex items-center justify-between mb-4">
+        <h5 class="m-0">Privacy Policy</h5>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" (onClick)="save()" />
+    </div>
+
+    <form [formGroup]="form" class="flex flex-col gap-4">
+        <div>
+            <label class="block font-bold mb-2">Policy (English)</label>
+            <app-rich-text formControlName="policy_en" height="22rem" />
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Policy (Bengali)</label>
+            <app-rich-text formControlName="policy_bn" height="22rem" />
+        </div>
+    </form>
+</div>

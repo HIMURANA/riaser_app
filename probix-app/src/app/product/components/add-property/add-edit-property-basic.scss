@@ -1,0 +1,18 @@
+.custom-select-box {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.last-card {
+    margin-bottom: 2rem;
+}
+
+::ng-deep .custom-phone .tel-form:focus-within {
+  outline: none !important;
+}
+
+::ng-deep .tel-mat-select-pane .mat-mdc-select-panel {
+    border: none !important;
+    box-shadow: var(--p-select-overlay-shadow) !important;
+}

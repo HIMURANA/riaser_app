@@ -1,0 +1,332 @@
+<p-dialog header="Feature and Amenities" [modal]="true" [closable]="false" [resizable]="true" [draggable]="true" [style]="{ 'max-width': '90vw', 'max-height': '80vh' }" [(visible)]="visible">
+    <form [formGroup]="form">
+        <p-tabs [(value)]="activeTab" (valueChange)="onTabChange($event)">
+            <p-tablist>
+                @for (tab of tabs; track tab) {
+                <p-tab [value]="tab">{{ tab }}</p-tab>
+                }
+            </p-tablist>
+            <p-tabpanels>
+                <!-- Main Features -->
+                <p-tabpanel [value]="propertyTab.MainFeatures">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${swimmingPoolControl.value ? 'item-checked': ''}`">
+                            <label for="swimmingPool">Swimming Pool</label>
+                            <p-checkbox inputId="swimmingPool" [binary]="true" formControlName="swimmingPool" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${interiorControl.value ? 'item-checked': ''}`">
+                            <label for="interior">Interior</label>
+                            <p-checkbox inputId="interior" [binary]="true" formControlName="interior" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${furnishedControl.value ? 'item-checked': ''}`">
+                            <label for="furnished">Furnished</label>
+                            <p-checkbox inputId="furnished" [binary]="true" formControlName="furnished" />
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="flooring">Flooring</label>
+                            <p-select class="w-50" [options]="flooringOptions" formControlName="flooring" optionLabel="label" optionValue="value" placeholder="Select Flooring" [invalid]="isInvalid('flooring')" />
+                            @if (isInvalid('flooring')) {
+                            <div class="mt-2">
+                                @if(flooringControl.hasError('required')){
+                                <p-message severity="error" size="small" variant="simple">Purpose is required</p-message>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${terraceControl.value ? 'item-checked': ''}`">
+                            <label for="terrace">Terrace</label>
+                            <p-checkbox inputId="terrace" [binary]="true" formControlName="terrace" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${planterControl.value ? 'item-checked': ''}`">
+                            <label for="planter">Planter</label>
+                            <p-checkbox inputId="planter" [binary]="true" formControlName="planter" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${lobbyInBuildingControl.value ? 'item-checked': ''}`">
+                            <label for="lobbyInBuilding">Lobby in Building</label>
+                            <p-checkbox inputId="lobbyInBuilding" [binary]="true" formControlName="lobbyInBuilding" />
+                        </div>
+                        <!-- <div
+                            [class]="`flex items-center justify-between gap-2 amenity-item ${form.controls['doubleGiazedWindows'].value ? 'item-checked': ''}`">
+                            <label for="doubleGiazedWindows">Double Glazed Windows</label>
+                            <p-checkbox inputId="doubleGiazedWindows" [binary]="true" formControlName="doubleGiazedWindows" />
+                        </div> -->
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${centralAirConControl.value ? 'item-checked': ''}`">
+                            <label for="centralAirCon">Central Air Conditioning</label>
+                            <p-checkbox inputId="centralAirCon" [binary]="true" formControlName="centralAirCon" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${elevatorInBuildingControl.value ? 'item-checked': ''}`">
+                            <label for="elevatorInBuilding">Elevator</label>
+                            <p-checkbox inputId="elevatorInBuilding" [binary]="true" formControlName="elevatorInBuilding" />
+                        </div>
+                        @if(form.controls['elevatorInBuilding'].value){
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${noOfElevatorControl.value ? 'item-checked': ''}`">
+                            <label for="noOfElevator">No. of Elevators</label>
+                            <div>
+                                <input class="w-50" pInputText type="number" formControlName="noOfElevator" [invalid]="isInvalid('noOfElevator')" />
+                                @if (isInvalid('noOfElevator')) {
+                                <div class="block">
+                                    @if(noOfElevatorControl.hasError('required')){
+                                    <p-message severity="error" size="small" variant="simple">No. of Elevators required </p-message>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${serviceElevatorControl.value ? 'item-checked': ''}`">
+                            <label for="serviceElevator">Service Elevator</label>
+                            <p-checkbox inputId="serviceElevator" [binary]="true" formControlName="serviceElevator" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${electricityBackupControl.value ? 'item-checked': ''}`">
+                            <label for="electricityBackup">Electricity Backup</label>
+                            <p-checkbox inputId="electricityBackup" [binary]="true" formControlName="electricityBackup" />
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <!-- Common Spaces -->
+                <p-tabpanel [value]="propertyTab.CommonSpaces">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${prayerRoomControl.value ? 'item-checked': ''}`">
+                            <label for="prayerRoom">Prayer Room</label>
+                            <p-checkbox inputId="prayerRoom" [binary]="true" formControlName="prayerRoom" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${waitingAreaControl.value ? 'item-checked': ''}`">
+                            <label for="waitingArea">Waiting Area</label>
+                            <p-checkbox inputId="waitingArea" [binary]="true" formControlName="waitingArea" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${communitySpaceControl.value ? 'item-checked': ''}`">
+                            <label for="communitySpace">Community Space</label>
+                            <p-checkbox inputId="communitySpace" [binary]="true" formControlName="communitySpace" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${conferenceRoomControl.value ? 'item-checked': ''}`">
+                            <label for="conferenceRoom">Conference Room</label>
+                            <p-checkbox inputId="conferenceRoom" [binary]="true" formControlName="conferenceRoom" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${storageAreaControl.value ? 'item-checked': ''}`">
+                            <label for="storageArea">Storage Area</label>
+                            <p-checkbox inputId="storageArea" [binary]="true" formControlName="storageArea" />
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="otherRooms">Other Rooms</label>
+                            <input class="w-50" pInputText formControlName="otherRooms" />
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <!-- Community Features -->
+                <p-tabpanel [value]="propertyTab.CommunityFeatures">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${businessCenterControl.value ? 'item-checked': ''}`">
+                            <label for="businessCenter">Business Center</label>
+                            <p-checkbox inputId="businessCenter" [binary]="true" formControlName="businessCenter" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${intercomControl.value ? 'item-checked': ''}`">
+                            <label for="intercom">Intercom</label>
+                            <p-checkbox inputId="intercom" [binary]="true" formControlName="intercom" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${petPolicyControl.value ? 'item-checked': ''}`">
+                            <label for="petPolicy">Pet Policy</label>
+                            <p-checkbox inputId="petPolicy" [binary]="true" formControlName="petPolicy" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${canteenControl.value ? 'item-checked': ''}`">
+                            <label for="canteen">Cafeteria or Canteen</label>
+                            <p-checkbox inputId="canteen" [binary]="true" formControlName="canteen" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${laundryControl.value ? 'item-checked': ''}`">
+                            <label for="laundry">Laundry Facility</label>
+                            <p-checkbox inputId="laundry" [binary]="true" formControlName="laundry" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${maintenanceStaffControl.value ? 'item-checked': ''}`">
+                            <label for="maintenanceStaff">Maintenance Staff</label>
+                            <p-checkbox inputId="maintenanceStaff" [binary]="true" formControlName="maintenanceStaff" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${twentyFourHoursHelpDeskControl.value ? 'item-checked': ''}`">
+                            <label for="twentyFourHoursHelpDesk">24 Hour Help Desk</label>
+                            <p-checkbox inputId="twentyFourHoursHelpDesk" [binary]="true" formControlName="twentyFourHoursHelpDesk" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${cleaningServicesControl.value ? 'item-checked': ''}`">
+                            <label for="cleaningServices">Cleaning Services</label>
+                            <p-checkbox inputId="cleaningServices" [binary]="true" formControlName="cleaningServices" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${atmFacilitiesControl.value ? 'item-checked': ''}`">
+                            <label for="atmFacilities">ATM Facilities</label>
+                            <p-checkbox inputId="atmFacilities" [binary]="true" formControlName="atmFacilities" />
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="otherFacilities">Other Facilities</label>
+                            <input pInputText formControlName="otherFacilities" />
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <!-- Healthcare & Recreational -->
+                <p-tabpanel [value]="propertyTab.HealthcareAndRecreational">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${firstAidMedicalCenterControl.value ? 'item-checked': ''}`">
+                            <label for="firstAidMedicalCenter">First Aid or Medical Centre</label>
+                            <p-checkbox inputId="firstAidMedicalCenter" [binary]="true" formControlName="firstAidMedicalCenter" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${gymControl.value ? 'item-checked': ''}`">
+                            <label for="gym">Gym or Health Club</label>
+                            <p-checkbox inputId="gym" [binary]="true" formControlName="gym" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${dayCareCenterControl.value ? 'item-checked': ''}`">
+                            <label for="dayCareCenter">Day Care Centre</label>
+                            <p-checkbox inputId="dayCareCenter" [binary]="true" formControlName="dayCareCenter" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${barbequeAreaControl.value ? 'item-checked': ''}`">
+                            <label for="barbequeArea">Barbeque Area</label>
+                            <p-checkbox inputId="barbequeArea" [binary]="true" formControlName="barbequeArea" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${lawnOrGardenControl.value ? 'item-checked': ''}`">
+                            <label for="lawnOrGarden">Lawn or Garden</label>
+                            <p-checkbox inputId="lawnOrGarden" [binary]="true" formControlName="lawnOrGarden" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${sportsAreaControl.value ? 'item-checked': ''}`">
+                            <label for="sportsArea">Game or Sports Area</label>
+                            <p-checkbox inputId="sportsArea" [binary]="true" formControlName="sportsArea" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${steamRoomControl.value ? 'item-checked': ''}`">
+                            <label for="steamRoom">Steam Room</label>
+                            <p-checkbox inputId="steamRoom" [binary]="true" formControlName="steamRoom" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${jacuzziControl.value ? 'item-checked': ''}`">
+                            <label for="jacuzzi">Jacuzzi</label>
+                            <p-checkbox inputId="jacuzzi" [binary]="true" formControlName="jacuzzi" />
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <!-- Nearby -->
+                <p-tabpanel [value]="propertyTab.Nearby">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="nearbySchools">Nearby School & College</label>
+                            <div>
+                                <textarea rows="1" class="w-50" [autoResize]="true" pTextarea formControlName="nearbySchools" [invalid]="isInvalid('nearbySchools')"> </textarea>
+                                @if (isInvalid('nearbySchools')) {
+                                <div class="block">
+                                    @if(nearbySchoolsControl.hasError('required')){
+                                    <p-message severity="error" size="small" variant="simple">Near by school & college is required </p-message>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="nearbyHospitals">Nearby Hospitals</label>
+                            <div>
+                                <textarea rows="1" class="w-50" [autoResize]="true" pTextarea formControlName="nearbyHospitals" [invalid]="isInvalid('nearbyHospitals')"> </textarea>
+                                @if (isInvalid('nearbyHospitals')) {
+                                <div class="block">
+                                    @if(nearbyHospitalsControl.hasError('required')){
+                                    <p-message severity="error" size="small" variant="simple">Near by hospitals is required </p-message>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="nearbyShoppingMall">Nearby Shopping Mall</label>
+                            <div>
+                                <textarea rows="1" class="w-50" [autoResize]="true" pTextarea [invalid]="isInvalid('nearbyShoppingMall')" formControlName="nearbyShoppingMall"> </textarea>
+                                @if (isInvalid('nearbyShoppingMall')) {
+                                <div class="block">
+                                    @if(nearbyShoppingMallControl.hasError('required')){
+                                    <p-message severity="error" size="small" variant="simple">Near by shopping mall is required </p-message>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="airportDistance">Airport Distance (km)</label>
+                            <div>
+                                <input class="w-50" pInputText type="number" formControlName="airportDistance" [invalid]="isInvalid('airportDistance')" />
+                                @if (isInvalid('airportDistance')) {
+                                <div class="block">
+                                    @if(airportDistanceControl.hasError('required')){
+                                    <p-message severity="error" size="small" variant="simple">Airport Distance is required </p-message>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="nearbyPublicTransport">Nearby Public Transport</label>
+                            <div>
+                                <textarea rows="1" class="w-50" [autoResize]="true" pTextarea formControlName="nearbyPublicTransport" [invalid]="isInvalid('nearbyPublicTransport')"> </textarea>
+                                @if (isInvalid('nearbyPublicTransport')) {
+                                <div class="block">
+                                    @if(nearbyPublicTransportControl.hasError('required')){
+                                    <p-message severity="error" size="small" variant="simple">Near by public transportis required </p-message>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 amenity-item">
+                            <label for="otherNearbyPlaces">Other Nearby Places</label>
+                            <textarea rows="1" class="w-50" [autoResize]="true" pTextarea formControlName="otherNearbyPlaces"> </textarea>
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <!-- Security -->
+                <p-tabpanel [value]="propertyTab.Security">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${cctvSecurityControl.value ? 'item-checked': ''}`">
+                            <label for="cctvSecurity">CCTV Security</label>
+                            <p-checkbox inputId="cctvSecurity" [binary]="true" formControlName="cctvSecurity" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${fireExitControl.value ? 'item-checked': ''}`">
+                            <label for="fireExit">Fire Exit</label>
+                            <p-checkbox inputId="fireExit" [binary]="true" formControlName="fireExit" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${fireExtenguisherControl.value ? 'item-checked': ''}`">
+                            <label for="fireExtenguisher">Fire Extinguisher</label>
+                            <p-checkbox inputId="fireExtenguisher" [binary]="true" formControlName="fireExtenguisher" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${fireHoseControl.value ? 'item-checked': ''}`">
+                            <label for="fireHose">Fire Hose</label>
+                            <p-checkbox inputId="fireHose" [binary]="true" formControlName="fireHose" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${sprinklerControl.value ? 'item-checked': ''}`">
+                            <label for="sprinkler">Sprinkler</label>
+                            <p-checkbox inputId="sprinkler" [binary]="true" formControlName="sprinkler" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${guardControl.value ? 'item-checked': ''}`">
+                            <label for="guard">Guard/Security Staff</label>
+                            <p-checkbox inputId="guard" [binary]="true" formControlName="guard" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${visitorLogControl.value ? 'item-checked': ''}`">
+                            <label for="visitorLog">Visitor Log</label>
+                            <p-checkbox inputId="visitorLog" [binary]="true" formControlName="visitorLog" />
+                        </div>
+                        <div [class]="`flex items-center justify-between gap-2 amenity-item ${fireAlarmControl.value ? 'item-checked': ''}`">
+                            <label for="fireAlarm">Fire Alarm</label>
+                            <p-checkbox inputId="fireAlarm" [binary]="true" formControlName="fireAlarm" />
+                        </div>
+                    </div>
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
+    </form>
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onCancel()" />
+            <p-button
+                iconPos="right"
+                [disabled]="loading"
+                [label]="activeTab === tabs[tabs.length - 1] 
+            ? 'Submit' 
+            : 'Next'"
+                icon="pi pi-arrow-circle-right"
+                [loading]="loading"
+                (click)="onSave()"
+            />
+        </div>
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,69 @@
+# probix-app: Angular 20 admin (Freya / PrimeNG)
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# build output (the IIS package is built on demand: npm run build -> dist/freya-ng)
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Angular caches
+/.angular
+/.sass-cache
+
+# testing
+/coverage
+/cypress/videos
+/cypress/screenshots
+testem.log
+
+# environment / secrets (the API address lives in src/app/environments, never real passwords or tokens)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# deployment packages and archives (never commit build zips)
+*.zip
+*.rar
+*.7z
+/deploy/out
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDEs and editors
+/.idea
+*.iml
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/connect.lock
+/libpeerconnection.log
+/typings
+.eslintcache
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,45 @@
+<p-toast></p-toast>
+<p-card class="shadow-4 border-round-2xl">
+    <div class="text-xl font-semibold mb-4">Pending Punch Approvals</div>
+
+    <p-table [value]="requests" [loading]="loading" responsiveLayout="scroll" [rows]="10" [paginator]="true">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Employee</th>
+                <th>Request Type</th>
+                <th>Requested Time</th>
+                <th>Location</th>
+                <th>Note/IP</th>
+                <th style="width: 200px">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-req>
+            <tr>
+                <td>{{ req.user?.name || ('User ID: ' + req.userId) }}</td>
+                <td>
+                    <p-tag [value]="getTypeName(req.requestType)" [severity]="getTypeSeverity(req.requestType)"></p-tag>
+                </td>
+                <td>{{ req.requestTime | date:'MMM d, y, hh:mm a' }}</td>
+                <td>
+                    @if (req.latitude != null && req.longitude != null) {
+                    <a [href]="mapsLink(req.latitude, req.longitude)" target="_blank" rel="noopener" pTooltip="Open in Google Maps">
+                        {{ req.latitude | number:'1.6-6' }}, {{ req.longitude | number:'1.6-6' }}
+                    </a>
+                    } @else { — }
+                </td>
+                <td>{{ req.note || req.ipAddress || '—' }}</td>
+                <td>
+                    <div class="flex gap-2">
+                        <button pButton icon="pi pi-check" class="p-button-rounded p-button-success p-button-sm" (click)="approve(req.id)" pTooltip="Approve"></button>
+                        <button pButton icon="pi pi-times" class="p-button-rounded p-button-danger p-button-sm p-button-outlined" (click)="reject(req.id)" pTooltip="Reject"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="6" class="text-center p-4">No pending punch requests found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</p-card>

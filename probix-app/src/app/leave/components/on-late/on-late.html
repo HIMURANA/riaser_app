@@ -1,0 +1,42 @@
+<div class="widget-card">
+    <div class="widget-header">
+        <div class="title">
+            <i class="pi pi-clock"></i>
+            Late for Work
+        </div>
+        <!-- Optional total count badge -->
+        @if (lateEmployees$ | async; as lateEmployees) { @if (lateEmployees.length > 0) {
+        <span class="count-badge">{{ lateEmployees.length }}</span>
+        } }
+    </div>
+
+    @if (lateEmployees$ | async; as lateEmployees) { @if (lateEmployees.length === 0) {
+    <div class="empty-state">
+        <i class="pi pi-check-circle"></i>
+        <p>Everyone is on time today!</p>
+    </div>
+    } @else {
+    <div class="list-container custom-scrollbar">
+        @for (emp of lateEmployees; track emp.userId) {
+        <div class="list-item">
+            <div class="item-info">
+                <img [src]="emp.avatar" [alt]="emp.name" class="w-10 h-10 rounded-full object-cover" />
+                <div class="item-text">
+                    <span class="name">{{ emp.name }}</span>
+                    <span class="time">
+                        <i class="pi pi-sign-in" style="font-size: 0.7rem"></i>
+                        {{ emp.clockStartTime | date : 'shortTime' }}
+                    </span>
+                </div>
+            </div>
+            <div class="status-badge">{{ emp.status || 'Late' }}</div>
+        </div>
+        }
+    </div>
+    } } @else {
+    <div class="empty-state">
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>Loading...</p>
+    </div>
+    }
+</div>

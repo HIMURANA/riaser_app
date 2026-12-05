@@ -1,0 +1,287 @@
+<div>
+    <p-dialog
+        [(visible)]="visible"
+        appendTo="body"
+        (onHide)="hideDialog()"
+        [modal]="true"
+        [closable]="true"
+        [resizable]="false"
+        [draggable]="false"
+        [dismissableMask]="false"
+        [style]="{ width: isFollowUpDone ? '1080px' : '600px', 'max-width': '96vw' }"
+        [breakpoints]="{ '768px': '98vw' }"
+        [contentStyle]="{ 'padding-top': '0' }"
+    >
+        <ng-template #header>
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="flex items-center justify-center w-10 h-10 rounded-xl shrink-0" [ngClass]="isFollowUpDone ? 'bg-green-500/10 text-green-600' : 'bg-primary/10 text-primary'">
+                    <i class="pi text-lg" [ngClass]="isFollowUpDone ? 'pi-check-circle' : 'pi-calendar-plus'"></i>
+                </span>
+                <div class="min-w-0">
+                    <h2 class="m-0 text-lg font-semibold leading-tight">{{ isFollowUpDone ? 'Mark follow-up as done' : 'Add follow-up' }}</h2>
+                    <p class="m-0 text-sm text-muted-color">{{ isFollowUpDone ? 'Write what happened, then plan the next step.' : 'Choose how and when you will contact them next.' }}</p>
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template #content>
+            <!-- ===== Client / property summary ===== -->
+            @if (!isFollowUpDone) {
+                <!-- Add mode: keep it short; warn if something is already planned -->
+                @if (pendingPlans().length) {
+                    <div class="mb-3 rounded-xl border border-amber-300/60 bg-amber-500/10 px-3 py-2 text-sm">
+                        <p class="m-0 mb-1 font-semibold flex items-center gap-2 text-amber-700 dark:text-amber-400"><i class="pi pi-info-circle"></i> Already planned</p>
+                        @for (p of pendingPlans(); track p.id) {
+                            <p class="m-0 flex items-center gap-2"><i class="pi" [ngClass]="typeIcon(p.followUpType)"></i>{{ typeLabel(p.followUpType) }} <span class="text-muted-color">&middot; {{ p.followUpDate | date: 'd MMM, h:mm a' }}</span>@if (p.followUpDate < now) {<span class="fu-chip fu-chip-missed">Missed</span>}</p>
+                        }
+                    </div>
+                }
+            } @else if (lead(); as l) {
+                <section class="fu-info mb-4 rounded-2xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-800 p-3 sm:p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="min-w-0">
+                            <h3 class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-muted-color flex items-center gap-2"><i class="pi pi-user text-primary"></i> Client</h3>
+                            <div class="flex items-start gap-3">
+                                <span class="fu-avatar fu-avatar-lg">{{ initials(l.clientInformation?.fullName) }}</span>
+                                <div class="min-w-0 text-sm">
+                                    <p class="m-0 font-semibold text-base break-words">{{ l.clientInformation?.fullName || 'Client' }}</p>
+                                    @if (l.clientInformation?.occupation || l.clientInformation?.companyName) {
+                                        <p class="m-0 text-muted-color break-words">{{ l.clientInformation?.occupation }}{{ l.clientInformation?.occupation && l.clientInformation?.companyName ? ' · ' : '' }}{{ l.clientInformation?.companyName }}</p>
+                                    }
+                                    <div class="mt-1.5 flex flex-wrap gap-2">
+                                        @if (l.clientInformation?.phone) {
+                                            <a [href]="'tel:' + l.clientInformation.phone" class="fu-contact"><i class="pi pi-phone"></i>{{ l.clientInformation.phone }}</a>
+                                        }
+                                        @if (l.clientInformation?.email) {
+                                            <a [href]="'mailto:' + l.clientInformation.email" class="fu-contact break-all"><i class="pi pi-envelope"></i>{{ l.clientInformation.email }}</a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-muted-color flex items-center gap-2"><i class="pi pi-list-check text-primary"></i> Requirement</h3>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                @if (l.clientRequirement; as r) {
+                                    @if (r.purpose) {
+                                        <span class="fu-fact"><i class="pi pi-tag"></i>{{ r.purpose | optionLabel: purposeOptions }}</span>
+                                    }
+                                    @if (r.propertyTypeId) {
+                                        <span class="fu-fact"><i class="pi pi-home"></i>{{ r.propertyTypeId | propertyTypeName }}</span>
+                                    }
+                                    @if (requirementAddress(r)) {
+                                        <span class="fu-fact"><i class="pi pi-map-marker"></i>{{ requirementAddress(r) }}</span>
+                                    }
+                                    @if (range(r.minBudget, r.maxBudget)) {
+                                        <span class="fu-fact"><i class="pi pi-money-bill"></i>{{ range(r.minBudget, r.maxBudget) }}</span>
+                                    }
+                                    @if (range(r.minSize, r.maxSize)) {
+                                        <span class="fu-fact"><i class="pi pi-arrows-alt"></i>{{ range(r.minSize, r.maxSize) }}</span>
+                                    }
+                                    @if (r.bedRoom) {
+                                        <span class="fu-fact"><i class="pi pi-moon"></i>{{ r.bedRoom }} bed / {{ r.bathRoom || '—' }} bath</span>
+                                    }
+                                } @else {
+                                    <span class="text-muted-color">No requirement saved.</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            } @else if (product(); as p) {
+                <section class="fu-info mb-4 rounded-2xl border border-surface-200 dark:border-surface-700 bg-surface-0 dark:bg-surface-800 p-3 sm:p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="min-w-0">
+                            <h3 class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-muted-color flex items-center gap-2"><i class="pi pi-user text-primary"></i> Owner / contact</h3>
+                            <div class="flex items-start gap-3">
+                                <span class="fu-avatar fu-avatar-lg">{{ initials(p.sellerName || p.referrerName) }}</span>
+                                <div class="min-w-0 text-sm">
+                                    <p class="m-0 font-semibold text-base break-words">{{ p.sellerName || p.referrerName || 'Owner' }}</p>
+                                    @if (p.sellerName && p.referrerName) {
+                                        <p class="m-0 text-muted-color">Referrer: {{ p.referrerName }}</p>
+                                    }
+                                    <div class="mt-1.5 flex flex-wrap gap-2">
+                                        @if (p.sellerPhone || p.referrerPhone) {
+                                            <a [href]="'tel:' + (p.sellerPhone || p.referrerPhone)" class="fu-contact"><i class="pi pi-phone"></i>{{ p.sellerPhone || p.referrerPhone }}</a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="m-0 mb-2 text-xs font-semibold uppercase tracking-wide text-muted-color flex items-center gap-2"><i class="pi pi-building text-primary"></i> Property</h3>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                @if (p.propertyId) {
+                                    <span class="fu-fact"><i class="pi pi-hashtag"></i>{{ p.propertyId }}</span>
+                                }
+                                @if (p.purpose) {
+                                    <span class="fu-fact"><i class="pi pi-tag"></i>{{ p.purpose | optionLabel: purposeOptions }}</span>
+                                }
+                                @if (p.propertyTypeId) {
+                                    <span class="fu-fact"><i class="pi pi-home"></i>{{ p.propertyTypeId | propertyTypeName }}</span>
+                                }
+                                @if (p.size) {
+                                    <span class="fu-fact"><i class="pi pi-arrows-alt"></i>{{ p.size }} {{ p.measurementUnitName }}</span>
+                                }
+                                @if (p.askingPrice) {
+                                    <span class="fu-fact"><i class="pi pi-money-bill"></i>{{ p.askingPrice }}</span>
+                                }
+                                @if (productAddress(p)) {
+                                    <span class="fu-fact"><i class="pi pi-map-marker"></i>{{ productAddress(p) }}</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            }
+
+            <div class="grid grid-cols-1 gap-4" [ngClass]="isFollowUpDone ? 'lg:grid-cols-5' : ''">
+                <!-- ===== Conversation (past follow-ups) ===== -->
+                @if (isFollowUpDone) {
+                <section class="lg:col-span-3 flex flex-col min-w-0 rounded-2xl border border-surface-200 dark:border-surface-700 overflow-hidden bg-surface-50 dark:bg-surface-900">
+                    <div class="flex items-center justify-between gap-2 px-4 py-3 bg-surface-0 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700">
+                        <h3 class="m-0 text-sm font-semibold flex items-center gap-2"><i class="pi pi-comments text-primary"></i> Follow-up history</h3>
+                        <span class="text-xs text-muted-color">{{ history().length }} {{ history().length === 1 ? 'follow-up' : 'follow-ups' }}</span>
+                    </div>
+
+                    @if (historyLoading()) {
+                        <div class="px-3 sm:px-4 py-4 flex flex-col gap-3">
+                            @for (i of [1, 2, 3]; track i) {
+                                <div class="flex gap-2" [class.justify-end]="i === 2"><div class="h-16 rounded-2xl bg-surface-200 dark:bg-surface-700 animate-pulse" [style.width]="i === 2 ? '55%' : '70%'"></div></div>
+                            }
+                        </div>
+                    } @else {
+                        <app-activity-thread [followUps]="history()" [activities]="leadActivities()" [steps]="threadSteps" [pinned]="pinnedNote()" [canComplete]="false" height="46vh" />
+                    }
+                </section>
+
+                }
+                <!-- ===== Form ===== -->
+                <section class="flex flex-col gap-4 min-w-0" [ngClass]="isFollowUpDone ? 'lg:col-span-2' : ''">
+                    @if (isFollowUpDone) {
+                        <div class="rounded-2xl border border-surface-200 dark:border-surface-700 p-4">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h3 class="m-0 text-sm font-semibold flex items-center gap-2"><i class="pi pi-check-circle text-green-600"></i> What happened? <span class="text-red-500">*</span></h3>
+                                <p-tag severity="success" [value]="selectedSchedule?.followUpType | optionLabel: followUpTypeOptions" />
+                            </div>
+                            <form [formGroup]="followUpCompleteForm" class="flex flex-col gap-3">
+                                <div>
+                                    <textarea name="followUpFeedback" formControlName="followUpFeedback" class="w-full" pTextarea placeholder="Write the client's feedback" rows="4" [invalid]="isInvalid('followUpFeedback')"></textarea>
+                                    @if (isInvalid('followUpFeedback')) {
+                                        <p-message severity="error" size="small" variant="simple" styleClass="mt-1">Client feedback is required</p-message>
+                                    }
+                                </div>
+
+                                @if (visitNeedsProducts) {
+                                    <div>
+                                        <label class="fu-step">Did the visit happen? <span class="text-red-500">*</span></label>
+                                        <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Did the visit happen?">
+                                            <button type="button" class="fu-type" role="radio" [attr.aria-checked]="!visitPostponed()" [class.active]="!visitPostponed()" (click)="setVisitPostponed(false)"><i class="pi pi-check"></i>Visit done</button>
+                                            <button type="button" class="fu-type" role="radio" [attr.aria-checked]="visitPostponed()" [class.active]="visitPostponed()" (click)="setVisitPostponed(true)"><i class="pi pi-calendar-times"></i>Visit postponed</button>
+                                        </div>
+                                        @if (visitPostponed()) {
+                                            <p class="m-0 mt-2 text-sm text-muted-color">No products needed. Write why it was postponed above, and plan the new visit under "Next follow-up".</p>
+                                        }
+                                    </div>
+                                }
+
+                                @if (visitNeedsProducts && !visitPostponed()) {
+                                    <div>
+                                        <label class="fu-step" for="visitedProducts">Which products did the client visit? <span class="text-red-500">*</span></label>
+                                        <app-product-picker formControlName="visitedProductIds" scope="listed" [detailed]="true" [multiple]="true" placeholder="Search by PI code, address or size (sqft)" [invalid]="!!followUpCompleteForm.get('visitedProductIds')?.touched && !followUpCompleteForm.get('visitedProductIds')?.value?.length" />
+                                        @if (followUpCompleteForm.get('visitedProductIds')?.touched && !followUpCompleteForm.get('visitedProductIds')?.value?.length) {
+                                            <p-message severity="error" size="small" variant="simple" styleClass="mt-1">Choose at least one visited product</p-message>
+                                        }
+                                    </div>
+                                }
+
+                                @if (leadFollowUpFile) {
+                                    <div class="flex items-center gap-3 rounded-xl border border-surface-200 dark:border-surface-700 p-2">
+                                        @if (isImage(leadFollowUpFile.url)) {
+                                            <p-image class="rounded" src="{{ leadFollowUpFile.url }}" alt="Image" width="64" [preview]="true" />
+                                        } @else {
+                                            <span class="flex items-center justify-center w-12 h-12 rounded-lg bg-surface-100 dark:bg-surface-800"><i class="pi pi-file text-xl text-muted-color"></i></span>
+                                        }
+                                        <span class="text-sm flex-1 truncate">{{ file?.name }}</span>
+                                        <p-button icon="pi pi-times" size="small" [text]="true" [rounded]="true" severity="danger" ariaLabel="Remove file" (onClick)="removeImage()" />
+                                    </div>
+                                }
+                                <p-fileupload
+                                    mode="basic"
+                                    chooseIcon="pi pi-paperclip"
+                                    accept="image/*, .pdf, .doc, .docx, .mp3, .wav, .m4a, .ogg"
+                                    name="leadFollowUpFiles"
+                                    (onError)="onError($event)"
+                                    (onBeforeUpload)="onBeforeUpload()"
+                                    multiple="false"
+                                    (onUpload)="onUploadAuto($event)"
+                                    [url]="fakeUploadUrl"
+                                    [auto]="true"
+                                    [maxFileSize]="maxFileSize"
+                                    chooseLabel="Attach a photo or file (optional)"
+                                    styleClass="w-full"
+                                />
+                            </form>
+                        </div>
+                    }
+
+                    <div [ngClass]="isFollowUpDone ? 'rounded-2xl border border-surface-200 dark:border-surface-700 p-4' : ''">
+                        <h3 [class.hidden]="!isFollowUpDone" class="m-0 mb-3 text-sm font-semibold flex items-center gap-2"><i class="pi pi-calendar-plus text-primary"></i> {{ isFollowUpDone ? 'Next follow-up' : 'Schedule a follow-up' }} @if (isFollowUpDone) {<span class="font-normal text-muted-color">{{ !propertyId && isSeller() ? '(needed: a lead is followed up until it is registered or junked)' : '(optional - pick how, to plan one)' }}</span>}</h3>
+                        <form [formGroup]="scheduleForm" class="flex flex-col gap-5">
+                            <div>
+                                <label class="fu-step"><span class="fu-step-n">1</span> How will you follow up? @if (!isFollowUpDone) {<span class="text-red-500">*</span>}</label>
+                                <div class="gap-2" [ngClass]="isFollowUpDone ? 'flex flex-wrap' : 'grid grid-cols-3 sm:grid-cols-5'" role="radiogroup" aria-label="Follow up type">
+                                    @for (o of followUpTypeOptions; track o.value) {
+                                        <button type="button" class="fu-type" [class.fu-type-tile]="!isFollowUpDone" role="radio" [attr.aria-checked]="followUpTypeControl.value === o.value" [class.active]="followUpTypeControl.value === o.value" (click)="setType(o.value)">
+                                            <i class="pi" [ngClass]="typeIcon(o.value)"></i>{{ o.label }}
+                                        </button>
+                                    }
+                                </div>
+                                @if (isInvalid('followUpType')) {
+                                    <p-message severity="error" size="small" variant="simple" styleClass="mt-1">Choose how you will follow up</p-message>
+                                }
+                            </div>
+
+                            <div>
+                                <label class="fu-step"><span class="fu-step-n">2</span> When?</label>
+                                <p-datepicker appendTo="body" fluid [minDate]="minDate" formControlName="followUpDate" dateFormat="dd/mm/yy" placeholder="Follow up time" [showTime]="true" hourFormat="12" showIcon iconDisplay="input" />
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button type="button" class="fu-preset" (click)="setPreset('tomorrow')">Tomorrow</button>
+                                    <button type="button" class="fu-preset" (click)="setPreset('3d')">In 3 days</button>
+                                    <button type="button" class="fu-preset" (click)="setPreset('week')">Next week</button>
+                                </div>
+                                @if (followUpDateControl.value) {
+                                    <p class="m-0 mt-2 text-sm flex items-center gap-2 text-primary font-medium"><i class="pi pi-clock"></i>{{ followUpDateControl.value | date: 'EEEE, d MMM y' }} at {{ followUpDateControl.value | date: 'h:mm a' }}</p>
+                                }
+                                @if (isInvalid('followUpDate')) {
+                                    <p-message severity="error" size="small" variant="simple" styleClass="mt-1">Follow up date is required</p-message>
+                                }
+                            </div>
+
+                            <div>
+                                <label class="fu-step" for="remarks"><span class="fu-step-n">3</span> Note <span class="font-normal text-muted-color">(optional)</span></label>
+                                <textarea id="remarks" formControlName="remarks" class="w-full" pTextarea placeholder="What should be discussed next time?" rows="3" maxlength="500"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </ng-template>
+
+        <ng-template #footer>
+            <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="hideDialog()" />
+            @if (isFollowUpDone) {
+                @if (!propertyId) {
+                    @if (isSeller()) {
+                    <p-button [loading]="isLoading()" (onClick)="markJunk()" label="Request junk" icon="pi pi-trash" severity="danger" [outlined]="true" pTooltip="Completes this follow-up and asks the person who assigned the lead to junk it, using what happened as the reason. The lead is view-only for you until they decide." />
+                    } @else {
+                    <p-button [loading]="isLoading()" (onClick)="markJunk()" label="Mark as Junk" icon="pi pi-trash" severity="danger" [outlined]="true" pTooltip="Completes this follow-up and moves the lead to Junk, using what happened as the reason" />
+                    }
+                }
+                <p-button [loading]="isLoading()" (onClick)="completeSchedule()" label="Save" icon="pi pi-check" />
+            } @else {
+                <p-button [loading]="isLoading()" (onClick)="addSchedule()" label="Add follow-up" icon="pi pi-check" />
+            }
+        </ng-template>
+    </p-dialog>
+</div>

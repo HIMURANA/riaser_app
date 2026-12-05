@@ -1,0 +1,95 @@
+<p-toast />
+
+<div class="card">
+    <app-page-guide guideKey="texts" [extraPlaces]="[{ label: scope.title.replace(' Texts', '') + ' pages', path: scope.sitePath ?? '/' }]" />
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+            <h2 class="m-0 text-2xl font-semibold">{{ scope.title }}</h2>
+            <p class="mb-0 mt-1 text-muted-color">
+                {{ scope.description }} Change a sentence, press Save, and it is live within a minute. Keep any <code>{{ '{' }}placeholder{{ '}' }}</code> as it is. Page titles and banner texts are in <b>Page Texts</b>.
+            </p>
+        </div>
+        <a [href]="siteUrl()" target="_blank" rel="noopener" class="p-button p-button-outlined p-button-secondary p-button-sm shrink-0 no-underline"> <i class="pi pi-external-link mr-2"></i><span class="p-button-label">View on site</span> </a>
+    </div>
+
+    <!-- the pages of this group -->
+    <div class="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist">
+        @for (ns of scope.namespaces; track ns) {
+        <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="ns === namespace && !query"
+            (click)="pick(ns)"
+            class="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors"
+            [class]="ns === namespace && !query ? 'border-primary bg-primary text-primary-contrast' : 'border-surface bg-surface-0 hover:bg-surface-100 dark:bg-surface-900'"
+        >
+            {{ label(ns) }}
+            <span class="text-xs opacity-80">{{ count(ns) }}</span>
+            @if (editedCount(ns)) {
+            <span class="rounded-full bg-orange-500 px-1.5 text-xs text-white">{{ editedCount(ns) }}</span>
+            }
+        </button>
+        }
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p-iconfield class="w-full sm:w-80">
+            <p-inputicon styleClass="pi pi-search" />
+            <input pInputText type="text" class="w-full" [(ngModel)]="query" (ngModelChange)="onFilter()" placeholder="Search all texts of this group..." />
+        </p-iconfield>
+        <label class="flex items-center gap-2 text-sm"><p-toggleSwitch [(ngModel)]="onlyEdited" (ngModelChange)="onFilter()" /> Only edited texts</label>
+    </div>
+
+    @if (loading) {
+    <p class="text-muted-color">Loading...</p>
+    } @else if (loadFailed) {
+    <p class="text-red-500">The texts could not be loaded. <button type="button" class="underline" (click)="load()">Try again</button></p>
+    } @else {
+    <div class="flex flex-col gap-3">
+        @for (r of pageRows; track r.ns + r.key) {
+        <article class="rounded-xl border p-4" [class]="r.saved ? 'border-orange-300 bg-orange-50/40 dark:bg-orange-950/10' : 'border-surface'">
+            <header class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="m-0 font-semibold">{{ title(r.key) }}</p>
+                    <p class="m-0 break-all text-xs text-muted-color">{{ query ? label(r.ns) + ' · ' : '' }}{{ r.key }}</p>
+                </div>
+                @if (r.saved) {
+                <p-tag severity="warn" value="Edited" />
+                }
+            </header>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div class="min-w-0">
+                    <label class="mb-1 block text-sm font-medium" [for]="'en-' + r.ns + r.key">English</label>
+                    <textarea pTextarea fluid [id]="'en-' + r.ns + r.key" [rows]="boxRows(r.en)" [(ngModel)]="r.en" [disabled]="!canWrite"></textarea>
+                </div>
+                <div class="min-w-0">
+                    <label class="mb-1 block text-sm font-medium" [for]="'bn-' + r.ns + r.key">Bangla</label>
+                    <textarea pTextarea fluid [id]="'bn-' + r.ns + r.key" [rows]="boxRows(r.bn)" [(ngModel)]="r.bn" [disabled]="!canWrite"></textarea>
+                </div>
+            </div>
+            @if (r.error) {
+            <p class="mb-0 mt-2 text-sm text-red-500">{{ r.error }}</p>
+            } @if (canWrite && (dirty(r) || r.saved)) {
+            <div class="mt-3 flex flex-wrap justify-end gap-2">
+                @if (r.saved) {
+                <p-button label="Back to built-in text" icon="pi pi-undo" size="small" severity="secondary" [outlined]="true" [disabled]="r.saving" (onClick)="reset(r)" />
+                } @if (dirty(r)) {
+                <p-button label="Save" icon="pi pi-check" size="small" [loading]="r.saving" (onClick)="save(r)" />
+                }
+            </div>
+            }
+        </article>
+        } @empty {
+        <p class="text-center text-muted-color">No texts match.</p>
+        }
+    </div>
+
+    @if (pages > 1) {
+    <div class="mt-4 flex items-center justify-center gap-3">
+        <p-button icon="pi pi-chevron-left" severity="secondary" [outlined]="true" [disabled]="page === 0" (onClick)="page = page - 1" aria-label="Previous page" />
+        <span class="text-sm">Page {{ page + 1 }} of {{ pages }} · {{ shown.length }} texts</span>
+        <p-button icon="pi pi-chevron-right" severity="secondary" [outlined]="true" [disabled]="page >= pages - 1" (onClick)="page = page + 1" aria-label="Next page" />
+    </div>
+    }
+    }
+</div>

@@ -1,0 +1,366 @@
+:host {
+    display: block;
+}
+
+.at {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--surface-border, #e2e8f0);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface-card, #fff);
+}
+
+// ---- header strip: counts + the next follow-up ---------------------------------------------
+.at-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--surface-border, #e2e8f0);
+    background: color-mix(in srgb, var(--surface-ground, #f1f5f9) 60%, var(--surface-card, #fff));
+}
+
+.at-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    &.done {
+        background: rgba(16, 185, 129, 0.14);
+        color: #047857;
+    }
+    &.up {
+        background: rgba(59, 130, 246, 0.13);
+        color: #1d4ed8;
+    }
+    &.late {
+        background: rgba(239, 68, 68, 0.14);
+        color: #b91c1c;
+        &.zero {
+            background: rgba(148, 163, 184, 0.16);
+            color: var(--text-color-secondary);
+        }
+    }
+}
+
+.at-next {
+    margin-left: auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+// ---- the conversation -----------------------------------------------------------------------
+.at-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1rem 0.9rem 1.1rem;
+    overflow-y: auto;
+    background: color-mix(in srgb, var(--surface-ground, #f1f5f9) 45%, var(--surface-card, #fff));
+    scroll-behavior: smooth;
+}
+
+.at-day {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.3rem 0;
+    color: var(--text-color-secondary);
+    font-size: 0.74rem;
+    font-weight: 600;
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--surface-border, #e2e8f0);
+    }
+}
+
+// system event: centred, no bubble
+.at-event {
+    --c: #94a3b8;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.55rem;
+    max-width: 92%;
+    margin: 0 auto;
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--c) 10%, var(--surface-card, #fff));
+    border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+    font-size: 0.8rem;
+
+    .at-event-dot {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 1.6rem;
+        height: 1.6rem;
+        border-radius: 50%;
+        background: var(--c);
+        color: #fff;
+        font-size: 0.72rem;
+    }
+    .at-event-body {
+        min-width: 0;
+        line-height: 1.35;
+        padding-top: 0.15rem;
+    }
+    .at-by {
+        color: var(--text-color-secondary);
+    }
+    time {
+        margin-left: 0.5rem;
+        color: var(--text-color-secondary);
+        font-size: 0.72rem;
+    }
+    p {
+        margin: 0.15rem 0 0;
+        color: var(--text-color-secondary);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+}
+
+// chat rows
+.at-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    max-width: 88%;
+    &.mine {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+    }
+}
+
+.at-avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--p-primary-color, #10b981) 18%, transparent);
+    color: color-mix(in srgb, var(--p-primary-color, #10b981) 80%, #0f172a);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: default;
+}
+
+.at-bubble {
+    min-width: 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: 16px 16px 16px 4px;
+    background: var(--surface-card, #fff);
+    border: 1px solid var(--surface-border, #e2e8f0);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+    .mine & {
+        border-radius: 16px 16px 4px 16px;
+        background: color-mix(in srgb, var(--p-primary-color, #10b981) 8%, var(--surface-card, #fff));
+        border-color: color-mix(in srgb, var(--p-primary-color, #10b981) 30%, transparent);
+    }
+
+    &.plan.missed {
+        border-left: 4px solid #ef4444;
+    }
+    &.plan.upcoming {
+        border-left: 4px solid #3b82f6;
+    }
+    &.plan.done {
+        border-left: 4px solid #10b981;
+        opacity: 0.92;
+    }
+    &.result {
+        background: color-mix(in srgb, #10b981 11%, var(--surface-card, #fff));
+        border-color: rgba(16, 185, 129, 0.35);
+        &.auto {
+            background: rgba(148, 163, 184, 0.13);
+            border-color: rgba(148, 163, 184, 0.35);
+        }
+    }
+}
+
+.at-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.45rem;
+    font-size: 0.76rem;
+    color: var(--text-color-secondary);
+    b {
+        color: var(--text-color);
+    }
+}
+
+.at-title {
+    margin-top: 0.3rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    i {
+        margin-right: 0.3rem;
+        color: var(--p-primary-color, #10b981);
+    }
+    .at-when {
+        font-weight: 500;
+        color: var(--text-color-secondary);
+        font-size: 0.85rem;
+    }
+}
+
+.at-text {
+    margin: 0.3rem 0 0;
+    font-size: 0.88rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    &.muted {
+        color: var(--text-color-secondary);
+        font-style: italic;
+    }
+}
+
+.at-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-top: 0.5rem;
+    time {
+        margin-left: auto;
+        font-size: 0.72rem;
+        color: var(--text-color-secondary);
+        cursor: default;
+    }
+}
+
+.at-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    &.ok {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+    }
+    &.bad {
+        background: rgba(239, 68, 68, 0.14);
+        color: #b91c1c;
+    }
+    &.info {
+        background: rgba(59, 130, 246, 0.13);
+        color: #1d4ed8;
+    }
+    &.neutral {
+        background: rgba(148, 163, 184, 0.2);
+        color: #475569;
+    }
+}
+
+.at-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--p-primary-color, #10b981);
+}
+
+:host ::ng-deep .at-img {
+    border-radius: 10px;
+    max-height: 9rem;
+    width: auto;
+    margin-top: 0.4rem;
+    border: 1px solid var(--surface-border, #e2e8f0);
+}
+
+.at-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding: 2.5rem 1rem;
+    color: var(--text-color-secondary);
+    text-align: center;
+    i {
+        font-size: 2rem;
+        opacity: 0.5;
+    }
+    b {
+        color: var(--text-color);
+    }
+}
+
+.at-locked {
+    padding: 0.6rem 0.9rem;
+    border-top: 1px solid var(--surface-border, #e2e8f0);
+    background: rgba(100, 116, 139, 0.12);
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 600;
+    i {
+        margin-right: 0.4rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .at-row {
+        max-width: 96%;
+    }
+    .at-next {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+// The first assign note: always visible at the top of the conversation while it scrolls.
+.at-pinned {
+    position: sticky;
+    top: -1rem; // the scroller has 1rem top padding; stick flush to its top edge
+    z-index: 3;
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: -1rem -0.9rem 0.2rem;
+    padding: 0.55rem 0.9rem;
+    background: color-mix(in srgb, #f59e0b 12%, var(--surface-card, #fff));
+    border-bottom: 1px solid color-mix(in srgb, #f59e0b 35%, transparent);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    font-size: 0.8rem;
+
+    > i {
+        margin-top: 0.15rem;
+        color: #d97706;
+    }
+    .at-pinned-body {
+        min-width: 0;
+        flex: 1;
+    }
+    .at-pinned-head {
+        color: var(--text-color-secondary);
+        b {
+            color: var(--text-color);
+        }
+    }
+    p {
+        margin: 0.15rem 0 0;
+        max-height: 4.2rem;
+        overflow-y: auto;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+}

@@ -1,0 +1,245 @@
+<p-drawer [visible]="visible()" (visibleChange)="!$event && close()" position="right" [style]="{ width: 'min(100vw, 46rem)' }" [modal]="true" [dismissible]="true" [showCloseIcon]="true" (onHide)="close()">
+    <ng-template #header>
+        @if (s(); as sub) {
+        <div class="flex flex-col gap-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-lg font-semibold truncate">{{ sub.name }}</span>
+                <p-tag [value]="statusLabel(sub.status)" [severity]="statusSeverity(sub.status)"></p-tag>
+                <p-tag [value]="levelLabel(sub.level)" [severity]="levelSeverity(sub.level)"></p-tag>
+                @if (sub.preferred_contact === 'whatsapp') { <p-tag value="WhatsApp" severity="success" icon="pi pi-whatsapp"></p-tag> }
+            </div>
+            <span class="text-xs text-muted-color font-mono">{{ sub.code }} · submitted {{ sub.created_at | date: 'd MMM y, h:mm a' }}</span>
+            <span class="text-xs" [class.text-sky-600]="sub.source === 'MetaAd'" [class.text-muted-color]="sub.source !== 'MetaAd'"><i [class]="sub.source === 'MetaAd' ? 'pi pi-megaphone mr-1' : 'pi pi-globe mr-1'"></i>{{ sourceLabel(sub) }}</span>
+        </div>
+        } @else {
+        <span class="text-lg font-semibold">Submission</span>
+        }
+    </ng-template>
+
+    @if (loading()) {
+    <div class="flex flex-col gap-3">
+        <p-skeleton height="3rem"></p-skeleton>
+        <p-skeleton height="8rem"></p-skeleton>
+        <p-skeleton height="10rem"></p-skeleton>
+    </div>
+    } @else if (error()) {
+    <div class="flex flex-col items-center gap-3 py-10 text-center">
+        <i class="pi pi-exclamation-circle text-3xl text-red-500"></i>
+        <p class="m-0">{{ error() }}</p>
+        <p-button label="Try again" icon="pi pi-refresh" size="small" (onClick)="load()"></p-button>
+    </div>
+    } @else if (s(); as sub) {
+    <div class="flex flex-col gap-5 pb-6">
+        <!-- Contact + quick actions -->
+        <section class="flex flex-col gap-3">
+            <div class="flex flex-wrap gap-2">
+                <a [href]="'tel:' + sub.phone" class="no-underline"><p-button label="Call {{ sub.phone }}" icon="pi pi-phone" size="small"></p-button></a>
+                @if (whatsappLink(); as wa) {
+                <a [href]="wa" target="_blank" rel="noopener" class="no-underline"><p-button label="WhatsApp" icon="pi pi-whatsapp" severity="success" [outlined]="true" size="small"></p-button></a>
+                } @if (sub.email) {
+                <a [href]="'mailto:' + sub.email" class="no-underline"><p-button [label]="sub.email" icon="pi pi-envelope" severity="secondary" [outlined]="true" size="small"></p-button></a>
+                }
+            </div>
+            @if (sub.preferred_contact) {
+            <p class="m-0 text-xs text-muted-color">Prefers: {{ sub.preferred_contact }}</p>
+            }
+            @if (sub.is_possible_duplicate) {
+            <p-message severity="warn" icon="pi pi-clone"
+                >Possible duplicate: {{ sub.duplicate_reason }}@if (sub.duplicate_of_code) { (see {{ sub.duplicate_of_code }}) }</p-message
+            >
+            } @if (sub.status === 'Rejected') {
+            <p-message severity="error">Rejected: {{ sub.rejected_reason }}</p-message>
+            } @if (sub.status === 'Converted') {
+            <p-message severity="success"
+                >Converted to a property@if (detail()!.converted_property_id) { ({{ detail()!.converted_property_id }}) }.
+                <button type="button" class="underline bg-transparent border-0 p-0 cursor-pointer text-inherit" (click)="openProperty()">Open property</button></p-message
+            >
+            }
+        </section>
+
+        <!-- Completeness -->
+        <section class="flex items-center gap-3">
+            <p-progressbar [value]="sub.completion_score" [showValue]="false" styleClass="flex-1" [style]="{ height: '8px' }"></p-progressbar>
+            <span class="text-sm font-medium">{{ sub.completion_score }}% complete</span>
+        </section>
+        <p class="m-0 text-sm"><i class="pi pi-arrow-right text-primary mr-2"></i><strong>Next:</strong> {{ nextAction(sub) }}</p>
+
+        <!-- Workflow actions -->
+        @if (!isClosedOut() && sub.status !== 'Rejected') {
+        <section class="card !mb-0 !p-4 flex flex-col gap-4">
+            <h3 class="m-0 text-base font-semibold">Work this submission</h3>
+
+            @if (canAssign()) {
+            <div class="flex flex-col sm:flex-row gap-2 sm:items-end">
+                <div class="flex-1 flex flex-col gap-1">
+                    <label class="text-xs text-muted-color" for="assignee">Assigned to</label>
+                    <p-select inputId="assignee" [options]="agents()" optionLabel="label" optionValue="id" placeholder="Unassigned" [showClear]="true" [filter]="true" filterBy="label" [ngModel]="assignee()" (ngModelChange)="assignee.set($event)" appendTo="body" styleClass="w-full"></p-select>
+                </div>
+                <p-button label="Save" icon="pi pi-user-edit" [outlined]="true" [loading]="busy()" [disabled]="assignee() === sub.assigned_to" (onClick)="assign()"></p-button>
+            </div>
+            } @else {
+            <p class="m-0 text-sm"><span class="text-muted-color">Assigned to:</span> {{ sub.assigned_name || 'Unassigned' }}</p>
+            } @if (canWrite()) {
+            <div class="flex flex-col gap-2">
+                <label class="text-xs text-muted-color" for="note">Call note</label>
+                <textarea pTextarea id="note" rows="3" class="w-full" placeholder="What did the owner say? Anything to remember for the next call…" [ngModel]="noteText()" (ngModelChange)="noteText.set($event)"></textarea>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <label class="flex items-center gap-2 text-sm cursor-pointer"><p-checkbox [binary]="true" [ngModel]="contacted()" (ngModelChange)="contacted.set($event)"></p-checkbox> I spoke to / tried to reach the owner</label>
+                    <p-datepicker class="sm:ml-auto" [showTime]="true" hourFormat="12" placeholder="Next call (optional)" dateFormat="d M yy" [ngModel]="nextCall()" (ngModelChange)="nextCall.set($event)" [showIcon]="true" appendTo="body" [minDate]="today"></p-datepicker>
+                </div>
+                <div class="flex flex-wrap gap-2 items-end">
+                    <p-button label="Save note" icon="pi pi-save" size="small" [loading]="busy()" [disabled]="!noteText().trim() && !contacted()" (onClick)="addNote()"></p-button>
+                    <span class="flex-1"></span>
+                    <p-select [options]="statusOptions" optionLabel="label" optionValue="value" placeholder="Change status…" [ngModel]="newStatus()" (ngModelChange)="newStatus.set($event)" appendTo="body" styleClass="w-48"></p-select>
+                    <p-button label="Apply" severity="secondary" [outlined]="true" size="small" [disabled]="!newStatus() || newStatus() === sub.status" [loading]="busy()" (onClick)="applyStatus()"></p-button>
+                </div>
+            </div>
+            }
+
+            @if (sub.onboarding_assignee_name) {
+            <p-message severity="info" size="small" icon="pi pi-send">
+                Sent to <strong>{{ sub.onboarding_assignee_name }}</strong> for onboarding{{ sub.onboarding_assigned_at ? ' on ' + (sub.onboarding_assigned_at | date: 'd MMM, h:mm a') : '' }}.
+                @if (sub.onboarding_note) { <span> “{{ sub.onboarding_note }}”</span> }
+            </p-message>
+            }
+            @if (canSendOnboarding()) {
+            <div class="flex flex-col gap-2 p-3 rounded-lg border border-surface-200 dark:border-surface-700">
+                <div>
+                    <div class="text-sm font-medium">Owner confirmed? Send to onboarding</div>
+                    <div class="text-xs text-muted-color">Choose the product person who will visit and add this property. They get a notification and the DC form opens with the owner's details already filled in.</div>
+                </div>
+                <p-select [options]="productPersons()" optionLabel="name" optionValue="id" [placeholder]="sub.onboarding_assignee_name ? 'Change product person…' : 'Select product person…'" [filter]="true" filterBy="name" [ngModel]="onboardingPerson()" (ngModelChange)="onboardingPerson.set($event)" appendTo="body" styleClass="w-full"></p-select>
+                <textarea pTextarea rows="2" class="w-full" maxlength="1000" placeholder="Message for the product person: best time to visit, key holder, what the owner agreed to… (optional)" [ngModel]="onboardingNote()" (ngModelChange)="onboardingNote.set($event)"></textarea>
+                <div class="flex justify-end">
+                    <p-button [label]="sub.onboarding_assignee_name ? 'Re-assign' : 'Send to onboarding'" icon="pi pi-send" size="small" [loading]="busy()" [disabled]="!onboardingPerson() || onboardingPerson() === sub.onboarding_assignee_id" (onClick)="sendToOnboarding()"></p-button>
+                </div>
+            </div>
+            }
+
+            <div class="flex flex-wrap gap-2 pt-1 border-t border-surface-200 dark:border-surface-700">
+                @if (canConvert()) {
+                <p-button label="Convert to property" icon="pi pi-arrow-right-arrow-left" (onClick)="convert()"></p-button>
+                <span class="text-xs text-muted-color self-center">Opens the DC form with everything the owner entered already filled in.</span>
+                } @if (canReject()) {
+                <p-button class="ml-auto" label="Reject" icon="pi pi-times" severity="danger" [text]="true" size="small" (onClick)="rejectOpen.set(true)"></p-button>
+                }
+            </div>
+        </section>
+        }
+
+        <!-- Property information -->
+        <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h3 class="m-0 text-base font-semibold">Property information</h3>
+                @if (canWrite() && !editing()) {
+                <p-button label="Edit" icon="pi pi-pencil" [text]="true" size="small" (onClick)="startEdit()"></p-button>
+                }
+            </div>
+
+            @if (editing()) {
+            <form [formGroup]="form" (ngSubmit)="saveEdit()" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1 text-xs text-muted-color">Owner name<input pInputText formControlName="name" /></label>
+                <label class="flex flex-col gap-1 text-xs text-muted-color">WhatsApp<input pInputText formControlName="whatsapp" /></label>
+                <label class="flex flex-col gap-1 text-xs text-muted-color sm:col-span-2">Email<input pInputText formControlName="email" type="email" /></label>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Property type<p-select [options]="propertyTypes()" optionLabel="label" optionValue="id" formControlName="property_type_id" placeholder="Select" [filter]="true" filterBy="label" appendTo="body" styleClass="w-full"></p-select></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Area<p-select [options]="areas()" optionLabel="label" optionValue="id" formControlName="area_id" placeholder="Select" [filter]="true" filterBy="label" appendTo="body" styleClass="w-full"></p-select></div>
+                <label class="flex flex-col gap-1 text-xs text-muted-color">Location as written<input pInputText formControlName="location_text" /></label>
+                <label class="flex flex-col gap-1 text-xs text-muted-color">Address<input pInputText formControlName="address" /></label>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Size<p-inputnumber formControlName="size" [min]="0" [maxFractionDigits]="2" styleClass="w-full"></p-inputnumber></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Unit<p-select [options]="units()" optionLabel="label" optionValue="id" formControlName="measurement_unit_id" placeholder="Select" appendTo="body" styleClass="w-full"></p-select></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Price (BDT)<p-inputnumber formControlName="price" [min]="0" mode="decimal" [useGrouping]="true" styleClass="w-full"></p-inputnumber></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Facing<p-select [options]="facingOptions" formControlName="facing" placeholder="Select" [showClear]="true" appendTo="body" styleClass="w-full"></p-select></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Bedrooms<p-inputnumber formControlName="bedrooms" [min]="0" [max]="30" styleClass="w-full"></p-inputnumber></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Bathrooms<p-inputnumber formControlName="bathrooms" [min]="0" [max]="30" styleClass="w-full"></p-inputnumber></div>
+                <div class="flex flex-col gap-1 text-xs text-muted-color">Balconies<p-inputnumber formControlName="balconies" [min]="0" [max]="30" styleClass="w-full"></p-inputnumber></div>
+                <label class="flex flex-col gap-1 text-xs text-muted-color">Floor<input pInputText formControlName="floor" /></label>
+                <label class="flex flex-col gap-1 text-xs text-muted-color sm:col-span-2">Description<textarea pTextarea rows="3" formControlName="description"></textarea></label>
+                <div class="sm:col-span-2 flex gap-2 justify-end">
+                    <p-button label="Cancel" severity="secondary" [text]="true" type="button" (onClick)="editing.set(false)"></p-button>
+                    <p-button label="Save changes" icon="pi pi-check" type="submit" [loading]="busy()"></p-button>
+                </div>
+            </form>
+            } @else {
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-3 m-0 text-sm">
+                @for (row of [
+                    ['Purpose', sub.purpose], ['Type', sub.property_type], ['City', sub.city], ['Area', sub.area],
+                    ['Location as written', sub.location_text], ['Address', sub.address],
+                    ['Size', sub.size ? (sub.size + ' ' + (sub.size_unit || '')) : null], ['Price', sub.price ? (sub.price | bdtAmount) + (sub.price_negotiable ? ' (negotiable)' : '') : null],
+                    ['Bedrooms', sub.bedrooms], ['Bathrooms', sub.bathrooms], ['Balconies', sub.balconies], ['Floor', sub.floor],
+                    ['Facing', sub.facing], ['Condition', sub.condition], ['Ownership', sub.ownership_type]
+                ]; track row[0]) {
+                <div>
+                    <dt class="text-xs text-muted-color">{{ row[0] }}</dt>
+                    <dd class="m-0 font-medium">{{ row[1] ?? '—' }}</dd>
+                </div>
+                }
+            </dl>
+            @if (sub.description) {
+            <div>
+                <div class="text-xs text-muted-color">Description</div>
+                <p class="m-0 text-sm whitespace-pre-line">{{ sub.description }}</p>
+            </div>
+            } @if (sub.amenities.length) {
+            <div>
+                <div class="text-xs text-muted-color mb-1">Amenities</div>
+                <div class="flex flex-wrap gap-1">
+                    @for (a of sub.amenities; track a) {
+                    <p-tag [value]="amenityLabel(a)" severity="secondary"></p-tag>
+                    }
+                </div>
+            </div>
+            } }
+        </section>
+
+        <!-- Photos (private: only visible here) -->
+        @if (detail()!.images.length) {
+        <section class="flex flex-col gap-2">
+            <h3 class="m-0 text-base font-semibold">Photos ({{ detail()!.images.length }})</h3>
+            <div class="grid grid-cols-3 gap-2">
+                @for (p of photos(); track p.id) {
+                <a [href]="p.url" target="_blank" rel="noopener"><img [src]="p.url" [alt]="p.name || 'Submitted photo'" class="w-full h-28 object-cover rounded-lg border border-surface-200 dark:border-surface-700" /></a>
+                } @for (i of detail()!.images.slice(photos().length + failedPhotos()); track i.id) {
+                <p-skeleton height="7rem"></p-skeleton>
+                }
+            </div>
+            @if (failedPhotos() > 0) {
+            <p-message severity="warn" size="small">{{ failedPhotos() }} of {{ detail()!.images.length }} photo{{ detail()!.images.length === 1 ? '' : 's' }} could not be loaded. The file may be missing on this server, or you may not have permission to view it.</p-message>
+            }
+        </section>
+        }
+
+        <!-- History -->
+        <section class="flex flex-col gap-3">
+            <h3 class="m-0 text-base font-semibold">History</h3>
+            <ol class="list-none m-0 p-0 flex flex-col gap-3">
+                @for (h of detail()!.history; track h.id) {
+                <li class="flex gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-surface-100 dark:bg-surface-800 shrink-0"><i [class]="historyIcon(h.type) + ' text-sm'"></i></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm">
+                            <strong>{{ historyLabel(h.type) }}</strong>
+                            @if (h.from_status && h.to_status) { <span class="text-muted-color"> {{ statusLabel(h.from_status) }} → {{ statusLabel(h.to_status) }}</span> }
+                        </div>
+                        @if (h.note) {
+                        <p class="m-0 text-sm whitespace-pre-line">{{ h.note }}</p>
+                        } @if (h.next_action_at) {
+                        <p class="m-0 text-xs text-muted-color"><i class="pi pi-calendar mr-1"></i>Next call {{ h.next_action_at | date: 'd MMM, h:mm a' }}</p>
+                        }
+                        <p class="m-0 text-xs text-muted-color">{{ h.by_name || 'Website visitor' }} · {{ h.at | date: 'd MMM y, h:mm a' }}</p>
+                    </div>
+                </li>
+                }
+            </ol>
+        </section>
+    </div>
+    }
+</p-drawer>
+
+<p-dialog header="Reject this submission?" [visible]="rejectOpen()" (visibleChange)="rejectOpen.set($event)" [modal]="true" [style]="{ width: '26rem' }" [breakpoints]="{ '640px': '92vw' }">
+    <p class="mt-0 text-sm text-muted-color">Give a short reason so the team knows why. The owner is not notified.</p>
+    <textarea pTextarea rows="3" class="w-full" aria-label="Reason" placeholder="e.g. Not the owner, fake number, outside our service area" [ngModel]="rejectReason()" (ngModelChange)="rejectReason.set($event)"></textarea>
+    <ng-template #footer>
+        <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="rejectOpen.set(false)"></p-button>
+        <p-button label="Reject" severity="danger" icon="pi pi-times" [loading]="busy()" [disabled]="!rejectReason().trim()" (onClick)="confirmReject()"></p-button>
+    </ng-template>
+</p-dialog>

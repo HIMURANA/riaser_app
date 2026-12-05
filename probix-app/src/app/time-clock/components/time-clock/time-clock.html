@@ -1,0 +1,70 @@
+<p-card styleClass="h-full">
+    <div class="text-center text-xl font-semibold mb-3">Time Clock</div>
+
+    <p-divider></p-divider>
+
+    <div class="text-center mb-4">
+        <p-tag [value]="(currentDate | date:'MMM d, y, hh:mm a') ?? undefined" severity="info" rounded="true"> </p-tag>
+    </div>
+
+    @if(timeClock.value()?.data?.preClockTime && !timeClock.value()?.data?.clockStartTime){
+    <div class="text-center mb-4">
+        <p-tag [value]="`I'm on my way since ${ timeClock.value()?.data?.preClockTime | date:'hh:mm a'}`" severity="primary"> </p-tag>
+    </div>
+    } @if(timeClock.value()?.success && timeClock.value()?.data?.clockStartTime) {
+    <div class="text-center mb-4">
+        <p-tag [value]="`Clock In : ${ timeClock.value()?.data?.clockStartTime | date:'hh:mm a'}`" severity="primary"> </p-tag>
+    </div>
+    } @if(isOnBreak) {
+    <div class="text-center mb-4">
+        <p-tag [value]="`On Break Since : ${ breakStartTime | date:'hh:mm a'}`" severity="info"> </p-tag>
+    </div>
+    } @if(pendingRequestMessage) {
+    <div class="text-center mb-4">
+        <p-tag [value]="pendingRequestMessage" severity="warning"></p-tag>
+    </div>
+    }
+
+    <div class="flex justify-center mb-3">
+        <p-knob [(ngModel)]="durationSeconds" [readonly]="true" [min]="0" [max]="60 * 60 * 8" [size]="150" valueTemplate="{{ clockInTimer }} "> </p-knob>
+    </div>
+
+    <div class="flex justify-center gap-2">
+        @if(!hasPendingPreClockIn && !hasPendingClockIn && !timeClock.value()?.success) {
+        <button pButton type="button" label="I'm on my way" icon="pi pi-arrow-right" severity="primary" [outlined]="true" rounded="true" [loading]="isPreClockIn" (click)="preClockIn()"></button>
+        } @if(!hasPendingClockIn && !hasPendingPreClockIn && (!timeClock.value()?.success || (timeClock.value()?.success && timeClock.value()?.data?.preClockTime && !timeClock.value()?.data?.clockStartTime))) {
+        <button pButton type="button" label="Punch In" icon="pi pi-sign-in" severity="primary" rounded="true" (click)="openPunchInDialog()"></button>
+        } @if(!hasPendingClockOut && timeClock.value()?.success && timeClock.value()?.data?.clockStartTime) { @if(isOnBreak) { @if(!hasPendingBreakOut) {
+        <button pButton type="button" label="End Break" icon="pi pi-play" severity="info" rounded="true" [loading]="isLoading" (click)="breakOut()"></button>
+        } } @else { @if(!hasPendingBreakIn) {
+        <button pButton type="button" label="Break" icon="pi pi-pause" severity="info" [outlined]="true" rounded="true" (click)="openBreakDialog()"></button>
+        }
+
+        <button pButton type="button" label="Punch Out" icon="pi pi-sign-out" severity="warn" rounded="true" [loading]="isLoading" (click)="punchOut()"></button>
+        } }
+    </div>
+</p-card>
+
+<!-- Break Note Dialog -->
+<p-dialog header="Request Break" [(visible)]="isBreakDialogOpen" [modal]="true" [style]="{width: '350px'}">
+    <div class="flex flex-col gap-2 pt-2">
+        <label for="breakNote" class="font-medium text-sm text-gray-600">Note / Reason (Optional)</label>
+        <textarea id="breakNote" [(ngModel)]="breakNote" rows="3" class="p-inputtext w-full"></textarea>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (click)="isBreakDialogOpen = false"></button>
+        <button pButton type="button" label="Submit Request" icon="pi pi-check" severity="primary" (click)="breakIn()" [loading]="isBreakStart"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- Punch In Note Dialog -->
+<p-dialog header="Punch In" [(visible)]="isPunchInDialogOpen" [modal]="true" [style]="{width: '350px'}">
+    <div class="flex flex-col gap-2 pt-2">
+        <label for="punchInNote" class="font-medium text-sm text-gray-600">Note / Reason (Optional)</label>
+        <textarea id="punchInNote" [(ngModel)]="punchInNote" rows="3" class="p-inputtext w-full"></textarea>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (click)="isPunchInDialogOpen = false"></button>
+        <button pButton type="button" label="Submit Request" icon="pi pi-check" severity="primary" (click)="punchIn()" [loading]="isClockIn"></button>
+    </ng-template>
+</p-dialog>

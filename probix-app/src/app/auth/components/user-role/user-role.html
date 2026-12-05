@@ -1,0 +1,22 @@
+<p-popover #op>
+    <ng-template #content>
+        <div class="flex justify-center p-4">
+            <p-avatar image="https://app.hazira.com/content/images/person.svg" class="mr-2" size="large" shape="circle" />
+        </div>
+        <div class="p-2 text-center">
+            <h4 class="text-lg font-semibold">{{ userRoleStore.user()?.name }}</h4>
+            <h6 class="text-sm">
+                {{ userRoleStore.user()?.email }}
+                <br />
+                {{ userRoleStore.user()?.phone }}
+            </h6>
+        </div>
+        <div class="flex justify-center py-4">
+            <p-button variant="outlined" icon="pi pi-sign-out" size="small" label="Logout" severity="danger" />
+        </div>
+    </ng-template>
+</p-popover>
+
+<div class="flex justify-end p-4">
+    <p-avatar (click)="op.toggle($event)" image="https://app.hazira.com/content/images/person.svg" class="mr-2" size="large" shape="circle" />
+</div>

@@ -1,0 +1,388 @@
+@if (productBasicInfo.isLoading() && !productBasicInfo.error()) {
+<div class="card">
+    <app-skeleton-loader />
+</div>
+} @else if (!productBasicInfo.error() && productBasicInfo.value()?.success) {
+<div class="card">
+    <div class="flex justify-center mb-4">
+        <p-selectButton class="custom-select-box" [(ngModel)]="purpose" size="large" [options]="purposeOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+    </div>
+
+    <div class="flex justify-center mb-4">
+        <p-stepper [(value)]="status" class="w-full md:w-[80%]">
+            <p-step-list>
+                <p-step *ngFor="let step of filteredSteps" [value]="step.value" class="flex flex-row flex-auto gap-2 justify-center">
+                    <ng-template #content let-activateCallback="activateCallback" let-value="value">
+                        <button class="bg-transparent border-0 inline-flex flex-col items-center gap-2" pTooltip="{{ step.tooltip }}" (click)="activateCallback()">
+                            <span
+                                class="rounded-full border-2 w-12 h-12 inline-flex items-center justify-center transition-all duration-300"
+                                [ngClass]="{'bg-primary text-primary-contrast border-primary': value <= status(),'border-surface text-gray-500': value > status()
+              }"
+                            >
+                                <i [class]="step.icon"></i>
+                            </span>
+
+                            <!-- Step text hidden on small devices -->
+                            <span class="cursor-pointer text-sm md:text-base hover:text-primary transition-colors" (click)="activateCallback()"> {{ step.label }} </span>
+                        </button>
+                    </ng-template>
+                </p-step>
+            </p-step-list>
+        </p-stepper>
+    </div>
+
+    @if(menuStore.hasPermission(contentKeyEnum.MangeProduct, permissionEnum.Write) || menuStore.hasPermission(contentKeyEnum.LeadFollowUp, permissionEnum.Write)) {
+    <div class="flex justify-center mb-4">
+        <p-selectButton class="custom-select-box" [(ngModel)]="branch" size="large" [options]="branchOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+    </div>
+    }
+
+    <p-table
+        #dt
+        [value]="filteredRows()"
+        [(selection)]="selectedProperties"
+        [paginator]="true"
+        [rows]="10"
+        [(first)]="first"
+        [loading]="productBasicInfo.isLoading()"
+        dataKey="id"
+        [rowHover]="true"
+        [tableStyle]="{ 'min-width': '85rem' }"
+        [globalFilterFields]="['id', 'propertyId', 'sellerName', 'sellerPhone', 'referrerPhone', 'cityName', 'areaName', 'zoneName', 'size']"
+        responsiveLayout="scroll"
+    >
+        <!-- Header Toolbar -->
+        <ng-template #caption>
+            <div class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3">
+                <div class="md:mr-auto">
+                    <h2 class="text-lg md:text-xl font-semibold m-0 text-center md:text-left">
+                        Products @if(rows().length){
+                        <p-badge [value]="filteredRows().length" badgeSize="xlarge" severity="success" />
+                        }
+                    </h2>
+                </div>
+                @if(menuStore.hasPermission(contentKeyEnum.MangeProduct, permissionEnum.Write)) {
+                <p-select [options]="productPersonOptions" optionLabel="label" optionValue="value" [showClear]="true" [checkmark]="true" [(ngModel)]="productPerson" class="w-full md:w-56" placeholder="Select..." />
+                } @if(menuStore.hasPermission(contentKeyEnum.ListingApproval, permissionEnum.Write)) {
+                <p-select [options]="userOption" optionLabel="label" optionValue="value" [showClear]="true" [checkmark]="true" [(ngModel)]="dc" class="w-full md:w-56" placeholder="Select..." />
+                }
+                <div class="flex items-center w-full md:w-auto">
+                    <p-iconfield class="flex-1 md:flex-initial w-full">
+                        <p-inputicon class="pi pi-search" />
+                        <input pInputText type="text" class="w-full md:w-64" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
+                    </p-iconfield>
+                </div>
+                <app-property-filter [rows]="rows()" [purpose]="purpose()" [resultCount]="filteredRows().length" [(state)]="filterState" />
+            </div>
+        </ng-template>
+
+        @if(filteredRows().length) {
+        <!-- Table Header -->
+        <ng-template #header>
+            <tr>
+                <th style="min-width: 10rem">Actions</th>
+                @if(status() != productOnboardStatus.ApproveOnboard) {
+                <th style="min-width: 8rem" pSortableColumn="id">Listing Id <p-sortIcon field="id" /></th>
+                } @else {
+                <th pSortableColumn="propertyId">Property Id <p-sortIcon field="propertyId" /></th>
+                }
+                <!-- @if(status() == productOnboardStatus.All) { -->
+                <th>Status</th>
+                <!-- } -->
+                <th style="min-width: 8rem" pSortableColumn="createdAt">Created<p-sortIcon field="createdAt" /></th>
+                <th style="min-width: 10rem" pSortableColumn="sellerName">Seller <p-sortIcon field="sellerName" /></th>
+                <th pSortableColumn="cityName">City <p-sortIcon field="cityName" /></th>
+                <th style="min-width: 8rem">Address</th>
+                <th style="max-width: 4rem">Type</th>
+                <th style="min-width: 8rem" pSortableColumn="size">Size<p-sortIcon field="size" /></th>
+                <th style="min-width: 8rem" pSortableColumn="askingPrice">
+                    {{purpose() === purposeEnum.Rent ? 'Rent & Service' : 'Price' }}
+                    <p-sortIcon field="askingPrice" />
+                </th>
+                <th style="min-width: 9rem">Facing & Road Size</th>
+                <th *ngIf="purpose() != purposeEnum.Land" style="min-width: 6rem">Bed & Bath</th>
+                <th *ngIf="purpose() != purposeEnum.Land" style="min-width: 7rem">Balcony & Parking</th>
+                <th *ngIf="purpose() != purposeEnum.Land" style="width: 4rem">Servant Room</th>
+                <th *ngIf="purpose() != purposeEnum.Land" style="min-width: 8rem" pSortableColumn="constructionStatus">
+                    Status & Handover
+                    <p-sortIcon field="constructionStatus" />
+                </th>
+                <th style="min-width: 10rem">{{purpose() === purposeEnum.Land ? 'Registration Status' :'Developer'}}</th>
+                <th *ngIf="purpose() != purposeEnum.Land" style="min-width: 10rem">Building Info</th>
+                <th style="min-width: 8rem">{{purpose() === purposeEnum.Rent ? 'Vacant' : 'Ownership'}}</th>
+                <th style="min-width: 12rem">Remarks</th>
+            </tr>
+        </ng-template>
+
+        <!-- Table Body -->
+        <ng-template #body let-property let-rowIndex="rowIndex">
+            <tr>
+                <td>
+                    <p-button icon="pi pi-info-circle" size="small" (onClick)="showOverviewDialog(property)" pTooltip="Details" class="mr-2" severity="help" [rounded]="true" [outlined]="true" />
+                    @if(menuStore.hasPermission(contentKeyEnum.MediaRequest, permissionEnum.Write)){
+                    <p-button icon="pi pi-camera" size="small" (onClick)="requestShoot(property)" pTooltip="Request photo/video shoot" class="mr-2" severity="contrast" [rounded]="true" [outlined]="true" />
+                    }
+                    @if(menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)){
+                    <p-button pTooltip="Sold Out" size="small" (onClick)="showSoldOutDialog(property.id)" icon="pi pi-shield" class="mr-2" severity="warn" [rounded]="true" [outlined]="true" />
+
+                    <p-button
+                        icon="pi pi-pencil"
+                        size="small"
+                        class="mr-2"
+                        [rounded]="true"
+                        [outlined]="true"
+                        [routerLink]="['/product/data-collector/edit', property.id]"
+                        [queryParams]="{ returnUrl: '/product/follow-up', page: ((dt?.first) ?? 0) / ((dt?.rows) || 10), status: status() }"
+                    />
+                    } @if( (menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write) && property.lastStatus.status != productStepEnum.Request) || (menuStore.hasPermission(contentKeyEnum.Onboard, permissionEnum.Write) &&
+                    (property.lastStatus.status == productStepEnum.Price || property.lastStatus.status == productStepEnum.Request))){
+                    <p-button
+                        *ngIf="property.lastStatus.status != productStepEnum.Onboard"
+                        pTooltip="Next Step"
+                        (onClick)="showDialog(property.id, property.lastStatus.status)"
+                        size="small"
+                        severity="success"
+                        icon="pi pi-arrow-right"
+                        [rounded]="true"
+                        [outlined]="true"
+                    />
+                    }
+                </td>
+                @if(status() != productOnboardStatus.ApproveOnboard) {
+                <td>
+                    {{property.id}}
+                    @if (property.propertyId) {
+                    <br />
+                    <p-tag class="mt-1" severity="success" pTooltip="PI code">{{ property.propertyId }}</p-tag>
+                    }
+                </td>
+                } @else {
+                <td>{{property.propertyId}}</td>
+                }
+                <!-- @if(status() == productOnboardStatus.All) { -->
+                <td>
+                    <p-tag severity="primary">{{property.lastStatus.status | optionLabel : stepOptions}}</p-tag>
+                    <!-- @if(menuStore.hasPermission(contentKeyEnum.MangeProduct, permissionEnum.Write)) { -->
+                    <p class="m-1 text-sm">
+                        <strong class="text-md text-teal-600"> {{ users | userName:property?.lastStatus.createdBy }} </strong>
+                    </p>
+                    <!-- } -->
+                </td>
+                <!-- } -->
+                <td>
+                    <p class="text-sm">
+                        <strong class="text-md text-emerald-900"> {{ users | userName:property?.dcId }} </strong>
+                        <br />
+                        {{property.createdAt | date: 'MMM dd, yyyy' }}
+                        <br />
+                        {{property.createdAt | date: 'hh:mm a' }}
+                    </p>
+                </td>
+                <td class="py-2">
+                    @if (property.sellerName && property.sellerName.trim() !== '') {
+                    <!-- Seller info -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-medium">{{ property.sellerName }}</span>
+                        @if(property.referrerName){
+                        <button type="button" class="text-gray-600 hover:text-blue-700 transition-colors" pTooltip="View Referrer Info" tooltipPosition="top" (click)="viewReferrerInfo(property)">
+                            <i class="pi pi-eye text-sm"></i>
+                        </button>
+                        } @if (property.sellerPhone && menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                        <button type="button" class="text-green-600" pTooltip="{{ property.sellerPhone }}" tooltipPosition="top" (click)="onCall(property.sellerPhone)">
+                            <i class="pi pi-phone text-sm"></i>
+                        </button>
+                        }
+                    </div>
+                    } @else {
+                    <!-- Referrer info -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-medium">{{ property.referrerName }}</span>
+                        <small class="text-gray-500">({{ property.referrer | optionLabel : referrerTypeOptions }})</small>
+
+                        <button type="button" class="text-green-600" pTooltip="View Referrer Info" tooltipPosition="top" (click)="viewReferrerInfo(property)">
+                            <i class="pi pi-eye text-sm"></i>
+                        </button>
+
+                        @if (property.referrerPhone && menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                        <button type="button" class="text-gray-600 hover:text-blue-700 transition-colors" pTooltip="{{ property.referrerPhone }}" tooltipPosition="top" (click)="onCall(property.referrerPhone)">
+                            <i class="pi pi-phone text-sm"></i>
+                        </button>
+                        }
+                    </div>
+                    }
+                </td>
+                <td>{{ property.cityName }} {{ property.areaName }}</td>
+                <!-- Address -->
+                <td>
+                    @if(purpose() == purposeEnum.Land){
+                    <div class="text-sm">
+                        <i class="pi pi-map-marker mr-1 text-gray-500"></i>
+                        {{ property.zoneName }},
+                        <br />
+                        Rd: {{ property.road }},
+                        <br />
+                        Plot: {{ property.houseNo }}
+                    </div>
+                    } @else {
+                    <div class="text-sm">
+                        <i class="pi pi-map-marker mr-1 text-gray-500"></i>
+                        {{ property.zoneName }}, Rd: {{ property.road }}, H: {{ property.houseNo }}
+                    </div>
+                    }
+                </td>
+                <td>
+                    <p-tag severity="secondary">{{property.propertyTypeName}}</p-tag>
+                </td>
+                <!-- Size -->
+                <td>
+                    @if (purpose() != purposeEnum.Land) {
+                    <p-tag severity="primary">{{ property.size }} {{ property.measurementUnitId | mouShortName}}</p-tag>
+                    <br />
+                    <p-tag class="mt-1" severity="secondary">{{ property.landSize }} {{ property.landMouUnitId | mouShortName}}</p-tag>
+                    } @else {
+                    <p-tag class="mt-1" severity="secondary">{{ property.landSize }} {{ property.landMouUnitId | mouShortName}}</p-tag>
+                    }
+                </td>
+                <td>
+                    @if(purpose() === purposeEnum.Rent) {
+                    <p-tag class="mb-1" severity="primary">{{ property.askingPrice | bdtAmount }} </p-tag>
+                    <p-tag *ngIf="property?.serviceCharge" class="ml-1" severity="info">{{ property?.serviceCharge | bdtAmount }} </p-tag>
+                    } @else {
+                    <p-tag severity="primary"> {{ property.askingPrice | bdtAmount }} </p-tag>
+                    }
+                </td>
+                <!-- Facing -->
+                <td>
+                    <div class="text-sm">
+                        <p-tag class="mt-1" severity="primary">{{ property.facing }} </p-tag>
+                        <br />
+                        <p-tag class="mt-1" severity="secondary">{{ property.roadSize }} feet </p-tag>
+                    </div>
+                </td>
+                <!-- Bed / Bath -->
+                <td *ngIf="purpose() != purposeEnum.Land">
+                    <div class="flex items-center gap-1">
+                        <span class="material-symbols-rounded text-sky-800">single_bed</span>
+                        <span> {{ property.bedRoom }} </span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="material-symbols-rounded text-sky-800">bathtub</span>
+                        <span> {{ property.bathRoom }} </span>
+                    </div>
+                </td>
+                <!-- Balcony / Parking -->
+                <td *ngIf="purpose() != purposeEnum.Land">
+                    <i class="pi pi-building text-stone-700"></i> {{ property.balcony }}
+                    <br />
+                    <i class="pi pi-car mt-1 text-stone-700"></i> {{ property.parking }}
+                </td>
+                <!-- Servant Room -->
+                <td *ngIf="purpose() != purposeEnum.Land">
+                    <div class="text-sm">
+                        @if (property.servantRoom) {
+                        <i class="pi pi-check-circle text-green-600 mr-1"></i> Yes } @else { <i class="pi pi-times-circle text-red-500 mr-1"></i> No }
+
+                        <br />
+                        @if(property.servantBath) {
+                        <i class="pi pi-check-circle text-green-600 mr-1 mt-1"></i> Bath }
+                    </div>
+                </td>
+                <!-- Construction -->
+                <td *ngIf="purpose() != purposeEnum.Land">
+                    @if(property.constructionStatus == '1'){
+                    <p-tag class="mr-1" severity="secondary">{{ property.constructionStatus | optionLabel: constructionStatusOptions }}</p-tag>
+                    } @else if (property.constructionStatus == '3') {
+                    <p-tag class="mr-1" severity="primary">{{ property.constructionStatus | optionLabel: constructionStatusOptions }}</p-tag>
+                    } @else {
+                    <p-tag class="mr-1" severity="warn">{{ property.constructionStatus | optionLabel: constructionStatusOptions }}</p-tag>
+                    }
+                    <p-tag class="mt-1" severity="secondary">{{ property.handoverYear | date: 'yyyy' }}</p-tag>
+                </td>
+                <td>
+                    <div class="text-sm">
+                        @if(purpose() === purposeEnum.Land ) {
+                        <p-tag [severity]="property.registrationStatus == 1 ? 'success' : 'warn'"> {{ property.registrationStatus | optionLabel : registrationStatusOptions }} </p-tag>
+                        } @else { {{ property.developerName }} }
+                    </div>
+                </td>
+                <!-- Building Info -->
+                <td *ngIf="purpose() != purposeEnum.Land">
+                    <div class="text-sm leading-tight">
+                        <div><strong class="text-zinc-500">Storied:</strong> {{ property?.buildingStoried }}</div>
+                        <div><strong class="text-zinc-500">Unit Floor:</strong> {{ property?.unitPerFloor }}</div>
+                        <div><strong class="text-zinc-500">Available:</strong> {{ property?.availableFloor }}, {{ property?.availableUnit }}</div>
+                    </div>
+                </td>
+                <!-- Status (only for Rent) -->
+
+                <td>
+                    <div class="text-sm">
+                        @if (purpose() === purposeEnum.Rent) {
+                        <p-tag class="text-sm" [value]="property.isOccupied ? 'Occupied' : 'Vacant'" [severity]="getSeverity(property.isOccupied)"></p-tag>
+                        } @else if(purpose() === purposeEnum.Sell) {
+                        <p-tag *ngIf="property?.ownershipType" class="text-sm" severity="primary">{{property.ownershipType | optionLabel: ownershipOptions}}</p-tag>
+                        }@else {
+                        <p-tag *ngIf="property?.ownershipType" class="text-sm" severity="primary">{{property.ownershipType | optionLabel: landOwnershipOptions}}</p-tag>
+                        }
+                    </div>
+                </td>
+                <td>
+                    <div class="remark-clamp pr-4 text-sm" (click)="openRemarkDialog(property?.remarks)" pTooltip="Click to view full remark" tooltipPosition="top">{{ property?.remarks }}</div>
+                </td>
+            </tr>
+        </ng-template>
+        } @else {
+        <ng-template #header>
+            <p-message class="mx-4" severity="warn">No data found...</p-message>
+        </ng-template>
+        }
+    </p-table>
+
+    <p-dialog header="Referrer Details" [(visible)]="referrerDialogVisible" [modal]="true" [dismissableMask]="true" [style]="{ width: '90vw', maxWidth: '400px' }">
+        <div class="p-4 bg-gray-50 rounded-xl shadow-inner">
+            @if (selectedReferrer) {
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-gray-500 text-sm">Name</label>
+                    <p class="font-semibold text-emerald-900">{{ selectedReferrer.referrerName }}</p>
+                </div>
+                @if(menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                <div>
+                    <label class="block text-gray-500 text-sm">Phone</label>
+                    <p>
+                        <button type="button" class="text-emerald-900 transition-colors" pTooltip="{{ selectedReferrer.referrerPhone }}" tooltipPosition="top" (click)="onCall(selectedReferrer.referrerPhone)">
+                            <i class="pi pi-phone text-sm"> {{ selectedReferrer.referrerPhone }}</i>
+                        </button>
+                    </p>
+                </div>
+                }
+                <div>
+                    <label class="block text-gray-500 text-sm">Type</label>
+                    <p class="text-emerald-900">{{ selectedReferrer.referrerType | optionLabel : referrerTypeOptions }}</p>
+                </div>
+            </div>
+            } @else {
+            <p class="text-gray-500 text-center">No Referrer Info Available</p>
+            }
+        </div>
+    </p-dialog>
+
+    <p-dialog [(visible)]="isVisableSoldOutDialog" [style]="{ width: '450px' }" header="" [modal]="true">
+        <div class="flex items-center gap-4">
+            <i class="pi pi-trash !text-2xl text-orange-800"></i>
+            <span class="text-orange-800">Are you sure you want to Sold Out this Product?</span>
+        </div>
+        <ng-template #footer>
+            <p-button label="No" icon="pi pi-times" text (onClick)="isVisableSoldOutDialog = false" />
+            <p-button label="Yes" icon="pi pi-check" severity="warn" (onClick)="soldOut()" />
+        </ng-template>
+    </p-dialog>
+
+    <p-dialog header="Remarks" [(visible)]="remarkDialogVisible" [modal]="true" [style]="{ width: '40rem' }" [draggable]="false" [resizable]="false">
+        <p class="whitespace-pre-wrap text-sm p-4">{{ selectedRemark }}</p>
+    </p-dialog>
+</div>
+
+} @else {
+<p-message severity="error">Server is not responding...</p-message>
+}

@@ -1,0 +1,14 @@
+.layout-breadcrumb {
+    padding: 0 0 2rem;
+
+    .p-breadcrumb {
+        background-color: var(--primary-color);
+        border-radius: .5rem;
+    }
+
+    .p-breadcrumb-item-icon,
+    .p-breadcrumb-separator,
+    .p-breadcrumb-item-link {
+        color: color-mix(in srgb, var(--p-surface-0) calc(100% * 1), transparent);
+    }
+}

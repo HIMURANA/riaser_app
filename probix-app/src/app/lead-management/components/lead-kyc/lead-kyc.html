@@ -1,0 +1,290 @@
+@if(masterDataStore.loading()){
+<app-skeleton-loader />
+} @else if(!masterDataStore.errorMessage()) {
+<p-dialog header="KYC Form" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    <form [formGroup]="leadForm">
+        <div class="card">
+            <h3 class="text-lg font-medium mb-3">Client Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block mb-1 text-md">Full Name</label>
+                    <input pInputText type="text" class="w-full" formControlName="clientName" placeholder="Full Name" [invalid]="isInvalid('clientName')" />
+                    @if (isInvalid('clientName')) {
+                    <div class="mt-2">
+                        @if(clientNameControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Full name is required</p-message>
+                        } @if(clientNameControl.hasError('minlength')){
+                        <p-message severity="error" size="small" variant="simple"
+                            >Must be at least
+                            <strong>{{clientNameControl.getError('minlength').requiredLength}}</strong>
+                            characters</p-message
+                        >
+                        }
+                    </div>
+                    }
+                </div>
+                <div>
+                    <ngx-material-intl-tel-input
+                        class="custom-phone"
+                        [fieldControl]="clientPhoneControl"
+                        [autoIpLookup]="false"
+                        [numberValidation]="true"
+                        [autoSelectCountry]="true"
+                        [required]="clientPhoneControl.value"
+                        [autoSelectedCountry]="selectedCountry"
+                        [hidePhoneIcon]="true"
+                        [preferredCountries]="preferredCountries"
+                        [textLabels]="
+                        {
+                            mainLabel: 'Phone', 
+                            codePlaceholder: 'Code',
+                            searchPlaceholderLabel: 'Search',
+                            noEntriesFoundLabel: 'No countries found',
+                            nationalNumberLabel: '',
+                            hintLabel: '',
+                            invalidNumberError: 'Number is not valid', 
+                            requiredError: 'Client phone is required'
+                        }"
+                    >
+                    </ngx-material-intl-tel-input>
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Occupation</label>
+                    <input pInputText type="text" class="w-full" formControlName="clientOccupation" placeholder="Occupation" />
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Address</label>
+                    <input pInputText type="text" class="w-full" formControlName="clientAddress" placeholder="Address" />
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Company Name</label>
+                    <input pInputText type="text" class="w-full" formControlName="companyName" placeholder="Company Name" />
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Office Address</label>
+                    <input pInputText type="text" class="w-full" formControlName="officeAddress" placeholder="Office Address" />
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Designation</label>
+                    <input pInputText type="text" class="w-full" formControlName="designation" placeholder="Designation" />
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Email</label>
+                    <input pInputText type="text" class="w-full" formControlName="email" placeholder="Email" />
+                </div>
+                <div>
+                    <ngx-material-intl-tel-input
+                        class="custom-phone"
+                        [fieldControl]="alternativePhoneControl"
+                        [autoIpLookup]="false"
+                        [numberValidation]="true"
+                        [autoSelectCountry]="true"
+                        [required]="false"
+                        [autoSelectedCountry]="selectedCountry"
+                        [hidePhoneIcon]="true"
+                        [preferredCountries]="preferredCountries"
+                        [textLabels]="
+                        {
+                            mainLabel: 'Alternative Phone', 
+                            codePlaceholder: 'Code',
+                            searchPlaceholderLabel: 'Search',
+                            noEntriesFoundLabel: 'No countries found',
+                            nationalNumberLabel: '',
+                            hintLabel: '',
+                            invalidNumberError: 'Number is not valid', 
+                            requiredError: 'Client phone is required'
+                        }"
+                    >
+                    </ngx-material-intl-tel-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="text-lg font-medium mb-3">Client Requirment</h3>
+            <h3 class="text-md font-medium mb-3">Purpose</h3>
+            <p-selectButton class="custom-select-box" formControlName="purpose" [invalid]="isInvalid('purpose')" [options]="purposes" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+            @if (isInvalid('purpose')) {
+            <div class="mt-2">
+                @if(purposeControl.hasError('required')){
+                <p-message severity="error" size="small" variant="simple">Purpose is required</p-message>
+                }
+            </div>
+            }
+
+            <div class="mt-4">
+                <h3 class="text-md font-medium mb-3">Property Type</h3>
+                <p-tabs lazy class="block mb-2" [value]="selectedCategoryId">
+                    <p-tablist>
+                        <p-tab *ngFor="let cat of propertyCategories" [value]="cat.id">{{ cat.name }}</p-tab>
+                    </p-tablist>
+
+                    <p-tabpanels>
+                        <p-tabpanel *ngFor="let cat of propertyCategories" [value]="cat.id">
+                            <p-selectButton class="custom-select-box" formControlName="propertyTypeId" [invalid]="isInvalid('propertyTypeId')" [options]="propertyGroupedTypes[cat.id]" optionLabel="label" optionValue="value"> </p-selectButton>
+                            <div *ngIf="isInvalid('propertyTypeId')" class="mt-2">
+                                <p-message *ngIf="propertyTypeIdControl.hasError('required')" severity="error" size="small" variant="simple"> Property type is required </p-message>
+                            </div>
+                        </p-tabpanel>
+                    </p-tabpanels>
+                </p-tabs>
+            </div>
+
+            <h3 class="text-lg font-medium mb-3">Location</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block mb-1 text-md">Area</label>
+                    <p-select class="w-full" formControlName="areaId" [invalid]="isInvalid('areaId')" [options]="areas" placeholder="Select Area"></p-select>
+                    @if (isInvalid('areaId')) {
+                    <div class="mt-2">
+                        @if(areaIdControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Area is required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Sector / Block</label>
+                    <input pInputText type="text" class="w-full" formControlName="zone" placeholder="Sector / Block" [invalid]="isInvalid('zone')" />
+                    @if (isInvalid('zone')) {
+                    <div class="mt-2">
+                        @if(zoneControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Sector / Block is required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <h3 class="text-lg font-medium mb-3">Property Information</h3>
+
+            <div class="grid grid-cols-1 gap-4 mb-4">
+                <div class="mb-2">
+                    <label class="block mb-1 text-md">{{propertyTypeIdControl.value | propertyTypeName }} Size</label>
+                    <div class="flex flex-row">
+                        <p-inputnumber class="w-full mr-1" formControlName="minSize" [invalid]="isInvalid('minSize')" placeholder="Min Size" />
+                        <span class="p-2 text-md"> To </span>
+                        <p-inputnumber class="w-full mr-1" formControlName="maxSize" placeholder="Max Size" />
+                        <p-select formControlName="measurementUnitId" [options]="measurementUnits" placeholder="Select"></p-select>
+                    </div>
+                    @if (isInvalid('minSize')) {
+                    <div class="block mt-2">
+                        @if(minSizeControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Min Size is required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-2">
+                    <label class="block mb-1 text-md">Budget</label>
+                    <div class="flex flex-row">
+                        <p-inputnumber class="w-full mr-1" formControlName="minBudget" placeholder="Min Budget" />
+                        <span class="p-2 text-md"> To </span>
+                        <p-inputnumber class="w-full mr-1" formControlName="maxBudget" placeholder="Max Budget" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                @if (purposeControl.value != purposeEnum.Land) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Bedroom</label>
+                    <p-selectButton class="custom-select-box" formControlName="bedRoom" [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Bathroom</label>
+                    <p-selectButton class="custom-select-box" formControlName="bathRoom" [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Parking</label>
+                    <p-selectButton class="custom-select-box" formControlName="parking" [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Balcony</label>
+                    <p-selectButton class="custom-select-box" formControlName="balcony" [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+                </div>
+
+                <div class="flex gap-4 mb-4">
+                    <div>
+                        <label class="block mb-1 text-md">Servant Room</label>
+                        <p-toggleswitch formControlName="servantRoom">
+                            <ng-template #handle let-checked="servantRoom">
+                                <i [ngClass]="['!text-xs', 'pi', servantRoomControl.value ? 'pi-check' : 'pi-times']"></i>
+                            </ng-template>
+                        </p-toggleswitch>
+                    </div>
+                    @if (servantRoomControl.value) {
+                    <div>
+                        <label class="block mb-1 text-md">Bath</label>
+                        <p-toggleswitch formControlName="servantBath">
+                            <ng-template #handle let-checked="servantBath">
+                                <i [ngClass]="['!text-xs', 'pi', servantBathControl.value ? 'pi-check' : 'pi-times']"></i>
+                            </ng-template>
+                        </p-toggleswitch>
+                    </div>
+                    }
+                </div>
+
+                <div>
+                    <label class="block mb-1 text-md">Titas Gas</label>
+                    <p-toggleswitch formControlName="titasGas">
+                        <ng-template #handle let-checked="titasGas">
+                            <i [ngClass]="['!text-xs', 'pi', titasGasControl.value ? 'pi-check' : 'pi-times']"></i>
+                        </ng-template>
+                    </p-toggleswitch>
+                </div>
+                } @if (purposeControl.value == purposeEnum.Sell) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Construction Status</label>
+                    <p-selectButton class="custom-select-box" formControlName="constructionStatus" [options]="constructionStatus"> </p-selectButton>
+                </div>
+                }
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Facing</label>
+                    <p-select class="w-full" formControlName="facing" [options]="facingOptions" placeholder="Select"></p-select>
+                </div>
+
+                @if (purposeControl.value == purposeEnum.Rent) {
+                <div>
+                    <label class="block mb-1 text-md">isBachelor</label>
+                    <p-toggleswitch formControlName="isBachelor">
+                        <ng-template #handle let-checked="isBachelor">
+                            <i [ngClass]="['!text-xs', 'pi', isBachelorControl.value ? 'pi-check' : 'pi-times']"></i>
+                        </ng-template>
+                    </p-toggleswitch>
+                </div>
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Month To Rent</label>
+                    <p-datepicker fluid formControlName="timeOfRent" view="month" dateFormat="MM-yy" [readonlyInput]="true" />
+                </div>
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Family Member</label>
+                    <p-selectButton class="custom-select-box" formControlName="familyMember" [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false"> </p-selectButton>
+                </div>
+                }
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <label class="block mb-1 text-md">Comment</label>
+                    <textarea id="remarks" class="w-full" pTextarea formControlName="remarks" pSize="small" placeholder="Additional requirments..." [rows]="purposeControl.value == purposeEnum.Land ? '6' : '7'"></textarea>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <next-follow-up [form]="nextGroup" stepName="KYC" [submitted]="formSubmitted" />
+
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onCancel()" />
+            <p-button class="mt-4" iconPos="right" [loading]="isLoading" [disabled]="formSubmitted && leadForm.invalid" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSave()" />
+        </div>
+    </ng-template>
+</p-dialog>
+}

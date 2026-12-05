@@ -1,0 +1,140 @@
+<p-dialog header="Price & Commission" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    <form [formGroup]="productPriceForm">
+        <!-- PRICE SECTION -->
+        <div class="card">
+            <div class="mb-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-1 text-md">Offer Price</label>
+                        <p-inputgroup>
+                            <p-inputnumber class="w-full" formControlName="offerPrice" placeholder="Offer price" [invalid]="isInvalid('offerPrice')" />
+                            <p-inputgroup-addon>৳</p-inputgroup-addon>
+                        </p-inputgroup>
+                        @if (isInvalid('offerPrice')) {
+                        <div class="mt-2">
+                            @if(offerPriceControl.hasError('required')){
+                            <p-message severity="error" size="small" variant="simple">Offer Price is required</p-message>
+                            }
+                        </div>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-md">Bottom Price</label>
+                        <p-inputgroup>
+                            <p-inputnumber class="w-full" formControlName="bottomPrice" placeholder="Bottom price" [invalid]="isInvalid('bottomPrice')" />
+                            <p-inputgroup-addon>৳</p-inputgroup-addon>
+                        </p-inputgroup>
+                        @if ( ('bottomPrice')) {
+                        <div class="mt-2">
+                            @if(bottomPriceControl.hasError('required')){
+                            <p-message severity="error" size="small" variant="simple">Bottom Price is required</p-message>
+                            }
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-1 text-md">Commission</label>
+                        <p-inputgroup>
+                            <p-inputnumber class="w-full" formControlName="commissionFixed" placeholder="Fixed amount" />
+                            <p-inputgroup-addon>৳</p-inputgroup-addon>
+                            <input class="w-full" pInputText type="number" formControlName="commissionPercent" [invalid]="isInvalid('commissionPercent')" />
+                            <p-inputgroup-addon>%</p-inputgroup-addon>
+                        </p-inputgroup>
+                        @if(commissionPercentControl.hasError('max')){
+                        <p-message severity="error" size="small" variant="simple"
+                            >Maximum allowed commission is
+                            <strong>{{commissionPercentControl.getError('max').max }} %</strong>
+                        </p-message>
+                        }
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-md">Amount</label>
+                        <p-inputnumber class="w-full" formControlName="commissionAmount" readonly />
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-1 text-md">Property Channel</label>
+                        <p-select-button class="custom-select-box" formControlName="propertyChannel" [options]="propertyChannelOptions" optionLabel="label" optionValue="value"> </p-select-button>
+                        @if (isInvalid('propertyChannel')) {
+                        <div class="mt-2">
+                            @if(propertyChannelControl.hasError('required')){
+                            <p-message severity="error" size="small" variant="simple">Property Channel is required</p-message>
+                            }
+                        </div>
+                        }
+                    </div>
+                    @if(propertyChannelControl.value == propertyChannel.AgentAndMedia || propertyChannelControl.value == propertyChannel.Company){
+                    <div>
+                        <label class="block mb-1 text-md">{{propertyChannelControl.value | optionLabel : propertyChannelOptions}} Name</label>
+                        <input class="w-full" pInputText formControlName="companyName" [placeholder]="`${propertyChannelControl.value | optionLabel : propertyChannelOptions} name`" />
+                    </div>
+
+                    <div>
+                        <label class="block mb-1 text-md">Contact Person</label>
+                        <input class="w-full" pInputText formControlName="contactPerson" placeholder="Contact person" />
+                        @if (isInvalid('contactPerson')) {
+                        <div class="mt-2">
+                            @if(contactPersonControl.hasError('required')){
+                            <p-message severity="error" size="small" variant="simple">Contact Person is required</p-message>
+                            } @if(contactPersonControl.hasError('minlength')){
+                            <p-message severity="error" size="small" variant="simple"
+                                >Must be at least
+                                <strong>{{contactPersonControl.getError('minlength').requiredLength}}</strong>
+                                characters</p-message
+                            >
+                            }
+                        </div>
+                        }
+                    </div>
+
+                    <div>
+                        <ngx-material-intl-tel-input
+                            class="custom-phone"
+                            [fieldControl]="contactPhoneNoControl"
+                            [autoIpLookup]="false"
+                            [numberValidation]="true"
+                            [autoSelectCountry]="true"
+                            [required]="false"
+                            [autoSelectedCountry]="selectedCountry"
+                            [hidePhoneIcon]="true"
+                            [preferredCountries]="preferredCountries"
+                            [textLabels]="
+                          {
+                              mainLabel: 'Contact Phone', 
+                              codePlaceholder: 'Code',
+                              searchPlaceholderLabel: 'Search',
+                              noEntriesFoundLabel: 'No countries found',
+                              nationalNumberLabel: '',
+                              hintLabel: '',
+                              invalidNumberError: 'Number is not valid', 
+                              requiredError: 'Referrer phone is required'
+                          }"
+                        >
+                        </ngx-material-intl-tel-input>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        @if(propertyChannelControl.value == propertyChannel.AgentAndMedia || propertyChannelControl.value == propertyChannel.Company){
+        <app-file-uploader></app-file-uploader>
+        }
+    </form>
+
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onCancel()" />
+            <p-button class="mt-4" iconPos="right" [disabled]="" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSave()" />
+        </div>
+    </ng-template>
+</p-dialog>

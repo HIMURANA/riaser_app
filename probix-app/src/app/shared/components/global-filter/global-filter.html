@@ -1,0 +1,37 @@
+<form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="global-filter-container" [ngClass]="layout">
+    <div class="filter-controls">
+        <!-- Date Preset -->
+        <div class="filter-field">
+            <p-select [options]="datePresets" formControlName="datePreset" placeholder="Select Date Range" [showClear]="true" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full min-w-[14rem]" />
+        </div>
+
+        <!-- Custom Date Range -->
+        <div class="filter-field" *ngIf="filterForm.get('datePreset')?.value === 'custom'">
+            <p-datepicker formControlName="dateRange" selectionMode="range" [readonlyInput]="false" placeholder="Start Date - End Date" [showClear]="true" [showIcon]="true" appendTo="body" styleClass="w-full min-w-[17rem]" />
+        </div>
+
+        <!-- Role -->
+        <div class="filter-field" *ngIf="roles.length > 1">
+            <p-select [options]="roles" formControlName="roleId" placeholder="Filter by Role" [showClear]="true" [filter]="true" filterBy="label" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full min-w-[14rem]" />
+        </div>
+
+        <!-- Branch -->
+        <div class="filter-field">
+            <p-select [options]="branches" formControlName="branchId" placeholder="Filter by Branch" [showClear]="true" [filter]="true" filterBy="label" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full min-w-[14rem]" />
+        </div>
+
+        <!-- User -->
+        <div class="filter-field">
+            <p-select [options]="users" formControlName="userId" placeholder="Filter by Person" [showClear]="true" [filter]="true" filterBy="label" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full min-w-[14rem]" />
+        </div>
+    </div>
+
+    <div class="filter-actions flex align-items-center gap-2">
+        <div class="date-highlight-badge" *ngIf="dateRangeDisplay">
+            <i class="pi pi-calendar mr-2"></i>
+            <span>{{ dateRangeDisplay }}</span>
+        </div>
+        <p-button type="submit" label="Filter" icon="pi pi-filter" severity="primary" size="small" />
+        <p-button type="button" label="Reset" icon="pi pi-refresh" [outlined]="true" severity="secondary" size="small" (onClick)="clearFilter()" *ngIf="filterForm.dirty || filterForm.touched || filterForm.get('datePreset')?.value" />
+    </div>
+</form>

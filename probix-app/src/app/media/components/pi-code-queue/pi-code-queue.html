@@ -1,0 +1,74 @@
+<div class="card">
+    <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="min-w-0">
+            <div class="text-xl sm:text-2xl font-semibold">PI Code Queue</div>
+            <div class="text-sm sm:text-base text-muted-color">Properties whose shoot is done. Assign the PI code so editing can start.</div>
+        </div>
+        <p-button icon="pi pi-refresh" [text]="true" [rounded]="true" pTooltip="Refresh" (onClick)="requests.reload()" />
+    </div>
+
+    @if (requests.error()) {
+    <p-message severity="error">Couldn't load the queue.</p-message>
+    } @else {
+    <app-media-request-table [rows]="requests.value()?.data ?? []" [loading]="requests.isLoading()"
+        [actions]="canAct() ? rowActions : undefined" (view)="openDetail($event)"
+        emptyMessage="No shoots waiting for a PI code." />
+    }
+
+    <ng-template #rowActions let-r>
+        <p-button icon="pi pi-qrcode" label="Assign PI" size="small" (onClick)="openAssign(r)" />
+        <p-button icon="pi pi-replay" [rounded]="true" [text]="true" severity="danger" pTooltip="Send back for re-shoot"
+            (onClick)="openSendBack(r)" />
+    </ng-template>
+</div>
+
+<p-dialog header="Assign PI code" [modal]="true" [visible]="!!target" (visibleChange)="!$event && (target = null)"
+    [style]="{ width: '28rem', 'max-width': '95vw' }" [breakpoints]="{ '640px': '100vw' }">
+    @if (target) {
+    <div class="flex flex-col gap-4">
+        <div class="p-3 rounded bg-surface-50 dark:bg-surface-800">
+            <div class="font-semibold">{{ propertyLabel(target) }}</div>
+            <div class="text-sm">{{ propertyTypeLabel(target.propertyTypeName) }}@if (propertySize(target)) { · {{ propertySize(target) }} }</div>
+            <div class="text-sm text-muted-color">Shot {{ target.shootDoneAt | date: 'dd MMM yy' }} by {{ target.assignee?.name }}</div>
+        </div>
+        <div>
+            <label class="block mb-1 font-medium">PI code</label>
+            <input pInputText class="w-full text-lg" [(ngModel)]="piCode" (ngModelChange)="onCodeChange($event)"
+                placeholder="PI 745" maxlength="50" />
+            <div class="mt-2 text-sm min-h-5">
+                @if (checking) {
+                <span class="text-muted-color"><i class="pi pi-spin pi-spinner !text-xs"></i> Checking…</span>
+                } @else if (check && piCode) {
+                @if (!check.valid) {
+                <span class="text-red-500">{{ check.message || 'Use the format “PI 745”.' }}</span>
+                } @else if (!check.available) {
+                <span class="text-red-500"><i class="pi pi-times-circle !text-xs"></i> {{ check.code }} is already used.</span>
+                } @else {
+                <span class="text-green-600"><i class="pi pi-check-circle !text-xs"></i> {{ check.code }} is available.</span>
+                }
+                }
+            </div>
+            @if (check?.suggestion && check?.suggestion !== check?.code) {
+            <p-button [label]="'Use next free: ' + check?.suggestion" [link]="true" size="small" (onClick)="useSuggestion()" />
+            }
+        </div>
+    </div>
+    }
+    <ng-template #footer>
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="target = null" />
+        <p-button label="Assign" icon="pi pi-check" [loading]="busy" [disabled]="!canSave" (onClick)="assign()" />
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Send back for re-shoot" [modal]="true" [visible]="!!sendBackTarget"
+    (visibleChange)="!$event && (sendBackTarget = null)" [style]="{ width: '28rem', 'max-width': '95vw' }" [breakpoints]="{ '640px': '100vw' }">
+    <p class="mb-3">The shooter will be asked to reschedule. Explain what needs re-shooting.</p>
+    <textarea pTextarea class="w-full" rows="4" [(ngModel)]="reason" maxlength="1000" placeholder="Reason (required)"></textarea>
+    @if (submitted && !reason.trim()) {
+    <p-message severity="error" size="small" variant="simple">A reason is required.</p-message>
+    }
+    <ng-template #footer>
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="sendBackTarget = null" />
+        <p-button label="Send back" severity="danger" [loading]="busy" (onClick)="sendBack()" />
+    </ng-template>
+</p-dialog>

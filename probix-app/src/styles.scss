@@ -1,0 +1,16 @@
+/* You can add global styles to this file, and also import other style files */
+@use './tailwind.css';
+@use './assets/layout/layout.scss';
+@use 'primeicons/primeicons.css';
+@use './assets/demo/demo.scss';
+@plugin "tailwindcss-primeui";
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+/*
+ * The phone picker (ngx-material-intl-tel-input) shows its country list in an Angular Material overlay (z-index 1000).
+ * PrimeNG modal dialogs (lead KYC, edit forms…) sit at 1100 and above, so inside them the list opened BEHIND the dialog
+ * and the country code could not be changed. Keep Material overlays above PrimeNG layers.
+ */
+.cdk-overlay-container {
+    z-index: 20000 !important;
+}

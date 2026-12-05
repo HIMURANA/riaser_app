@@ -1,0 +1,898 @@
+@if(masterDataStore.loading()){
+<div class="card">
+    <div class="rounded border border-surface-200 dark:border-surface-700 p-6 bg-surface-0 dark:bg-surface-900">
+        <ul class="m-0 p-0 list-none">
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+<div class="card">
+    <div class="rounded border border-surface-200 dark:border-surface-700 p-6 bg-surface-0 dark:bg-surface-900">
+        <ul class="m-0 p-0 list-none">
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+<div class="card">
+    <div class="rounded border border-surface-200 dark:border-surface-700 p-6 bg-surface-0 dark:bg-surface-900">
+        <ul class="m-0 p-0 list-none">
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li class="mb-4">
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="flex">
+                    <p-skeleton shape="circle" size="4rem" class="mr-2" />
+                    <div class="self-center" style="flex: 1">
+                        <p-skeleton width="100%" class="mb-2" />
+                        <p-skeleton width="75%" />
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+} @else if(!masterDataStore.errorMessage()) {
+<div class="p-4 max-w-6xl mx-auto">
+    <p-toolbar style="border-radius: 1rem !important;" class="mb-4  ">
+        <ng-template #start>
+            <h2 class="text-2xl font-semibold m-2">{{ pageTitle }}</h2>
+        </ng-template>
+
+        <ng-template #end>
+            <button pButton size="large" label="" [routerLink]="['/product/data-collector']" icon="pi pi-arrow-right"
+                severity="secondary"></button>
+        </ng-template>
+    </p-toolbar>
+    @if (submissionId) {
+    <div class="mb-4 flex items-start gap-3 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 dark:border-emerald-500/40 px-4 py-3" role="status">
+        <i class="pi pi-inbox text-emerald-600 mt-1"></i>
+        <div class="text-sm">
+            <strong>Pre-filled from a public submission{{ submissionCode ? ' (' + submissionCode + ')' : '' }}.</strong>
+            Check the details with the owner and fill the remaining fields (zone, road, house no., product person). Saving creates the property and links it to the submission.
+        </div>
+    </div>
+    }
+    <form [formGroup]="dcForm" (ngSubmit)="onSubmit()">
+        <!-- Seller Info -->
+        <div class="card">
+            <h3 class="text-lg font-medium mb-3">Referrer Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block mb-1 text-md">Referrer</label>
+                    <p-select class="w-full" formControlName="referrer" [options]="referrerType" [showClear]="true"
+                        placeholder="Select Referrer"></p-select>
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Name</label>
+                    <input pInputText type="text" class="w-full" formControlName="referrerName"
+                        placeholder="Referrer Name" [invalid]="isInvalid('referrerName')" />
+                    @if (isInvalid('referrerName')) {
+                    <div class="mt-2">
+                        @if(referrerNameControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Referrer name is required</p-message>
+                        }
+                        @if(referrerNameControl.hasError('minlength')){
+                        <p-message severity="error" size="small" variant="simple">Must be at least
+                            <strong>{{referrerNameControl.getError('minlength').requiredLength}}</strong>
+                            characters</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                <div (focusout)="checkPhones()">
+                    <ngx-material-intl-tel-input class="custom-phone" [fieldControl]="referrerPhoneControl"
+                        [autoIpLookup]="false" [numberValidation]="true" [autoSelectCountry]="true"
+                        [required]="referrerControl.value" [autoSelectedCountry]="selectedCountry"
+                        [hidePhoneIcon]="true" [preferredCountries]="preferredCountries" [textLabels]="
+                        {
+                            mainLabel: 'Phone', 
+                            codePlaceholder: 'Code',
+                            searchPlaceholderLabel: 'Search',
+                            noEntriesFoundLabel: 'No countries found',
+                            nationalNumberLabel: '',
+                            hintLabel: '',
+                            invalidNumberError: 'Number is not valid', 
+                            requiredError: 'Referrer phone is required'
+                        }">
+                    </ngx-material-intl-tel-input>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="text-lg font-medium mb-3">Seller Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label class="block mb-1 text-md">Seller Name</label>
+                    <input pInputText class="w-full" formControlName="sellerName" placeholder="Seller Name"
+                        [invalid]="isInvalid('sellerName')" />
+                    @if (isInvalid('sellerName')) {
+                    <div class="mt-2">
+                        @if(sellerNameControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Seller name is required</p-message>
+                        }
+                        @if(sellerNameControl.hasError('minlength')){
+                        <p-message severity="error" size="small" variant="simple">Must be at least
+                            <strong>{{sellerNameControl.getError('minlength').requiredLength}}</strong>
+                            characters</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                <div (focusout)="checkPhones()">
+                    <ngx-material-intl-tel-input class="custom-phone" [fieldControl]="sellerPhoneControl"
+                        [autoIpLookup]="false" [numberValidation]="true" [autoSelectCountry]="true"
+                        [autoSelectedCountry]="selectedCountry" [hidePhoneIcon]="true"
+                        [required]="!referrerControl.value" [preferredCountries]="preferredCountries" [textLabels]="
+                        {
+                            mainLabel: 'Seller Phone', 
+                            codePlaceholder: 'Code',
+                            searchPlaceholderLabel: 'Search',
+                            noEntriesFoundLabel: 'No countries found',
+                            nationalNumberLabel: '',
+                            hintLabel: '',
+                            invalidNumberError: 'Number is not valid', 
+                            requiredError: 'Seller phone is required'
+                        }">
+                    </ngx-material-intl-tel-input>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Same phone number on other listings -->
+        @if (phoneChecking && phoneMatches.length === 0) {
+        <p class="text-sm text-muted-color px-1 m-0"><i class="pi pi-spin pi-spinner"></i> Checking the phone number...</p>
+        }
+        @if (phoneMatches.length > 0) {
+        <div class="card !border !border-amber-300 !bg-amber-50 dark:!bg-amber-950/20" role="alert">
+            <div class="flex flex-col md:flex-row md:items-center gap-3 justify-between">
+                <div class="flex items-start gap-3">
+                    <i class="pi pi-exclamation-triangle text-amber-600 text-xl mt-0.5"></i>
+                    <div>
+                        <div class="font-semibold">This phone number is already on {{ phoneMatches.length }} other listing{{ phoneMatches.length === 1 ? '' : 's' }}</div>
+                        <div class="text-sm text-muted-color">
+                            @if (purposeControl.value === purposeEnum.Land) { Land listings may share a phone number, so you can continue. } @else if (sameProductMatch) { One of them looks like the same product. } @else { Check them first: the same
+                            phone is only allowed for a different product. }
+                        </div>
+                    </div>
+                </div>
+                <p-button type="button" label="View listings" icon="pi pi-list" severity="warn" [outlined]="true" size="small" (onClick)="showMatchesDialog = true"></p-button>
+            </div>
+
+            @if (sameProductMatch; as same) {
+            <p-message severity="error" size="small" class="mt-3">
+                {{ same.propertyCode || 'Listing ' + same.id }} already has the same phone, purpose, property type, area, road and house number. This product cannot be added again.
+            </p-message>
+            } @else if (needsDuplicateConfirmation) {
+            <div class="mt-4 flex flex-col gap-3">
+                <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" class="mt-1" [(ngModel)]="dupConfirmed" [ngModelOptions]="{ standalone: true }" />
+                    <span>I checked the listings above. <strong>This is a different product</strong>, not a duplicate of any of them.</span>
+                </label>
+                <div>
+                    <label class="block mb-1 text-md" for="dup-note">Why is it a different product?</label>
+                    <textarea pTextarea id="dup-note" class="w-full" rows="2" maxlength="500" placeholder="e.g. Seller owns two flats: this one is Flat 5B, the other is Flat 3A" [(ngModel)]="dupNote" [ngModelOptions]="{ standalone: true }" [invalid]="formSubmitted && dupConfirmed && !duplicateConfirmed"></textarea>
+                    @if (formSubmitted && needsDuplicateConfirmation && !duplicateConfirmed) {
+                    <p-message severity="error" size="small" variant="simple" class="mt-1">Tick the confirmation and write at least 5 characters.</p-message>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+        <p-dialog header="Listings that use this phone number" [(visible)]="showMatchesDialog" [modal]="true" [style]="{ width: '72rem', maxWidth: '96vw' }" [draggable]="false">
+            <p class="text-sm text-muted-color mt-0">Compare these with the product you are entering. "Same product" means the purpose, property type, area, road and house number are identical.</p>
+            <p-table [value]="phoneMatches" [scrollable]="true" styleClass="p-datatable-sm">
+                <ng-template #header>
+                    <tr>
+                        <th>Listing</th>
+                        <th>Product</th>
+                        <th>Available floor</th>
+                        <th>Available unit</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Data collector</th>
+                        <th>Product person</th>
+                        <th>Seller / referrer</th>
+                        <th>Added</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-m>
+                    <tr>
+                        <td>
+                            <a class="font-semibold text-primary" [routerLink]="['/product/data-collector/edit', m.id]" target="_blank">{{ m.propertyCode || '#' + m.id }}</a>
+                            <div class="text-xs text-muted-color">{{ m.title }}</div>
+                            @if (m.sameProduct) {<p-tag severity="danger" value="Same product" class="mt-1"></p-tag>}
+                        </td>
+                        <td>
+                            <div>{{ purposeLabel(m.purpose) }} · {{ m.propertyType || '-' }}</div>
+                            <div class="text-xs text-muted-color">{{ m.area || '-' }}, Road {{ m.road || '-' }}, House {{ m.houseNo || '-' }}</div>
+                        </td>
+                        <td>{{ m.availableFloor || '-' }}</td>
+                        <td>{{ m.availableUnit || '-' }}</td>
+                        <td>{{ m.askingPrice || '-' }}</td>
+                        <td><p-tag [severity]="statusSeverity(m.status)" [value]="statusLabel(m.status)"></p-tag></td>
+                        <td>{{ m.dcName || '-' }}<div class="text-xs text-muted-color">{{ m.branch }}</div></td>
+                        <td>{{ m.productPersonName || '-' }}</td>
+                        <td>
+                            <div>{{ m.sellerName || '-' }} <span class="text-xs text-muted-color">{{ m.sellerPhone }}</span></div>
+                            @if (m.referrerName || m.referrerPhone) {<div class="text-xs text-muted-color">Referrer: {{ m.referrerName || '-' }} {{ m.referrerPhone }}</div>}
+                            <div class="text-xs">Matched on: {{ m.matchedOn.join(' and ') }} phone</div>
+                        </td>
+                        <td>{{ m.createdAt | date: 'dd MMM yyyy' }}</td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </p-dialog>
+
+        <!-- Property Type -->
+        <div class="card">
+            <h3 class="text-lg font-medium mb-3">Purpose</h3>
+            <p-selectButton class="custom-select-box" formControlName="purpose" [invalid]="isInvalid('purpose')"
+                [options]="purposes" optionLabel="label" optionValue="value" multiple="false">
+            </p-selectButton>
+            @if (isInvalid('purpose')) {
+            <div class="mt-2">
+                @if(purposeControl.hasError('required')){
+                <p-message severity="error" size="small" variant="simple">Purpose is
+                    required</p-message>
+                }
+            </div>
+            }
+
+            <div class="mt-4">
+                <h3 class="text-md font-medium mb-3">Property Type</h3>
+                <p-tabs lazy class="block mb-2" [value]="activePropertyCategory">
+                    <p-tablist>
+                        <p-tab *ngFor="let cat of propertyCategories" [value]="cat.id">{{ cat.name }}</p-tab>
+                    </p-tablist>
+
+                    <p-tabpanels>
+                        <p-tabpanel *ngFor="let cat of propertyCategories" [value]="cat.id">
+                            <p-selectButton class="custom-select-box" formControlName="propertyTypeId"
+                                [invalid]="isInvalid('propertyTypeId')" [options]="propertyGroupedTypes[cat.id]"
+                                optionLabel="label" optionValue="value">
+                            </p-selectButton>
+                            <div *ngIf="isInvalid('propertyTypeId')" class="mt-2">
+                                <p-message *ngIf="propertyTypeIdControl?.hasError('required')" severity="error"
+                                    size="small" variant="simple">
+                                    Property type is required
+                                </p-message>
+                            </div>
+                        </p-tabpanel>
+                    </p-tabpanels>
+                </p-tabs>
+            </div>
+        </div>
+
+        <!-- Location -->
+        <div class="card">
+            <h3 class="text-lg font-medium mb-3">Location</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block mb-1 text-md">City</label>
+                    <p-select class="w-full" formControlName="cityId" [invalid]="isInvalid('cityId')" [options]="cities"
+                        placeholder="Select City"></p-select>
+                    @if (isInvalid('cityId')) {
+                    <div class="mt-2">
+                        @if(cityIdControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">City is required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Area</label>
+                    <p-select class="w-full" formControlName="areaId" [invalid]="isInvalid('areaId')" [options]="areas"
+                        placeholder="Select Area"></p-select>
+                    @if (isInvalid('areaId')) {
+                    <div class="mt-2">
+                        @if(areaIdControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Area is required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                <div>
+                    <label class="block mb-1 text-md">Sector / Block</label>
+                    <p-select class="w-full" formControlName="zoneId" [filter]="true" filterBy="label"
+                        [showClear]="true" [invalid]="isInvalid('zoneId')" [options]="zones"
+                        placeholder="Select"></p-select>
+                    @if (isInvalid('zoneId')) {
+                    <div class="mt-2">
+                        @if(zoneIdControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Sector / Block is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label class="block mb-1 text-md">Road / Block</label>
+                    <input pInputText class="w-full" formControlName="road" placeholder="Road"
+                        [invalid]="isInvalid('road')" />
+                    @if (isInvalid('road')) {
+                    <div class="mt-2">
+                        @if(roadControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Road is required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                @if(purposeControl.value == purposeEnum.Land) {
+                <div>
+                    <label class="block mb-1 text-md">Plot No</label>
+                    <input pInputText class="w-full" formControlName="houseNo" [invalid]="isInvalid('houseNo')"
+                        placeholder="Plot No" />
+                    @if (isInvalid('houseNo')) {
+                    <div class="mt-2">
+                        @if(houseNoControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Plot no is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                } @else {
+                <div>
+                    <label class="block mb-1 text-md">House No</label>
+                    <input pInputText class="w-full" formControlName="houseNo" [invalid]="isInvalid('houseNo')"
+                        placeholder="House No" />
+                    @if (isInvalid('houseNo')) {
+                    <div class="mt-2">
+                        @if(houseNoControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">House no is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Property Details & Status -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Property Details -->
+            <div class="card">
+                <h3 class="text-lg font-medium mb-3">Property Information</h3>
+                @if (purposeControl.value != purposeEnum.Land) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">{{propertyTypeIdControl.value | propertyTypeName }} Size</label>
+                    <div class="flex flex-row">
+                        <p-inputnumber class="w-full mr-1" formControlName="size" [invalid]="isInvalid('size')"
+                            [placeholder]="`${propertyTypeIdControl.value | propertyTypeName} Size`" />
+                        <p-select formControlName="measurementUnitId" [options]="measurementUnits"
+                            placeholder="Select"></p-select>
+                    </div>
+                    @if (isInvalid('size')) {
+                    <div class="block mt-2">
+                        @if(sizeControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Size is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Land Size</label>
+                    <div class="flex flex-row">
+                        <p-inputnumber class="w-full mr-1" mode="decimal" [maxFractionDigits]="2"
+                            formControlName="landSize" [invalid]="isInvalid('landSize')" placeholder="Land Size" />
+                        <p-select formControlName="landMouUnitId" [options]="measurementUnits"
+                            [invalid]="isInvalid('landMouUnitId')" placeholder="Select"></p-select>
+                    </div>
+                    @if (isInvalid('landSize')) {
+                    <div class="block mt-2">
+                        @if(landSizeControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Land size is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex gap-2" [class.justify-between]="purposeControl.value === purposeEnum.Rent"
+                        [class.flex-col]="purposeControl.value !== purposeEnum.Rent">
+                        <!-- Price / Rent -->
+                        <div [class.w-1/2']="purposeControl.value === purposeEnum.Rent"
+                            [class.w-full]="purposeControl.value !== purposeEnum.Rent">
+                            <label class="block mb-1 text-md">
+                                {{
+                                purposeControl.value === purposeEnum.Land
+                                ? ('Price (Per ' + (landMouUnitIdControl.value | mouShortName) + ')')
+                                : purposeControl.value === purposeEnum.Sell
+                                ? 'Price'
+                                : 'Rent (Per Month)'
+                                }}
+                            </label>
+                            <p-inputnumber class="w-full" inputId="askingPrice" formControlName="askingPrice"
+                                [invalid]="isInvalid('askingPrice')" placeholder="Price" />
+                            @if (isInvalid('askingPrice')) {
+                            <div class="mt-2">
+                                @if (askingPriceControl.hasError('required')) {
+                                <p-message severity="error" size="small" variant="simple">Price is required</p-message>
+                                }
+                            </div>
+                            }
+                        </div>
+
+                        <!-- Service Charge (only for Rent) -->
+                        @if (purposeControl.value === purposeEnum.Rent) {
+                        <div class="w-1/2">
+                            <label class="block mb-1 text-md">Service Charge</label>
+                            <p-inputnumber class="w-full" formControlName="serviceCharge"
+                                [invalid]="isInvalid('serviceCharge')" placeholder="Service Charge" />
+                            @if (isInvalid('serviceCharge')) {
+                            <div class="mt-2">
+                                @if (serviceChargeControl.hasError('required')) {
+                                <p-message severity="error" size="small" variant="simple">Service Charge is
+                                    required</p-message>
+                                }
+                            </div>
+                            }
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-2 text-md">Facing <span class="text-xs text-muted-color">(choose all that apply)</span></label>
+                    <app-facing-picker formControlName="facing" />
+                    @if (isInvalid('facing')) {
+                    <div class="mt-2">
+                        @if(facingControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Facing is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Road Size (Feet)</label>
+                    <input pInputText type="text" class="w-full" formControlName="roadSize" [invalid]="isInvalid('roadSize')"
+                        placeholder="Road Size (for example: 20 or 20+10)" />
+                    @if (isInvalid('roadSize')) {
+                    <div class="mt-2">
+                        @if(roadSizeControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Road size is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                @if (purposeControl.value != purposeEnum.Land) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Bedroom</label>
+                    <p-selectButton class="custom-select-box" formControlName="bedRoom" [invalid]="isInvalid('bedRoom')"
+                        [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false">
+                    </p-selectButton>
+                    @if (isInvalid('bedRoom')) {
+                    <div class="mt-2">
+                        @if(bedRoomControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Bedroom is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Bathroom</label>
+                    <p-selectButton class="custom-select-box" formControlName="bathRoom"
+                        [invalid]="isInvalid('bathRoom')" [options]="numericOptions" optionLabel="label"
+                        optionValue="value" multiple="false">
+                    </p-selectButton>
+                    @if (isInvalid('bathRoom')) {
+                    <div class="mt-2">
+                        @if(bathRoomControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Bathroom is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                <div class="flex gap-4 mb-4">
+                    <div>
+                        <label class="block mb-1 text-md">Servant Room</label>
+                        <p-toggleswitch formControlName="servantRoom">
+                            <ng-template #handle let-checked="servantRoom">
+                                <i
+                                    [ngClass]="['!text-xs', 'pi', servantRoomControl.value ? 'pi-check' : 'pi-times']"></i>
+                            </ng-template>
+                        </p-toggleswitch>
+                    </div>
+                    <!-- @if (servantRoomControl.value) { -->
+                    <div>
+                        <label class="block mb-1 text-md">Bath</label>
+                        <p-toggleswitch formControlName="servantBath">
+                            <ng-template #handle let-checked="servantBath">
+                                <i
+                                    [ngClass]="['!text-xs', 'pi', servantBathControl.value ? 'pi-check' : 'pi-times']"></i>
+                            </ng-template>
+                        </p-toggleswitch>
+                    </div>
+                    <!-- } -->
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Balcony</label>
+                    <p-selectButton class="custom-select-box" formControlName="balcony" [invalid]="isInvalid('balcony')"
+                        [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false">
+                    </p-selectButton>
+                    @if (isInvalid('balcony')) {
+                    <div class="mt-2">
+                        @if(balconyControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Balcony is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Parking</label>
+                    <p-selectButton class="custom-select-box" formControlName="parking" [invalid]="isInvalid('parking')"
+                        [options]="numericOptions" optionLabel="label" optionValue="value" multiple="false">
+                    </p-selectButton>
+                    @if (isInvalid('parking')) {
+                    <div class="mt-2">
+                        @if(parkingControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Parking is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="flex gap-4 mb-4">
+                    <div>
+                        <label class="block mb-1 text-md">Titas Gas</label>
+                        <p-toggleswitch formControlName="titasGas">
+                            <ng-template #handle let-checked="titasGas">
+                                <i [ngClass]="['!text-xs', 'pi', titasGasControl.value ? 'pi-check' : 'pi-times']"></i>
+                            </ng-template>
+                        </p-toggleswitch>
+                    </div>
+                    @if (purposeControl.value == purposeEnum.Rent) {
+                    <div class="ml-12">
+                        <label class="block mb-1 text-md">Generator</label>
+                        <p-toggleswitch formControlName="electricityBackup">
+                            <ng-template #handle let-checked="electricityBackup">
+                                <i
+                                    [ngClass]="['!text-xs', 'pi', electricityBackupControl.value ? 'pi-check' : 'pi-times']"></i>
+                            </ng-template>
+                        </p-toggleswitch>
+                    </div>
+                    }
+                </div>
+                @if (purposeControl.value == purposeEnum.Rent) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">No Of Elevator</label>
+                    <p-selectButton class="custom-select-box" formControlName="noOfElevator" [options]="numericOptions"
+                        optionLabel="label" optionValue="value" multiple="false">
+                    </p-selectButton>
+                </div>
+                }
+                }
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Product Person</label>
+                    <p-select class="w-full" formControlName="productPerson" 
+                        [showClear]="true" [invalid]="isInvalid('productPerson')" [options]="productPersonOptions"
+                        placeholder="Select"></p-select>
+                    @if (isInvalid('productPerson')) {
+                    <div class="mt-2">
+                        @if(productPersonControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Product person is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="card last-card">
+                @if (purposeControl.value != purposeEnum.Land) {
+                <h3 class="text-lg font-medium mb-3">Additional</h3>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Building Storied</label>
+                    <input pInputText class="w-full" formControlName="buildingStoried"
+                        [invalid]="formSubmitted && (isInvalid('buildingStoried') || buildingStoriedControl.value.trim() == 'G+')"
+                        placeholder="Building Storied" />
+                    @if (formSubmitted && (isInvalid('buildingStoried') || buildingStoriedControl.value.trim() == 'G+'))
+                    {
+                    <div class="mt-2">
+                        @if(buildingStoriedControl.hasError('required') || buildingStoriedControl.value.trim() == 'G+'){
+                        <p-message severity="error" size="small" variant="simple">Building storied is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Unit Per Floor</label>
+                    <p-select class="w-full" formControlName="unitPerFloor" [showClear]="true"
+                        [invalid]="isInvalid('unitPerFloor')" [options]="unitPerFloorOptions"
+                        placeholder="Select"></p-select>
+                    @if (isInvalid('unitPerFloor')) {
+                    <div class="mt-2">
+                        @if(unitPerFloorControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Unit Per Floor is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="flex justify-between gap-2 mb-4">
+                    <div>
+                        <label class="block mb-1 text-md">Available Floor</label>
+                        <input pInputText class="w-full" formControlName="availableFloor"
+                            [invalid]="isInvalid('availableFloor')" placeholder="Available Floor" />
+                        @if (isInvalid('availableFloor')) {
+                        <div class="mt-2">
+                            @if(availableFloorControl.hasError('required')){
+                            <p-message severity="error" size="small" variant="simple">Available Floor is
+                                required</p-message>
+                            }
+                        </div>
+                        }
+                    </div>
+                    <div>
+                        <label class="block mb-1 text-md">Available Unit</label>
+                        <input pInputText class="w-full" formControlName="availableUnit"
+                            [invalid]="isInvalid('availableUnit')" placeholder="Available Unit" />
+                        @if (isInvalid('availableUnit')) {
+                        <div class="mt-2">
+                            @if(availableUnitControl.hasError('required')){
+                            <p-message severity="error" size="small" variant="simple">Available Unit is
+                                required</p-message>
+                            }
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Ownership</label>
+                    <p-selectButton class="custom-select-box" formControlName="ownershipType"
+                        [invalid]="isInvalid('ownershipType')" [options]="ownershipOptions"></p-selectButton>
+                    @if (isInvalid('ownershipType')) {
+                    <div class="mt-2">
+                        @if(ownershipTypeControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Ownership is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Developer Name</label>
+                    <div class="flex gap-2">
+                        <p-select class="w-full" formControlName="developerId" [filter]="true" filterBy="label"
+                            [showClear]="true" [invalid]="isInvalid('developerId')" [options]="developerCompanies"
+                            placeholder="Select"></p-select>
+                        <p-button icon="pi pi-plus" (onClick)="showDeveloperDialog()" severity="primary" type="button"></p-button>
+                    </div>
+                    @if (isInvalid('developerId')) {
+                    <div class="mt-2">
+                        @if(developerIdControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Developer Name is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Handover Year</label>
+                    <p-datepicker [style]="{ width: '100%' }" inputStyleClass="w-full" formControlName="handoverYear"
+                        [invalid]="isInvalid('handoverYear')" view="year" dateFormat="yy" placeholder="Select" />
+                    @if (isInvalid('handoverYear')) {
+                    <div class="mt-2">
+                        @if(handoverYearControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Handover Year is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                <h3 class="text-lg font-medium mb-3">Status</h3>
+                @if (purposeControl.value != purposeEnum.Land) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Construction Status</label>
+                    <p-selectButton class="custom-select-box" formControlName="constructionStatus"
+                        [invalid]="isInvalid('constructionStatus')" [options]="constructionStatus">
+                    </p-selectButton>
+                    @if (isInvalid('constructionStatus')) {
+                    <div class="mt-2">
+                        @if(constructionStatusControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Construction Status is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                @if (purposeControl.value != purposeEnum.Rent) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Registration Status</label>
+                    <p-selectButton class="custom-select-box" formControlName="registrationStatus"
+                        [invalid]="isInvalid('registrationStatus')" [options]="registrationStatus">
+                    </p-selectButton>
+                    @if (isInvalid('registrationStatus')) {
+                    <div class="mt-2">
+                        @if(registrationStatusControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Registration Status is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                @if (purposeControl.value == purposeEnum.Land) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Ownership</label>
+                    <p-selectButton class="custom-select-box" formControlName="ownershipType"
+                        [invalid]="isInvalid('ownershipType')" [options]="landOwnershipOptions"></p-selectButton>
+                    @if (isInvalid('ownershipType')) {
+                    <div class="mt-2">
+                        @if(ownershipTypeControl.hasError('required')){
+                        <p-message severity="error" size="small" variant="simple">Ownership is
+                            required</p-message>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+
+                @if (purposeControl.value != purposeEnum.Land) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Current Status</label>
+                    <p-selectButton class="custom-select-box" formControlName="isOccupied"
+                        [options]="[{label:'Vacant',value:false},{label:'Occupied',value: true},]">
+                    </p-selectButton>
+                </div>
+                }
+
+                @if (purposeControl.value == purposeEnum.Rent) {
+                <div class="mb-4">
+                    <label class="block mb-1 text-md">Month To Rent</label>
+                    <p-datepicker fluid formControlName="timeOfRent" view="month" dateFormat="MM-yy"
+                        [readonlyInput]="true" />
+                </div>
+                }
+
+                <div>
+                    <label class="block mb-1 text-md">Remarks</label>
+                    <textarea id="remarks" class="w-full" pTextarea formControlName="remarks" pSize="small"
+                        placeholder="Remarks (optional)" [rows]="6"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <button pButton [loading]="isLoading" [disabled]="formSubmitted && dcForm.invalid" 
+            [label]="propertyId ? 'Update' : 'Submit'"
+            icon="pi pi-check" class="w-full"></button>
+    </form>
+</div>
+} @else {
+<p-message severity="error">Server is not responding...</p-message>
+}
+
+<p-dialog header="Developer Companies" [(visible)]="displayDeveloperDialog" [modal]="true" [style]="{ width: '80vw' }" [breakpoints]="{ '960px': '75vw', '641px': '90vw' }">
+    <app-developer-company (onSave)="onDeveloperSaved()"></app-developer-company>
+</p-dialog>

@@ -1,0 +1,323 @@
+<div class="card !px-0 fu-widget">
+    <!-- ── Header ──────────────────────────────────────────────────────────── -->
+    <div class="fu-header">
+        <div class="fu-title-row">
+            <div class="fu-title-group">
+                <span class="fu-title">Query Follow-up</span>
+                <span class="fu-badge" *ngIf="items().length > 0">{{ items().length }}</span>
+            </div>
+            <p class="fu-subtitle">Incoming lead-form queries to follow up</p>
+        </div>
+
+        <div class="fu-controls">
+            <!-- Same tabs, order, names and rules as the lead and product follow-up panels:
+                 act now (New → Previous Due → Today) | plan ahead (Tomorrow, All). -->
+            <div class="fu-seg fu-seg--queues">
+                <button type="button" class="fu-seg-btn" title="Queries nobody has called yet" [class.fu-seg-btn--active]="selectedQueue() === 'new'" (click)="onQueueChange('new')">
+                    New @if(tabCounts().new > 0) { <span class="fu-count fu-count--blue">{{ tabCounts().new }}</span> }
+                </button>
+                <button type="button" class="fu-seg-btn fu-seg-btn--danger" title="Follow-ups that were due on earlier days and are still not done" [class.fu-seg-btn--active]="selectedQueue() === 'overdue'" (click)="onQueueChange('overdue')">
+                    Previous Due @if(tabCounts().overdue > 0) { <span class="fu-count fu-count--red">{{ tabCounts().overdue }}</span> }
+                </button>
+                <button type="button" class="fu-seg-btn" title="Everything due today, including slots whose time has passed" [class.fu-seg-btn--active]="selectedQueue() === 'today'" (click)="onQueueChange('today')">
+                    Today @if(tabCounts().today > 0) { <span class="fu-count fu-count--amber">{{ tabCounts().today }}</span> }
+                </button>
+                <span class="fu-seg-divider" aria-hidden="true"></span>
+                <button type="button" class="fu-seg-btn" title="Planned for tomorrow" [class.fu-seg-btn--active]="selectedQueue() === 'tomorrow'" (click)="onQueueChange('tomorrow')">
+                    Tomorrow @if(tabCounts().tomorrow > 0) { <span class="fu-count fu-count--gray">{{ tabCounts().tomorrow }}</span> }
+                </button>
+                <button type="button" class="fu-seg-btn" title="All open queries" [class.fu-seg-btn--active]="selectedQueue() === 'all'" (click)="onQueueChange('all')">
+                    All @if(tabCounts().all > 0) { <span class="fu-count fu-count--gray">{{ tabCounts().all }}</span> }
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="fu-search-wrap">
+                <i class="pi pi-search fu-search-icon"></i>
+                <input class="fu-search" type="text" placeholder="Name or phone…"
+                    [value]="searchText()" (input)="onSearchInput($any($event.target).value)" />
+            </div>
+
+            <!-- Assignee filter (assign permission only) -->
+            @if(canSeeAll()) {
+            <p-select [options]="assigneeOptions()" [ngModel]="selectedAssigneeId() ?? 0" (ngModelChange)="selectedAssigneeId.set($event || null)"
+                placeholder="Everyone" [showClear]="false" [filter]="true" filterBy="label"
+                optionLabel="label" optionValue="value" styleClass="fu-seller-select"
+                (onChange)="onAssigneeChange()">
+            </p-select>
+            }
+        </div>
+    </div>
+
+    <!-- ── Loading skeleton ──────────────────────────────────────────────── -->
+    @if(loading()) {
+    <div class="fu-list">
+        @for(_ of [1,2,3]; track $index) {
+        <div class="fu-row fu-row--skeleton">
+            <div class="sk-circle"></div>
+            <div class="sk-lines">
+                <div class="sk-line sk-line--lg"></div>
+                <div class="sk-line sk-line--sm"></div>
+            </div>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- ── Empty state ───────────────────────────────────────────────────── -->
+    @else if(items().length === 0) {
+    <div class="fu-empty">
+        <span class="fu-empty-icon"><i class="pi pi-check-circle"></i></span>
+        <p class="fu-empty-title">{{ selectedQueue() === 'overdue' ? 'No previous dues' : selectedQueue() === 'new' ? 'No new queries' : selectedQueue() === 'all' ? 'No open queries' : 'All caught up' }}</p>
+        <p class="fu-empty-sub">{{ selectedQueue() === 'new' ? 'Queries nobody has called yet.' : selectedQueue() === 'tomorrow' ? 'No follow-ups planned for tomorrow.' : selectedQueue() === 'today' ? 'No follow-ups due today.' : selectedQueue() === 'overdue' ? 'No missed first calls or follow-ups from earlier days.' : 'New queries will appear here.' }}</p>
+    </div>
+    }
+
+    <!-- ── Query list (compact rows) ──────────────────────────────────── -->
+    @else {
+    <div class="fu-list">
+        @for(query of items(); track query.id) {
+        <div class="fu-row cursor-pointer" [class.fu-row--overdue]="query.isOverdue" (click)="openQuery(query)">
+
+            <!-- Clicking the row opens the query details; the action buttons stop the click. -->
+            <span class="fu-avatar" [title]="query.clientName">{{ initials(query.clientName) }}</span>
+
+            <!-- Main info: 1 name | 2 campaign + owner | 3 next date | 4 note -->
+            <div class="fu-info">
+                <div class="fu-top">
+                    <span class="fu-name">{{ query.clientName }}</span>
+                </div>
+                <div class="fu-sub">
+                    @if(query.campaign) {
+                    <span class="fu-campaign"><i class="pi pi-megaphone"></i> {{ query.campaign }}</span>
+                    }
+                    @if(query.assignee && canSeeAll()) {
+                    <span class="fu-assignee" title="Assigned to"><i class="pi pi-user"></i> {{ query.assignee.name }}</span>
+                    }
+                </div>
+                @if(query.nextAt) {
+                <div class="fu-meta">
+                    <span class="fu-date" [class.fu-date--late]="query.isOverdue">
+                        <i class="pi pi-calendar"></i>
+                        {{ query.nextAt | date: 'dd MMM, h:mm a' }}
+                    </span>
+                    @if(query.isOverdue) {
+                    <span class="fu-badge-overdue">Overdue</span>
+                    }
+                </div>
+                }
+                @if(query.lastNote) {
+                <div class="fu-note">{{ query.lastNote }}</div>
+                }
+            </div>
+
+            <!-- Actions -->
+            <div class="fu-actions" (click)="$event.stopPropagation()">
+                <button type="button" class="fu-action-btn" pTooltip="Schedule follow-up" tooltipPosition="top"
+                    (click)="openSchedule(query)">
+                    <i class="pi pi-calendar-plus"></i>
+                </button>
+                <button type="button" class="fu-action-btn" pTooltip="View query" tooltipPosition="top"
+                    (click)="openQuery(query)">
+                    <i class="pi pi-eye"></i>
+                </button>
+                <button type="button" class="fu-action-btn" pTooltip="Log call" tooltipPosition="top"
+                    (click)="openCall(query)">
+                    <i class="pi pi-comment"></i>
+                </button>
+                <button type="button" class="fu-action-btn fu-action-btn--junk" pTooltip="Junk" tooltipPosition="top"
+                    (click)="openJunk(query)">
+                    <i class="pi pi-trash"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
+
+<!-- ── Query detail popup: keeps the dashboard workflow inside the modal. ── -->
+<p-dialog [visible]="queryDetailDialogVisible()" (visibleChange)="!$event && closeQueryDetail()" [modal]="true" [dismissableMask]="true" header="Query"
+    [style]="{ width: '56rem', maxWidth: '96vw' }" [contentStyle]="{ 'max-height': '78vh', overflow: 'auto' }">
+    @if (queryDetail.isLoading() && !queryDetailData()) {
+    <div class="flex flex-col gap-3"><p-skeleton height="3rem" /><p-skeleton height="8rem" /></div>
+    } @else if (queryDetailData(); as q) {
+    <div class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <div class="text-xl font-semibold">{{ q.clientName }}</div>
+                <div class="flex flex-wrap gap-3 text-sm mt-1">
+                    @if (q.phone) { <a class="text-primary" [href]="'tel:' + q.phone"><i class="pi pi-phone mr-1"></i>{{ q.phone }}</a> }
+                    @if (whatsapp(q.phone); as w) { <a class="text-green-600" [href]="w" target="_blank" rel="noopener"><i class="pi pi-whatsapp mr-1"></i>WhatsApp</a> }
+                    @if (q.email) { <a class="text-muted-color" [href]="'mailto:' + q.email"><i class="pi pi-envelope mr-1"></i>{{ q.email }}</a> }
+                </div>
+                <div class="text-xs text-muted-color mt-1">Received {{ q.receivedAt | date: 'dd MMM yy, h:mm a' }}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+                @if (q.status === statusEnum.Open) {
+                <p-tag [value]="q.isOverdue ? 'Overdue' : 'Open'" [severity]="q.isOverdue ? 'danger' : 'info'" />
+                @if (q.dueAt) {
+                <span class="text-sm" [class.text-red-500]="q.isOverdue">Call by {{ q.dueAt | date: 'dd MMM, h:mm a' }} ({{ due(q) }})</span>
+                } @else {
+                <span class="text-sm text-muted-color">Called · no follow-up scheduled</span>
+                }
+                } @else if (q.status === statusEnum.Converted) {
+                <p-tag value="Lead created" severity="success" icon="pi pi-user-plus" />
+                <span class="text-sm text-muted-color">Sales: {{ q.salesPerson?.name }}</span>
+                } @else { <p-tag value="Junk" severity="secondary" icon="pi pi-ban" /> }
+                <span class="text-sm text-muted-color">Follow-up by {{ q.assignee?.name || 'nobody yet' }}</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="min-w-0"><div class="text-xs text-muted-color">Came from this ad</div><div class="font-medium truncate"><i class="pi pi-megaphone mr-1"></i>{{ q.campaign || 'Facebook lead ad' }}</div>
+                @if (q.piCode) { <div class="text-xs text-muted-color">Property {{ q.piCode }}</div> }
+            </div>
+        </div>
+
+        @if (visibleAnswers(q.answers).length) {
+        <div class="rounded border border-surface-200 dark:border-surface-700 overflow-hidden">
+            <div class="flex items-center gap-2 px-3 py-2 bg-surface-50 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700"><i class="pi pi-list-check text-primary"></i><span class="font-semibold">What they answered</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-surface-200 dark:bg-surface-700">
+                @for (a of visibleAnswers(q.answers); track a.question) {
+                <div class="bg-surface-0 dark:bg-surface-900 px-3 py-2.5" [class.sm:col-span-2]="answerKind(a.answer) === 'long'"><div class="text-xs text-muted-color mb-0.5">{{ prettyQuestion(a.question) }}</div><div class="font-medium whitespace-pre-line break-words">{{ prettyAnswer(a.answer) }}</div></div>
+                }
+            </div>
+        </div>
+        }
+
+        @if (q.status === statusEnum.Open && canWork()) {
+        <div><div class="font-semibold mb-2">How promising is it?</div><div class="flex flex-wrap gap-2">
+            @for (s of stageOptions; track s.value) { <p-button [label]="s.label" [icon]="s.icon" size="small" [outlined]="q.stage !== s.value" (onClick)="setQueryStage(s.value)" /> }
+            <p-button label="Junk" icon="pi pi-ban" size="small" severity="danger" [outlined]="true" (onClick)="startQueryDetailAction('junk')" />
+        </div></div>
+        }
+
+        <div class="flex flex-wrap gap-2">
+            @if (q.status === statusEnum.Open) {
+                @if (canWork()) { <p-button label="Log a call" icon="pi pi-phone" (onClick)="startQueryDetailAction('call')" /><p-button label="Set next follow-up" icon="pi pi-clock" severity="secondary" [outlined]="true" (onClick)="startQueryDetailAction('schedule')" /> }
+                @if (canConvert()) { <p-button label="Make a lead for sales" icon="pi pi-user-plus" severity="success" [disabled]="!q.phone" (onClick)="startQueryDetailAction('convert')" /> }
+                @if (canAssign()) { <p-button label="Change follow-up person" icon="pi pi-user-edit" severity="secondary" [text]="true" (onClick)="startQueryDetailAction('assign')" /> }
+            } @else if (q.status === statusEnum.Junk && canWork()) { <p-button label="Reopen" icon="pi pi-replay" severity="secondary" [outlined]="true" (onClick)="reopenQuery()" /> }
+        </div>
+
+        @if (queryDetailAction) {
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700 flex flex-col gap-3">
+            <div class="font-semibold">{{ queryDetailAction === 'call' ? 'Log a call' : queryDetailAction === 'schedule' ? 'Next follow-up' : queryDetailAction === 'junk' ? 'Mark as junk' : queryDetailAction === 'assign' ? 'Who follows this up?' : 'Hand to a sales person' }}</div>
+            @if (queryDetailAction === 'assign') { <p-select class="w-full" [options]="people()" [(ngModel)]="queryDetailPersonId" optionLabel="name" optionValue="id" [filter]="true" placeholder="Call-center person" appendTo="body" /> }
+            @if (queryDetailAction === 'convert') { <p-select class="w-full" [options]="salesPeople()" [(ngModel)]="queryDetailPersonId" optionLabel="label" optionValue="value" [filter]="true" placeholder="Sales person" appendTo="body" /><div class="text-xs text-muted-color">Creates a lead and starts the sales person's follow-up clock.</div> }
+            @if (queryDetailAction === 'call' || queryDetailAction === 'schedule') { <p-datepicker class="w-full" [(ngModel)]="queryDetailWhen" [showTime]="true" hourFormat="12" [minDate]="queryDetailMinDate" appendTo="body" dateFormat="dd M yy" [showIcon]="true" [showClear]="queryDetailAction === 'call'" [placeholder]="queryDetailAction === 'call' ? 'Next follow-up (optional)' : 'Pick date and time'" /> }
+            @if (queryDetailAction !== 'assign') { <textarea class="w-full border rounded-lg px-3 py-2 text-sm" rows="2" [(ngModel)]="queryDetailText" [placeholder]="queryDetailAction === 'junk' ? 'Why is it junk?' : 'Note (what was said)'" ></textarea> }
+            <div class="flex justify-end gap-2"><p-button label="Cancel" severity="secondary" [text]="true" (onClick)="queryDetailAction = null" /><p-button label="Save" icon="pi pi-check" [loading]="queryDetailBusy" (onClick)="submitQueryDetailAction()" /></div>
+        </div>
+        }
+
+        <div><div class="font-semibold mb-2">History</div><p-timeline [value]="q.activities" class="w-full [&_.p-timeline-event-opposite]:hidden">
+            <ng-template #marker let-a><span class="flex w-7 h-7 items-center justify-center rounded-full bg-surface-200 dark:bg-surface-700"><i [class]="activityLabels[a.kind]?.icon" class="!text-xs"></i></span></ng-template>
+            <ng-template #content let-a><div class="mb-3"><div class="text-sm"><span class="font-medium">{{ activityLabels[a.kind]?.label }}</span><span class="text-muted-color"> · {{ a.by?.name || 'System' }} · {{ a.createdAt | date: 'dd MMM yy, h:mm a' }}</span></div>@if (a.assignee) { <div class="text-sm text-muted-color">→ {{ a.assignee.name }}</div> } @if (a.note) { <div class="text-sm whitespace-pre-line">{{ a.note }}</div> } @if (a.nextFollowUpAt) { <div class="text-sm text-muted-color">Next follow-up {{ a.nextFollowUpAt | date: 'dd MMM, h:mm a' }}</div> }</div></ng-template>
+        </p-timeline></div>
+    </div>
+    }
+</p-dialog>
+
+<!-- ── Call log popup ──────────────────────────────────────────────────────── -->
+<p-dialog [header]="'Call log · ' + (callQuery()?.clientName ?? '')" [visible]="callDialogVisible()" (visibleChange)="callDialogVisible.set($event)" [modal]="true"
+    [style]="{ width: '460px', maxWidth: '96vw' }" [dismissableMask]="false" [draggable]="false">
+    <div class="flex flex-col gap-4">
+        <div>
+            <label class="block text-sm font-semibold mb-1">What was said <span class="text-muted-color font-normal">(optional)</span></label>
+            <textarea class="w-full border rounded-lg px-3 py-2 text-sm" rows="2" placeholder="Note from the call…"
+                [ngModel]="callNote()" (ngModelChange)="callNote.set($event)"></textarea>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold mb-1">How promising is it?</label>
+            <div class="flex flex-wrap gap-2">
+                @for (s of stageOptions; track s.value) {
+                <button type="button" class="px-3 py-1.5 rounded-lg border text-sm cursor-pointer transition-colors flex items-center gap-1.5"
+                    [class]="callStage() === s.value ? 'border-primary bg-primary text-primary-contrast font-medium' : 'border-surface-300 dark:border-surface-600 hover:bg-surface-100 dark:hover:bg-surface-800'"
+                    [attr.aria-pressed]="callStage() === s.value" (click)="callStage.set(callStage() === s.value ? null : s.value)">
+                    <i [class]="s.icon + ' text-xs'"></i>{{ s.label }}
+                </button>
+                }
+            </div>
+        </div>
+
+        @if (canConvert()) {
+        <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold">
+            <input type="checkbox" [ngModel]="makeLead()" (ngModelChange)="makeLead.set($event)" />
+            Make a lead for sales
+        </label>
+        }
+
+        @if (makeLead()) {
+        <div>
+            <label class="block text-sm font-semibold mb-1">Sales person <span class="text-red-500">*</span></label>
+            <p-select class="w-full" [options]="salesPeople()" [ngModel]="salesPersonId()" (ngModelChange)="salesPersonId.set($event)" optionLabel="label" optionValue="value"
+                [filter]="true" filterBy="label" placeholder="Choose who gets the lead" appendTo="body" [invalid]="callSubmitted() && !salesPersonId()" styleClass="w-full" />
+            <div class="text-xs text-muted-color mt-1">Creates a lead from this query and starts the sales person's follow-up clock. No next follow-up is needed.</div>
+        </div>
+        } @else {
+        <div>
+            <label class="block text-sm font-semibold mb-1">Next follow-up <span class="text-muted-color font-normal">(optional)</span></label>
+            <p-datepicker class="w-full" [ngModel]="callNext()" (ngModelChange)="callNext.set($event)" [showTime]="true" hourFormat="12" [minDate]="minNext"
+                appendTo="body" dateFormat="dd M yy" [showIcon]="true" [showClear]="true" placeholder="No follow-up needed" styleClass="w-full" />
+            <div class="flex flex-wrap gap-2 mt-2">
+                @for (p of [{ l: 'In 1 h', h: 1 }, { l: 'In 3 h', h: 3 }, { l: 'Tomorrow', h: 24 }, { l: 'In 3 days', h: 72 }]; track p.h) {
+                <button type="button" class="px-2.5 py-1 rounded-full border border-surface-300 dark:border-surface-600 text-xs cursor-pointer hover:bg-surface-100 dark:hover:bg-surface-800" (click)="setNextIn(p.h)">{{ p.l }}</button>
+                }
+            </div>
+            <div class="text-xs text-muted-color mt-1">Leave it empty if nothing more is needed. The call still counts as the follow-up done, so the query is no longer overdue.</div>
+        </div>
+        }
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" severity="secondary" [outlined]="true" (click)="callDialogVisible.set(false)"></button>
+        <button pButton type="button" [label]="makeLead() ? 'Save & make lead' : 'Save call'" icon="pi pi-check" severity="primary" [loading]="isCallSaving()" (click)="saveCall()"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- ── Schedule popup ──────────────────────────────────────────────────────── -->
+<p-dialog header="Schedule Follow-up" [visible]="scheduleDialogVisible()" (visibleChange)="scheduleDialogVisible.set($event)" [modal]="true"
+    [style]="{ width: '380px', maxWidth: '96vw' }" [dismissableMask]="true" [draggable]="false">
+    <div class="flex flex-col gap-3">
+        <div>
+            <label class="block text-sm font-semibold mb-1">Date &amp; Time <span class="text-red-500">*</span></label>
+            <p-datepicker class="w-full" [ngModel]="scheduleDateTime()" (ngModelChange)="scheduleDateTime.set($event)" [showTime]="true" hourFormat="12" [minDate]="minNext"
+                appendTo="body" dateFormat="dd M yy" [showIcon]="true" placeholder="Pick date and time" styleClass="w-full" />
+            <div class="flex flex-wrap gap-2 mt-2">
+                @for (p of [{ l: 'In 1 h', h: 1 }, { l: 'In 3 h', h: 3 }, { l: 'Tomorrow', h: 24 }, { l: 'In 3 days', h: 72 }]; track p.h) {
+                <button type="button" class="px-2.5 py-1 rounded-full border border-surface-300 dark:border-surface-600 text-xs cursor-pointer hover:bg-surface-100 dark:hover:bg-surface-800" (click)="setScheduleIn(p.h)">{{ p.l }}</button>
+                }
+            </div>
+        </div>
+        <div>
+            <label class="block text-sm font-semibold mb-1">Note <span class="text-muted-color font-normal">(optional)</span></label>
+            <textarea class="w-full border rounded-lg px-3 py-2 text-sm" rows="3"
+                placeholder="Add a note…"
+                [ngModel]="scheduleNote()" (ngModelChange)="scheduleNote.set($event)"></textarea>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" severity="secondary" [outlined]="true" (click)="scheduleDialogVisible.set(false)"></button>
+        <button pButton type="button" label="Schedule" icon="pi pi-check" severity="primary"
+            [disabled]="!scheduleDateTime()" [loading]="isSaving()" (click)="saveSchedule()"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- ── Junk popup ──────────────────────────────────────────────────────────── -->
+<p-dialog header="Move to Junk" [visible]="junkDialogVisible()" (visibleChange)="junkDialogVisible.set($event)" [modal]="true"
+    [style]="{ width: '380px', maxWidth: '96vw' }" [dismissableMask]="true" [draggable]="false">
+    <div class="flex items-start gap-3 mb-3">
+        <i class="pi pi-trash text-red-500 text-xl mt-0.5"></i>
+        <span class="text-sm">Are you sure you want to junk <b>{{ junkingQuery()?.clientName }}</b>?</span>
+    </div>
+    <textarea class="w-full border rounded-lg px-3 py-2 text-sm" rows="3"
+        placeholder="Reason for junking…"
+        [ngModel]="junkReason()" (ngModelChange)="junkReason.set($event)"></textarea>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" severity="secondary" [outlined]="true" (click)="junkDialogVisible.set(false)"></button>
+        <button pButton type="button" label="Junk" icon="pi pi-trash" severity="danger"
+            [disabled]="!junkReason()" [loading]="isJunking()" (click)="saveJunk()"></button>
+    </ng-template>
+</p-dialog>

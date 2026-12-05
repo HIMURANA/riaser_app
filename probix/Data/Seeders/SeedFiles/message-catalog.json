@@ -1,0 +1,5812 @@
+{
+  "Meta": {
+    "siteName": {
+      "en": "Property Index",
+      "bn": "প্রপার্টি ইনডেক্স"
+    },
+    "homeTitle": {
+      "en": "Property Index — Properties for sale & rent in Bangladesh",
+      "bn": "প্রপার্টি ইনডেক্স — বাংলাদেশে বিক্রয় ও ভাড়ার প্রপার্টি"
+    },
+    "homeDescription": {
+      "en": "Find apartments, land and commercial properties for sale and rent in Bangladesh on Property Index.",
+      "bn": "প্রপার্টি ইনডেক্সে বাংলাদেশের অ্যাপার্টমেন্ট, জমি ও বাণিজ্যিক প্রপার্টি বিক্রয় ও ভাড়ার জন্য খুঁজুন।"
+    }
+  },
+  "Common": {
+    "search": {
+      "en": "Search",
+      "bn": "অনুসন্ধান"
+    },
+    "close": {
+      "en": "Close",
+      "bn": "বন্ধ করুন"
+    },
+    "reset": {
+      "en": "Reset",
+      "bn": "রিসেট"
+    },
+    "apply": {
+      "en": "Apply",
+      "bn": "প্রয়োগ করুন"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "loading": {
+      "en": "Loading…",
+      "bn": "লোড হচ্ছে…"
+    },
+    "any": {
+      "en": "Any",
+      "bn": "যেকোনো"
+    },
+    "skipToContent": {
+      "en": "Skip to main content",
+      "bn": "মূল বিষয়বস্তুতে যান"
+    },
+    "previous": {
+      "en": "Previous",
+      "bn": "আগের"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরের"
+    },
+    "viewAll": {
+      "en": "View all",
+      "bn": "সব দেখুন"
+    },
+    "learnMore": {
+      "en": "Learn more",
+      "bn": "আরও জানুন"
+    },
+    "readMore": {
+      "en": "Read more",
+      "bn": "আরও পড়ুন"
+    },
+    "showLess": {
+      "en": "Show less",
+      "bn": "কম দেখান"
+    }
+  },
+  "Header": {
+    "addProperty": {
+      "en": "Add Property",
+      "bn": "প্রপার্টি যোগ করুন"
+    },
+    "login": {
+      "en": "Log in",
+      "bn": "লগ ইন"
+    },
+    "account": {
+      "en": "Account",
+      "bn": "অ্যাকাউন্ট"
+    },
+    "language": {
+      "en": "Language",
+      "bn": "ভাষা"
+    },
+    "openMenu": {
+      "en": "Open menu",
+      "bn": "মেনু খুলুন"
+    },
+    "closeMenu": {
+      "en": "Close menu",
+      "bn": "মেনু বন্ধ করুন"
+    },
+    "mainNavigation": {
+      "en": "Main navigation",
+      "bn": "প্রধান নেভিগেশন"
+    },
+    "utilityNavigation": {
+      "en": "Utility navigation",
+      "bn": "ইউটিলিটি নেভিগেশন"
+    },
+    "tagline": {
+      "en": "Bangladesh's trusted property marketplace",
+      "bn": "বাংলাদেশের বিশ্বস্ত প্রপার্টি মার্কেটপ্লেস"
+    },
+    "homeLink": {
+      "en": "Property Index home",
+      "bn": "প্রপার্টি ইনডেক্স হোম"
+    }
+  },
+  "PropertyId": {
+    "label": {
+      "en": "Search by Property ID",
+      "bn": "প্রপার্টি আইডি দিয়ে খুঁজুন"
+    },
+    "placeholder": {
+      "en": "Property ID",
+      "bn": "প্রপার্টি আইডি"
+    },
+    "submit": {
+      "en": "Find property",
+      "bn": "প্রপার্টি খুঁজুন"
+    },
+    "invalid": {
+      "en": "Enter a valid Property ID",
+      "bn": "সঠিক প্রপার্টি আইডি দিন"
+    },
+    "open": {
+      "en": "Search by Property ID",
+      "bn": "প্রপার্টি আইডি দিয়ে খুঁজুন"
+    }
+  },
+  "Nav": {
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "about": {
+      "en": "About us",
+      "bn": "আমাদের সম্পর্কে"
+    },
+    "addProperty": {
+      "en": "Add Property",
+      "bn": "প্রপার্টি যোগ করুন"
+    },
+    "projects": {
+      "en": "Projects",
+      "bn": "প্রকল্প"
+    },
+    "projectsUpcoming": {
+      "en": "Upcoming",
+      "bn": "আসন্ন"
+    },
+    "projectsUpcomingDesc": {
+      "en": "Launching soon",
+      "bn": "শীঘ্রই শুরু হচ্ছে"
+    },
+    "projectsOngoing": {
+      "en": "On Going",
+      "bn": "চলমান"
+    },
+    "projectsOngoingDesc": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+    },
+    "projectsCompleted": {
+      "en": "Completed",
+      "bn": "সম্পন্ন"
+    },
+    "projectsCompletedDesc": {
+      "en": "Ready to move in",
+      "bn": "উঠার জন্য প্রস্তুত"
+    },
+    "blog": {
+      "en": "Blog",
+      "bn": "ব্লগ"
+    },
+    "guides": {
+      "en": "Guides",
+      "bn": "গাইড"
+    },
+    "guidesArea": {
+      "en": "Area Guides",
+      "bn": "এলাকা গাইড"
+    },
+    "guidesAreaDesc": {
+      "en": "Explore neighbourhoods",
+      "bn": "এলাকা সম্পর্কে জানুন"
+    },
+    "guidesBuySell": {
+      "en": "Property Guide",
+      "bn": "প্রপার্টি গাইড"
+    },
+    "guidesBuySellDesc": {
+      "en": "How to buy, sell and rent",
+      "bn": "কেনা, বিক্রি ও ভাড়ার গাইড"
+    },
+    "guidesLoanCalc": {
+      "en": "Loan Calculator",
+      "bn": "লোন ক্যালকুলেটর"
+    },
+    "guidesLoanCalcDesc": {
+      "en": "Estimate monthly payments",
+      "bn": "মাসিক কিস্তির হিসাব"
+    },
+    "services": {
+      "en": "Services",
+      "bn": "সেবা"
+    },
+    "servicesLand": {
+      "en": "Land Calculator",
+      "bn": "জমি ক্যালকুলেটর"
+    },
+    "servicesLandDesc": {
+      "en": "Convert land units",
+      "bn": "জমির একক রূপান্তর"
+    },
+    "servicesHomeLoan": {
+      "en": "Home Loan",
+      "bn": "হোম লোন"
+    },
+    "servicesHomeLoanDesc": {
+      "en": "Compare partner banks",
+      "bn": "পার্টনার ব্যাংক তুলনা"
+    },
+    "servicesInterior": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+    },
+    "servicesInteriorDesc": {
+      "en": "Design for your home",
+      "bn": "আপনার বাড়ির ডিজাইন"
+    },
+    "career": {
+      "en": "Career",
+      "bn": "ক্যারিয়ার"
+    },
+    "contact": {
+      "en": "Contact us",
+      "bn": "যোগাযোগ"
+    },
+    "buy": {
+      "en": "Buy",
+      "bn": "কিনুন"
+    },
+    "rent": {
+      "en": "Rent",
+      "bn": "ভাড়া"
+    },
+    "land": {
+      "en": "Land",
+      "bn": "জমি"
+    },
+    "properties": {
+      "en": "Properties",
+      "bn": "প্রপার্টি"
+    },
+    "company": {
+      "en": "Company",
+      "bn": "কোম্পানি"
+    },
+    "buyDesc": {
+      "en": "Homes and commercial spaces for sale",
+      "bn": "বাড়ি ও বাণিজ্যিক স্পেস বিক্রয়ের জন্য"
+    },
+    "rentDesc": {
+      "en": "Homes and offices available to rent",
+      "bn": "ভাড়ার জন্য বাসা ও অফিস"
+    },
+    "landDesc": {
+      "en": "Plots and land for sale",
+      "bn": "বিক্রয়ের জন্য প্লট ও জমি"
+    },
+    "residential": {
+      "en": "Residential",
+      "bn": "আবাসিক"
+    },
+    "commercial": {
+      "en": "Commercial",
+      "bn": "বাণিজ্যিক"
+    },
+    "allProperties": {
+      "en": "All properties",
+      "bn": "সব প্রপার্টি"
+    },
+    "aboutDesc": {
+      "en": "Who we are and how we work",
+      "bn": "আমরা কারা ও কীভাবে কাজ করি"
+    },
+    "careerDesc": {
+      "en": "Join the Property Index team",
+      "bn": "প্রপার্টি ইনডেক্স টিমে যোগ দিন"
+    },
+    "contactDesc": {
+      "en": "Talk to our consultants",
+      "bn": "আমাদের কনসালটেন্টদের সাথে কথা বলুন"
+    },
+    "blogDesc": {
+      "en": "News, tips and market insight",
+      "bn": "খবর, পরামর্শ ও বাজার বিশ্লেষণ"
+    },
+    "addPropertyDesc": {
+      "en": "List your property in minutes",
+      "bn": "মিনিটেই আপনার প্রপার্টি তালিকাভুক্ত করুন"
+    },
+    "allPropertiesDesc": {
+      "en": "Browse every listing",
+      "bn": "সব লিস্টিং দেখুন"
+    },
+    "residentialDesc": {
+      "en": "Apartments, flats and houses",
+      "bn": "অ্যাপার্টমেন্ট, ফ্ল্যাট ও বাড়ি"
+    },
+    "commercialDesc": {
+      "en": "Shops, offices and plazas",
+      "bn": "দোকান, অফিস ও প্লাজা"
+    },
+    "residentialLandDesc": {
+      "en": "Plots for homes",
+      "bn": "বাড়ির জন্য প্লট"
+    },
+    "commercialLandDesc": {
+      "en": "Plots for business",
+      "bn": "ব্যবসার জন্য প্লট"
+    },
+    "megaIdTitle": {
+      "en": "Have a Property ID?",
+      "bn": "প্রপার্টি আইডি আছে?"
+    },
+    "megaIdDesc": {
+      "en": "Jump straight to the listing",
+      "bn": "সরাসরি লিস্টিংয়ে চলে যান"
+    },
+    "megaAddTitle": {
+      "en": "Own a property?",
+      "bn": "আপনার প্রপার্টি আছে?"
+    },
+    "megaAddDesc": {
+      "en": "List it in minutes. We handle the rest.",
+      "bn": "মিনিটেই তালিকাভুক্ত করুন। বাকিটা আমরা দেখব।"
+    },
+    "megaAddCta": {
+      "en": "Add Property",
+      "bn": "প্রপার্টি যোগ করুন"
+    },
+    "explore": {
+      "en": "Explore",
+      "bn": "দেখুন"
+    }
+  },
+  "Hero": {
+    "title": {
+      "en": "Find your place in Bangladesh",
+      "bn": "বাংলাদেশে আপনার ঠিকানা খুঁজুন"
+    },
+    "subtitle": {
+      "en": "Search verified apartments, land and commercial properties for sale and rent.",
+      "bn": "বিক্রয় ও ভাড়ার জন্য যাচাইকৃত অ্যাপার্টমেন্ট, জমি ও বাণিজ্যিক প্রপার্টি খুঁজুন।"
+    },
+    "eyebrow": {
+      "en": "Bangladesh's trusted property marketplace",
+      "bn": "বাংলাদেশের বিশ্বস্ত প্রপার্টি মার্কেটপ্লেস"
+    }
+  },
+  "Search": {
+    "purposeLabel": {
+      "en": "I want to",
+      "bn": "আমি চাই"
+    },
+    "purposeBuy": {
+      "en": "Buy",
+      "bn": "কিনতে"
+    },
+    "purposeRent": {
+      "en": "Rent",
+      "bn": "ভাড়া নিতে"
+    },
+    "purposeLand": {
+      "en": "Buy Land",
+      "bn": "জমি কিনতে"
+    },
+    "location": {
+      "en": "Location",
+      "bn": "এলাকা"
+    },
+    "locationPlaceholder": {
+      "en": "City, area or neighbourhood",
+      "bn": "শহর, এলাকা বা পাড়া"
+    },
+    "locationNoResults": {
+      "en": "No locations found",
+      "bn": "কোনো এলাকা পাওয়া যায়নি"
+    },
+    "locationError": {
+      "en": "Couldn't load locations",
+      "bn": "এলাকা লোড করা যায়নি"
+    },
+    "propertyType": {
+      "en": "Property type",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "allTypes": {
+      "en": "All types",
+      "bn": "সব ধরন"
+    },
+    "residential": {
+      "en": "Residential",
+      "bn": "আবাসিক"
+    },
+    "commercial": {
+      "en": "Commercial",
+      "bn": "বাণিজ্যিক"
+    },
+    "price": {
+      "en": "Price (BDT)",
+      "bn": "মূল্য (টাকা)"
+    },
+    "minPrice": {
+      "en": "Min",
+      "bn": "সর্বনিম্ন"
+    },
+    "maxPrice": {
+      "en": "Max",
+      "bn": "সর্বোচ্চ"
+    },
+    "priceHint": {
+      "en": "Enter both a minimum and a maximum",
+      "bn": "সর্বনিম্ন ও সর্বোচ্চ দুটোই দিন"
+    },
+    "bedrooms": {
+      "en": "Bedrooms",
+      "bn": "বেডরুম"
+    },
+    "bathrooms": {
+      "en": "Bathrooms",
+      "bn": "বাথরুম"
+    },
+    "area": {
+      "en": "Area (sqft)",
+      "bn": "আয়তন (বর্গফুট)"
+    },
+    "minArea": {
+      "en": "Min",
+      "bn": "সর্বনিম্ন"
+    },
+    "maxArea": {
+      "en": "Max",
+      "bn": "সর্বোচ্চ"
+    },
+    "areaHint": {
+      "en": "Pick a range or type your own",
+      "bn": "পরিসর বেছে নিন বা নিজে লিখুন"
+    },
+    "completionStatus": {
+      "en": "Completion status",
+      "bn": "নির্মাণ অবস্থা"
+    },
+    "moreFilters": {
+      "en": "More filters",
+      "bn": "আরও ফিল্টার"
+    },
+    "lessFilters": {
+      "en": "Fewer filters",
+      "bn": "কম ফিল্টার"
+    },
+    "filters": {
+      "en": "Filters",
+      "bn": "ফিল্টার"
+    },
+    "typesError": {
+      "en": "Couldn't load property types.",
+      "bn": "প্রপার্টির ধরন লোড করা যায়নি।"
+    },
+    "searchProperties": {
+      "en": "Search properties",
+      "bn": "প্রপার্টি খুঁজুন"
+    },
+    "tabsLabel": {
+      "en": "Search type",
+      "bn": "অনুসন্ধানের ধরন"
+    },
+    "orSelect": {
+      "en": "Select",
+      "bn": "নির্বাচন করুন"
+    },
+    "clear": {
+      "en": "Clear",
+      "bn": "মুছুন"
+    },
+    "anyPrice": {
+      "en": "Any price",
+      "bn": "যেকোনো মূল্য"
+    },
+    "priceFrom": {
+      "en": "From {amount}",
+      "bn": "{amount} থেকে"
+    },
+    "priceUpTo": {
+      "en": "Up to {amount}",
+      "bn": "সর্বোচ্চ {amount}"
+    },
+    "tabHintBuy": {
+      "en": "Homes, apartments and commercial spaces for sale. Add a location, then press Search.",
+      "bn": "বিক্রয়ের জন্য বাড়ি, অ্যাপার্টমেন্ট ও বাণিজ্যিক জায়গা। একটি এলাকা দিন, তারপর অনুসন্ধান চাপুন।"
+    },
+    "tabHintRent": {
+      "en": "Apartments, houses and offices to rent. Add a location, then press Search.",
+      "bn": "ভাড়ার জন্য অ্যাপার্টমেন্ট, বাড়ি ও অফিস। একটি এলাকা দিন, তারপর অনুসন্ধান চাপুন।"
+    },
+    "tabHintLand": {
+      "en": "Plots and land for sale. Bedroom and bathroom filters are hidden for land.",
+      "bn": "বিক্রয়ের জন্য প্লট ও জমি। জমির ক্ষেত্রে বেডরুম ও বাথরুম ফিল্টার দেখানো হয় না।"
+    },
+    "locationHintTitle": {
+      "en": "Search by city or area",
+      "bn": "শহর বা এলাকা দিয়ে খুঁজুন"
+    },
+    "locationHint": {
+      "en": "Type at least 2 letters and pick a match from the list. You can also press Search to use exactly what you typed.",
+      "bn": "কমপক্ষে ২টি অক্ষর লিখুন এবং তালিকা থেকে একটি বেছে নিন। চাইলে যা লিখেছেন সেটি দিয়েই অনুসন্ধান চাপতে পারেন।"
+    },
+    "locationExamples": {
+      "en": "For example: Gulshan, Bashundhara, Dhanmondi",
+      "bn": "যেমন: গুলশান, বসুন্ধরা, ধানমন্ডি"
+    },
+    "priceHelp": {
+      "en": "Choose a price range, or pick “Custom range” to type your own.",
+      "bn": "মূল্যের একটি পরিসর বেছে নিন, অথবা “নিজে লিখুন” বেছে নিজের মতো লিখুন।"
+    },
+    "any": {
+      "en": "Any",
+      "bn": "যেকোনো"
+    },
+    "pickMany": {
+      "en": "Pick one or more",
+      "bn": "এক বা একাধিক বেছে নিন"
+    },
+    "areaBoth": {
+      "en": "Enter both a minimum and a maximum to apply the size filter.",
+      "bn": "আয়তনের ফিল্টার কাজ করতে সর্বনিম্ন ও সর্বোচ্চ দুটোই দিন।"
+    },
+    "statusHint": {
+      "en": "Ready to move in, under construction and more.",
+      "bn": "বসবাসের উপযোগী, নির্মাণাধীন ইত্যাদি।"
+    },
+    "moreFiltersHint": {
+      "en": "Bedrooms, bathrooms, size & status",
+      "bn": "বেডরুম, বাথরুম, আয়তন ও অবস্থা"
+    },
+    "moreFiltersHintLand": {
+      "en": "Plot size",
+      "bn": "প্লটের আয়তন"
+    },
+    "refineTitle": {
+      "en": "Refine your search",
+      "bn": "অনুসন্ধান আরও নির্দিষ্ট করুন"
+    },
+    "showResults": {
+      "en": "Show results",
+      "bn": "ফলাফল দেখুন"
+    },
+    "sheetHint": {
+      "en": "Choose what matters to you, then tap Show results.",
+      "bn": "যা আপনার জন্য জরুরি তা বেছে নিন, তারপর ফলাফল দেখুন চাপুন।"
+    },
+    "typeHint": {
+      "en": "Apartment, house, office, shop and more.",
+      "bn": "অ্যাপার্টমেন্ট, বাড়ি, অফিস, দোকান ইত্যাদি।"
+    },
+    "typeInstruction": {
+      "en": "Pick a type, or keep “All types”.",
+      "bn": "একটি ধরন বেছে নিন, অথবা “সব ধরন” রাখুন।"
+    },
+    "minPriceInstruction": {
+      "en": "Starting from…",
+      "bn": "সর্বনিম্ন…"
+    },
+    "maxPriceInstruction": {
+      "en": "Up to…",
+      "bn": "সর্বোচ্চ…"
+    },
+    "areaInstruction": {
+      "en": "Choose a size range, or type your own.",
+      "bn": "আয়তনের একটি পরিসর বেছে নিন, অথবা নিজে লিখুন।"
+    },
+    "anySize": {
+      "en": "Any size",
+      "bn": "যেকোনো আয়তন"
+    },
+    "sqft": {
+      "en": "sqft",
+      "bn": "বর্গফুট"
+    },
+    "customRange": {
+      "en": "Custom range…",
+      "bn": "নিজে লিখুন…"
+    },
+    "rangeFrom": {
+      "en": "From",
+      "bn": "থেকে"
+    },
+    "rangeTo": {
+      "en": "To",
+      "bn": "পর্যন্ত"
+    },
+    "priceInstruction": {
+      "en": "Choose a price range, or type your own.",
+      "bn": "মূল্যের একটি পরিসর বেছে নিন, অথবা নিজে লিখুন।"
+    }
+  },
+  "Units": {
+    "thousand": {
+      "en": "K",
+      "bn": "হাজার"
+    },
+    "lakh": {
+      "en": "Lakh",
+      "bn": "লাখ"
+    },
+    "crore": {
+      "en": "Crore",
+      "bn": "কোটি"
+    }
+  },
+  "Pending": {
+    "login": {
+      "en": "Visitor accounts are not available yet. Sign-in will arrive with the new backend.",
+      "bn": "ভিজিটর অ্যাকাউন্ট এখনো চালু হয়নি। নতুন ব্যাকএন্ডের সাথে সাইন-ইন আসবে।"
+    },
+    "propertyId": {
+      "en": "Property ID lookup is being connected to the backend. It will open the matching listing as soon as it is available.",
+      "bn": "প্রপার্টি আইডি অনুসন্ধান ব্যাকএন্ডের সাথে যুক্ত করা হচ্ছে। চালু হলেই মিলে যাওয়া লিস্টিং খুলবে।"
+    },
+    "backHome": {
+      "en": "Back to home",
+      "bn": "হোমে ফিরুন"
+    },
+    "addProperty": {
+      "en": "Add your property",
+      "bn": "আপনার প্রপার্টি যোগ করুন"
+    }
+  },
+  "Property": {
+    "forSale": {
+      "en": "For sale",
+      "bn": "বিক্রয়ের জন্য"
+    },
+    "forRent": {
+      "en": "For rent",
+      "bn": "ভাড়ার জন্য"
+    },
+    "landForSale": {
+      "en": "Land for sale",
+      "bn": "জমি বিক্রয়"
+    },
+    "verified": {
+      "en": "Verified",
+      "bn": "যাচাইকৃত"
+    },
+    "id": {
+      "en": "Property ID",
+      "bn": "প্রপার্টি আইডি"
+    },
+    "beds": {
+      "en": "{count, plural, one {# bed} other {# beds}}",
+      "bn": "{count} বেডরুম"
+    },
+    "baths": {
+      "en": "{count, plural, one {# bath} other {# baths}}",
+      "bn": "{count} বাথরুম"
+    },
+    "balconies": {
+      "en": "Balconies",
+      "bn": "বারান্দা"
+    },
+    "price": {
+      "en": "Price",
+      "bn": "মূল্য"
+    },
+    "priceOnRequest": {
+      "en": "Price on request",
+      "bn": "মূল্য জানতে যোগাযোগ করুন"
+    },
+    "perMonth": {
+      "en": "per month",
+      "bn": "প্রতি মাসে"
+    },
+    "condition.BrandNew": {
+      "en": "Brand new",
+      "bn": "একদম নতুন"
+    },
+    "condition.Used": {
+      "en": "Used",
+      "bn": "ব্যবহৃত"
+    },
+    "condition.UnderConstruction": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+    },
+    "overview": {
+      "en": "Overview",
+      "bn": "সারসংক্ষেপ"
+    },
+    "description": {
+      "en": "Description",
+      "bn": "বিবরণ"
+    },
+    "amenities": {
+      "en": "Amenities",
+      "bn": "সুবিধাসমূহ"
+    },
+    "details": {
+      "en": "Property details",
+      "bn": "প্রপার্টির তথ্য"
+    },
+    "type": {
+      "en": "Type",
+      "bn": "ধরন"
+    },
+    "purpose": {
+      "en": "Purpose",
+      "bn": "উদ্দেশ্য"
+    },
+    "size": {
+      "en": "Size",
+      "bn": "আয়তন"
+    },
+    "bedrooms": {
+      "en": "Bedrooms",
+      "bn": "বেডরুম"
+    },
+    "bathrooms": {
+      "en": "Bathrooms",
+      "bn": "বাথরুম"
+    },
+    "facing": {
+      "en": "Facing",
+      "bn": "মুখ"
+    },
+    "floor": {
+      "en": "Floor",
+      "bn": "তলা"
+    },
+    "buildingStoried": {
+      "en": "Building height",
+      "bn": "ভবনের উচ্চতা"
+    },
+    "handover": {
+      "en": "Handover year",
+      "bn": "হস্তান্তর সাল"
+    },
+    "registration": {
+      "en": "Registration",
+      "bn": "রেজিস্ট্রেশন"
+    },
+    "conditionLabel": {
+      "en": "Condition",
+      "bn": "অবস্থা"
+    },
+    "location": {
+      "en": "Location",
+      "bn": "অবস্থান"
+    },
+    "noPhoto": {
+      "en": "No photo yet",
+      "bn": "এখনো ছবি নেই"
+    },
+    "photoOf": {
+      "en": "Photo {current} of {total}",
+      "bn": "ছবি {current} / {total}"
+    },
+    "openPhoto": {
+      "en": "Open photo {n}",
+      "bn": "ছবি {n} খুলুন"
+    },
+    "floorPlan": {
+      "en": "Floor plan",
+      "bn": "ফ্লোর প্ল্যান"
+    },
+    "videos": {
+      "en": "Videos",
+      "bn": "ভিডিও"
+    },
+    "watchVideo": {
+      "en": "Watch video",
+      "bn": "ভিডিও দেখুন"
+    },
+    "interested": {
+      "en": "Interested in this property?",
+      "bn": "প্রপার্টিটি পছন্দ হয়েছে?"
+    },
+    "interestedBody": {
+      "en": "Mention Property ID {id} when you contact Property Index.",
+      "bn": "প্রপার্টি ইনডেক্সে যোগাযোগের সময় প্রপার্টি আইডি {id} উল্লেখ করুন।"
+    },
+    "contactCta": {
+      "en": "Contact Property Index",
+      "bn": "প্রপার্টি ইনডেক্সে যোগাযোগ"
+    },
+    "updated": {
+      "en": "Last updated {date}",
+      "bn": "সর্বশেষ আপডেট {date}"
+    },
+    "back": {
+      "en": "Back to properties",
+      "bn": "প্রপার্টি তালিকায় ফিরুন"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "breadcrumbs": {
+      "en": "Breadcrumb",
+      "bn": "ব্রেডক্রাম্ব"
+    },
+    "groups.building": {
+      "en": "Building",
+      "bn": "ভবন"
+    },
+    "groups.security": {
+      "en": "Security",
+      "bn": "নিরাপত্তা"
+    },
+    "groups.utilities": {
+      "en": "Utilities",
+      "bn": "ইউটিলিটি"
+    },
+    "groups.parking": {
+      "en": "Parking",
+      "bn": "পার্কিং"
+    },
+    "groups.lifestyle": {
+      "en": "Lifestyle",
+      "bn": "লাইফস্টাইল"
+    },
+    "groups.accessibility": {
+      "en": "Accessibility",
+      "bn": "অ্যাক্সেসিবিলিটি"
+    },
+    "groups.other": {
+      "en": "Other",
+      "bn": "অন্যান্য"
+    }
+  },
+  "Listing": {
+    "title": {
+      "en": "Properties in Bangladesh",
+      "bn": "বাংলাদেশের প্রপার্টি"
+    },
+    "metaTitle": {
+      "en": "Properties for sale and rent in Bangladesh",
+      "bn": "বাংলাদেশে বিক্রয় ও ভাড়ার প্রপার্টি"
+    },
+    "metaDescription": {
+      "en": "Browse verified apartments, land and commercial properties for sale and rent across Bangladesh.",
+      "bn": "বাংলাদেশজুড়ে বিক্রয় ও ভাড়ার জন্য যাচাইকৃত অ্যাপার্টমেন্ট, জমি ও বাণিজ্যিক প্রপার্টি দেখুন।"
+    },
+    "results": {
+      "en": "{count, plural, =0 {No properties} one {# property} other {# properties}}",
+      "bn": "{count, plural, =0 {কোনো প্রপার্টি নেই} other {# টি প্রপার্টি}}"
+    },
+    "filters": {
+      "en": "Filters",
+      "bn": "ফিল্টার"
+    },
+    "filtersApplied": {
+      "en": "Filters ({count})",
+      "bn": "ফিল্টার ({count})"
+    },
+    "clear": {
+      "en": "Clear filters",
+      "bn": "ফিল্টার মুছুন"
+    },
+    "apply": {
+      "en": "Show results",
+      "bn": "ফলাফল দেখুন"
+    },
+    "moreFilters": {
+      "en": "More filters",
+      "bn": "আরও ফিল্টার"
+    },
+    "sort": {
+      "en": "Sort by",
+      "bn": "সাজান"
+    },
+    "sortNewest": {
+      "en": "Newest",
+      "bn": "নতুন আগে"
+    },
+    "sortPriceAsc": {
+      "en": "Price: low to high",
+      "bn": "দাম: কম থেকে বেশি"
+    },
+    "sortPriceDesc": {
+      "en": "Price: high to low",
+      "bn": "দাম: বেশি থেকে কম"
+    },
+    "all": {
+      "en": "All",
+      "bn": "সব"
+    },
+    "any": {
+      "en": "Any",
+      "bn": "যেকোনো"
+    },
+    "bedsMin": {
+      "en": "{n}+",
+      "bn": "{n}+"
+    },
+    "propertyType": {
+      "en": "Property type",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "allTypes": {
+      "en": "All types",
+      "bn": "সব ধরন"
+    },
+    "price": {
+      "en": "Price (BDT)",
+      "bn": "মূল্য (টাকা)"
+    },
+    "minPrice": {
+      "en": "Min",
+      "bn": "সর্বনিম্ন"
+    },
+    "maxPrice": {
+      "en": "Max",
+      "bn": "সর্বোচ্চ"
+    },
+    "bedrooms": {
+      "en": "Bedrooms",
+      "bn": "বেডরুম"
+    },
+    "size": {
+      "en": "Size (sqft)",
+      "bn": "আয়তন (বর্গফুট)"
+    },
+    "minSize": {
+      "en": "Min",
+      "bn": "সর্বনিম্ন"
+    },
+    "maxSize": {
+      "en": "Max",
+      "bn": "সর্বোচ্চ"
+    },
+    "amenities": {
+      "en": "Amenities",
+      "bn": "সুবিধাসমূহ"
+    },
+    "location": {
+      "en": "Location",
+      "bn": "এলাকা"
+    },
+    "locationPlaceholder": {
+      "en": "Area or neighbourhood",
+      "bn": "এলাকা বা পাড়া"
+    },
+    "emptyTitle": {
+      "en": "No properties match these filters",
+      "bn": "এই ফিল্টারে কোনো প্রপার্টি মেলেনি"
+    },
+    "emptyBody": {
+      "en": "Try removing a filter, widening the price or size range, or let our advisor search for you.",
+      "bn": "একটি ফিল্টার সরান, মূল্য বা আয়তনের পরিসর বাড়ান, অথবা আমাদের অ্যাডভাইজরকে খুঁজে দিতে বলুন।"
+    },
+    "errorTitle": {
+      "en": "We couldn’t load properties",
+      "bn": "প্রপার্টি লোড করা যায়নি"
+    },
+    "errorBody": {
+      "en": "Please check your connection and try again.",
+      "bn": "আপনার ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "previous": {
+      "en": "Previous",
+      "bn": "আগের"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরের"
+    },
+    "pageOf": {
+      "en": "Page {page} of {total}",
+      "bn": "পৃষ্ঠা {page} / {total}"
+    },
+    "pagination": {
+      "en": "Pagination",
+      "bn": "পৃষ্ঠা নেভিগেশন"
+    },
+    "loading": {
+      "en": "Loading properties",
+      "bn": "প্রপার্টি লোড হচ্ছে"
+    },
+    "purposeLabel": {
+      "en": "Purpose",
+      "bn": "উদ্দেশ্য"
+    },
+    "pageTitle": {
+      "en": "Find your property",
+      "bn": "আপনার প্রপার্টি খুঁজুন"
+    },
+    "pageSubtitle": {
+      "en": "Verified flats, plots, rentals and commercial spaces in Bashundhara R/A, Uttara and more.",
+      "bn": "বসুন্ধরা আ/এ, উত্তরা ও আরও এলাকায় যাচাইকৃত ফ্ল্যাট, প্লট, ভাড়া ও বাণিজ্যিক জায়গা।"
+    },
+    "resultsCount": {
+      "en": "{count, plural, =0 {No properties} one {# property} other {# properties}}",
+      "bn": "{count, plural, =0 {কোনো প্রপার্টি নেই} one {#টি প্রপার্টি} other {#টি প্রপার্টি}}"
+    },
+    "searchPlaceholder": {
+      "en": "Search area, block, type or Property ID",
+      "bn": "এলাকা, ব্লক, ধরন বা প্রপার্টি আইডি দিয়ে খুঁজুন"
+    },
+    "tabs.all": {
+      "en": "All",
+      "bn": "সব"
+    },
+    "tabs.buy": {
+      "en": "Buy",
+      "bn": "কিনুন"
+    },
+    "tabs.rent": {
+      "en": "Rent",
+      "bn": "ভাড়া"
+    },
+    "tabs.land": {
+      "en": "Land",
+      "bn": "জমি"
+    },
+    "pills.area": {
+      "en": "Area",
+      "bn": "এলাকা"
+    },
+    "pills.type": {
+      "en": "Type",
+      "bn": "ধরন"
+    },
+    "pills.price": {
+      "en": "Price",
+      "bn": "মূল্য"
+    },
+    "pills.size": {
+      "en": "Size",
+      "bn": "আয়তন"
+    },
+    "pills.beds": {
+      "en": "Beds",
+      "bn": "বেডরুম"
+    },
+    "pills.more": {
+      "en": "More filters",
+      "bn": "আরও ফিল্টার"
+    },
+    "pills.sort": {
+      "en": "Sort",
+      "bn": "সাজান"
+    },
+    "anyArea": {
+      "en": "All areas",
+      "bn": "সব এলাকা"
+    },
+    "anyType": {
+      "en": "All types",
+      "bn": "সব ধরন"
+    },
+    "anyPrice": {
+      "en": "Any price",
+      "bn": "যেকোনো মূল্য"
+    },
+    "anySize": {
+      "en": "Any size",
+      "bn": "যেকোনো আয়তন"
+    },
+    "anyBeds": {
+      "en": "Any",
+      "bn": "যেকোনো"
+    },
+    "blocksOf": {
+      "en": "Blocks / sectors in {area}",
+      "bn": "{area}-এর ব্লক / সেক্টর"
+    },
+    "selected": {
+      "en": "{count} selected",
+      "bn": "{count}টি বাছাই"
+    },
+    "reset": {
+      "en": "Reset",
+      "bn": "রিসেট"
+    },
+    "clearAll": {
+      "en": "Clear all",
+      "bn": "সব মুছুন"
+    },
+    "close": {
+      "en": "Close",
+      "bn": "বন্ধ"
+    },
+    "moreTitle": {
+      "en": "More filters",
+      "bn": "আরও ফিল্টার"
+    },
+    "moreHint": {
+      "en": "Narrow down by condition, facilities and more.",
+      "bn": "অবস্থা, সুবিধা ও আরও কিছু দিয়ে সংকীর্ণ করুন।"
+    },
+    "groups.category": {
+      "en": "Property kind",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "groups.baths": {
+      "en": "Bathrooms",
+      "bn": "বাথরুম"
+    },
+    "groups.status": {
+      "en": "Completion status",
+      "bn": "নির্মাণ অবস্থা"
+    },
+    "groups.facing": {
+      "en": "Facing",
+      "bn": "মুখ"
+    },
+    "groups.facilities": {
+      "en": "Facilities",
+      "bn": "সুবিধা"
+    },
+    "groups.extras": {
+      "en": "Extras",
+      "bn": "অতিরিক্ত"
+    },
+    "category.residential": {
+      "en": "Residential",
+      "bn": "আবাসিক"
+    },
+    "category.commercial": {
+      "en": "Commercial",
+      "bn": "বাণিজ্যিক"
+    },
+    "status.ready": {
+      "en": "Ready to move in",
+      "bn": "উঠার জন্য প্রস্তুত"
+    },
+    "status.under_construction": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+    },
+    "status.brand_new": {
+      "en": "Brand new",
+      "bn": "একদম নতুন"
+    },
+    "status.used": {
+      "en": "Used",
+      "bn": "ব্যবহৃত"
+    },
+    "extras.parking": {
+      "en": "Parking",
+      "bn": "পার্কিং"
+    },
+    "extras.video": {
+      "en": "Has video tour",
+      "bn": "ভিডিও আছে"
+    },
+    "extras.new": {
+      "en": "New this fortnight",
+      "bn": "এই পক্ষে নতুন"
+    },
+    "sortOptions.newest": {
+      "en": "Newest first",
+      "bn": "নতুন আগে"
+    },
+    "sortOptions.price_asc": {
+      "en": "Price: low to high",
+      "bn": "মূল্য: কম থেকে বেশি"
+    },
+    "sortOptions.price_desc": {
+      "en": "Price: high to low",
+      "bn": "মূল্য: বেশি থেকে কম"
+    },
+    "sortOptions.size_desc": {
+      "en": "Size: large to small",
+      "bn": "আয়তন: বড় থেকে ছোট"
+    },
+    "sortOptions.size_asc": {
+      "en": "Size: small to large",
+      "bn": "আয়তন: ছোট থেকে বড়"
+    },
+    "landSizes": {
+      "en": "Plot size (katha)",
+      "bn": "প্লটের আয়তন (কাঠা)"
+    },
+    "anyKatha": {
+      "en": "Any plot size",
+      "bn": "যেকোনো প্লটের আয়তন"
+    },
+    "loadingMore": {
+      "en": "Loading more properties…",
+      "bn": "আরও প্রপার্টি আসছে…"
+    },
+    "endTitle": {
+      "en": "You have seen all {count} properties",
+      "bn": "আপনি সব {count}টি প্রপার্টি দেখেছেন"
+    },
+    "endBody": {
+      "en": "Not what you were looking for? Tell our advisor your requirement and we will find a match.",
+      "bn": "যা খুঁজছিলেন তা পাননি? আমাদের অ্যাডভাইজরকে আপনার চাহিদা জানান, আমরা মানানসই প্রপার্টি খুঁজে দেব।"
+    },
+    "relatedTitle.similar": {
+      "en": "Similar properties you may like",
+      "bn": "আপনার পছন্দ হতে পারে এমন প্রপার্টি"
+    },
+    "relatedTitle.nearby": {
+      "en": "Properties near your search",
+      "bn": "আপনার অনুসন্ধানের কাছাকাছি প্রপার্টি"
+    },
+    "relatedTitle.same_purpose": {
+      "en": "Other properties you may like",
+      "bn": "আপনার পছন্দ হতে পারে অন্য প্রপার্টি"
+    },
+    "relatedEmptyTitle": {
+      "en": "No exact match, but these may suit you",
+      "bn": "হুবহু মিল নেই, তবে এগুলো আপনার পছন্দ হতে পারে"
+    },
+    "backToTop": {
+      "en": "Back to top",
+      "bn": "উপরে যান"
+    },
+    "advisorTitle": {
+      "en": "Talk to a Property Index advisor",
+      "bn": "প্রপার্টি ইনডেক্সের অ্যাডভাইজরের সাথে কথা বলুন"
+    },
+    "advisorBody": {
+      "en": "Tell us your area, budget and size. We will share verified options.",
+      "bn": "আপনার এলাকা, বাজেট ও আয়তন জানান। আমরা যাচাইকৃত অপশন জানাব।"
+    },
+    "call": {
+      "en": "Call",
+      "bn": "কল করুন"
+    },
+    "whatsapp": {
+      "en": "WhatsApp",
+      "bn": "হোয়াটসঅ্যাপ"
+    },
+    "whatsappText": {
+      "en": "Hello Property Index, I am looking for a property.",
+      "bn": "হ্যালো প্রপার্টি ইনডেক্স, আমি একটি প্রপার্টি খুঁজছি।"
+    },
+    "whatsappPropertyText": {
+      "en": "Hello Property Index, I am interested in property {id}.",
+      "bn": "হ্যালো প্রপার্টি ইনডেক্স, আমি {id} নম্বর প্রপার্টিতে আগ্রহী।"
+    },
+    "card.forSale": {
+      "en": "For sale",
+      "bn": "বিক্রয়"
+    },
+    "card.forRent": {
+      "en": "For rent",
+      "bn": "ভাড়া"
+    },
+    "card.plot": {
+      "en": "Plot for sale",
+      "bn": "প্লট বিক্রয়"
+    },
+    "card.verified": {
+      "en": "Verified",
+      "bn": "যাচাইকৃত"
+    },
+    "card.new": {
+      "en": "New",
+      "bn": "নতুন"
+    },
+    "card.video": {
+      "en": "Video",
+      "bn": "ভিডিও"
+    },
+    "card.photos": {
+      "en": "{count} photos",
+      "bn": "{count}টি ছবি"
+    },
+    "card.perMonth": {
+      "en": "/month",
+      "bn": "/মাস"
+    },
+    "card.callForPrice": {
+      "en": "Call for price",
+      "bn": "মূল্যের জন্য কল করুন"
+    },
+    "card.perSqft": {
+      "en": "৳ {amount} / sqft",
+      "bn": "৳ {amount} / বর্গফুট"
+    },
+    "card.beds": {
+      "en": "{count} Beds",
+      "bn": "{count} বেড"
+    },
+    "card.baths": {
+      "en": "{count} Baths",
+      "bn": "{count} বাথ"
+    },
+    "card.sqft": {
+      "en": "sqft",
+      "bn": "বর্গফুট"
+    },
+    "card.katha": {
+      "en": "Katha",
+      "bn": "কাঠা"
+    },
+    "card.handover": {
+      "en": "Handover {year}",
+      "bn": "হ্যান্ডওভার {year}"
+    },
+    "card.floor": {
+      "en": "Floor {floor}",
+      "bn": "{floor} তলা"
+    },
+    "card.parking": {
+      "en": "Parking",
+      "bn": "পার্কিং"
+    },
+    "card.id": {
+      "en": "ID {id}",
+      "bn": "আইডি {id}"
+    },
+    "card.details": {
+      "en": "View details",
+      "bn": "বিস্তারিত দেখুন"
+    },
+    "card.prev": {
+      "en": "Previous photo",
+      "bn": "আগের ছবি"
+    },
+    "card.next": {
+      "en": "Next photo",
+      "bn": "পরের ছবি"
+    },
+    "card.noPhoto": {
+      "en": "No photo yet",
+      "bn": "এখনো ছবি নেই"
+    },
+    "card.callThis": {
+      "en": "Call",
+      "bn": "কল"
+    },
+    "card.whatsappThis": {
+      "en": "WhatsApp",
+      "bn": "হোয়াটসঅ্যাপ"
+    },
+    "card.perKatha": {
+      "en": "৳ {amount} / katha",
+      "bn": "৳ {amount} / কাঠা"
+    },
+    "card.bedLabel": {
+      "en": "{count} Bed",
+      "bn": "{count} বেড"
+    },
+    "conditions.ready": {
+      "en": "Ready",
+      "bn": "প্রস্তুত"
+    },
+    "conditions.under_construction": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+    },
+    "conditions.brand_new": {
+      "en": "Brand new",
+      "bn": "একদম নতুন"
+    },
+    "conditions.used": {
+      "en": "Ready",
+      "bn": "প্রস্তুত"
+    },
+    "banner.eyebrow": {
+      "en": "Verified listings",
+      "bn": "যাচাইকৃত লিস্টিং"
+    },
+    "banner.title": {
+      "en": "Properties for sale and rent",
+      "bn": "বিক্রয় ও ভাড়ার প্রপার্টি"
+    },
+    "banner.subtitle": {
+      "en": "Flats, plots and commercial space in Bashundhara R/A, Uttara and across Dhaka.",
+      "bn": "বসুন্ধরা আর/এ, উত্তরা ও ঢাকার সর্বত্র ফ্ল্যাট, প্লট ও বাণিজ্যিক স্পেস।"
+    },
+    "rail.helpTitle": {
+      "en": "Need help choosing?",
+      "bn": "বেছে নিতে সাহায্য লাগবে?"
+    },
+    "rail.helpBody": {
+      "en": "Tell an advisor your budget and area. We shortlist verified options for you.",
+      "bn": "আপনার বাজেট ও এলাকা জানান। আমরা যাচাইকৃত অপশন বেছে দেব।"
+    },
+    "rail.areas": {
+      "en": "Popular areas",
+      "bn": "জনপ্রিয় এলাকা"
+    },
+    "rail.sellTitle": {
+      "en": "Own a property?",
+      "bn": "প্রপার্টির মালিক?"
+    },
+    "rail.sellBody": {
+      "en": "List it with Property Index and reach serious buyers and tenants.",
+      "bn": "প্রপার্টি ইনডেক্সে তালিকাভুক্ত করুন, আগ্রহী ক্রেতা ও ভাড়াটিয়াদের কাছে পৌঁছান।"
+    },
+    "rail.sellCta": {
+      "en": "Add your property",
+      "bn": "প্রপার্টি যোগ করুন"
+    },
+    "rail.results": {
+      "en": "{count, plural, one {# property} other {# properties}}",
+      "bn": "{count}টি প্রপার্টি"
+    },
+    "rail.view": {
+      "en": "View",
+      "bn": "দেখার ধরন"
+    },
+    "rail.list": {
+      "en": "List view",
+      "bn": "তালিকা"
+    },
+    "rail.grid": {
+      "en": "Grid view",
+      "bn": "গ্রিড"
+    },
+    "seo.home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "seo.allProperties": {
+      "en": "All properties",
+      "bn": "সব প্রপার্টি"
+    },
+    "seo.heading": {
+      "en": "{beds}{what} {purpose}{place}",
+      "bn": "{place}{purpose} {beds}{what}"
+    },
+    "seo.forSale": {
+      "en": "for Sale",
+      "bn": "বিক্রয়ের"
+    },
+    "seo.forRent": {
+      "en": "for Rent",
+      "bn": "ভাড়ার"
+    },
+    "seo.inPlace": {
+      "en": " in {place}",
+      "bn": "{place}-এ "
+    },
+    "seo.bedLabel": {
+      "en": "{n} Bed ",
+      "bn": "{n} বেড "
+    },
+    "seo.properties": {
+      "en": "Properties",
+      "bn": "প্রপার্টি"
+    },
+    "seo.land": {
+      "en": "Land",
+      "bn": "জমি"
+    },
+    "seo.allHeading": {
+      "en": "properties for sale and rent",
+      "bn": "বিক্রয় ও ভাড়ার প্রপার্টি"
+    },
+    "seo.metaDescription": {
+      "en": "{heading}. Verified listings with photos, prices and a Property Index advisor to guide you.",
+      "bn": "{heading}। ছবি, মূল্য ও অ্যাডভাইজারসহ যাচাইকৃত লিস্টিং।"
+    },
+    "seo.aboutTitle": {
+      "en": "About {heading}",
+      "bn": "{heading} সম্পর্কে"
+    },
+    "seo.aboutTitleAll": {
+      "en": "About properties on Property Index",
+      "bn": "প্রপার্টি ইনডেক্সের প্রপার্টি সম্পর্কে"
+    },
+    "seo.intro": {
+      "en": "Browse {count} verified {heading} on Property Index.",
+      "bn": "প্রপার্টি ইনডেক্সে {count}টি যাচাইকৃত {heading} দেখুন।"
+    },
+    "seo.priceRange": {
+      "en": " Prices range from {min} to {max}.",
+      "bn": " মূল্য {min} থেকে {max}।"
+    },
+    "seo.locationsTitle": {
+      "en": "Popular locations",
+      "bn": "জনপ্রিয় এলাকা"
+    },
+    "seo.typesTitle": {
+      "en": "Property types",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "seo.faqTitle": {
+      "en": "Frequently asked questions",
+      "bn": "সাধারণ জিজ্ঞাসা"
+    },
+    "seo.faq.q1": {
+      "en": "How many {heading} are available?",
+      "bn": "{heading} কতগুলো আছে?"
+    },
+    "seo.faq.a1": {
+      "en": "Property Index currently lists {count} verified {heading}.",
+      "bn": "প্রপার্টি ইনডেক্সে বর্তমানে {count}টি যাচাইকৃত {heading} আছে।"
+    },
+    "seo.faq.q2": {
+      "en": "Which areas have the most listings?",
+      "bn": "কোন এলাকায় সবচেয়ে বেশি লিস্টিং?"
+    },
+    "seo.faq.a2": {
+      "en": "The areas with the most listings are {areas}.",
+      "bn": "সবচেয়ে বেশি লিস্টিং আছে: {areas}।"
+    },
+    "seo.faq.q3": {
+      "en": "How can I book a site visit?",
+      "bn": "সাইট ভিজিট কীভাবে বুক করব?"
+    },
+    "seo.faq.a3": {
+      "en": "Open any property and choose Request a call or Book a site visit. An advisor will contact you to arrange it.",
+      "bn": "যেকোনো প্রপার্টি খুলে কল রিকোয়েস্ট বা সাইট ভিজিট বুক করুন। অ্যাডভাইজার যোগাযোগ করে ব্যবস্থা করবেন।"
+    },
+    "seo.faq.q4": {
+      "en": "What is the price range for {heading}?",
+      "bn": "{heading}-এর মূল্য কত?"
+    },
+    "seo.faq.a4": {
+      "en": "Listed prices on Property Index range from {min} to {max}. The exact price depends on the area, size, floor and whether the building is ready.",
+      "bn": "প্রপার্টি ইনডেক্সে তালিকাভুক্ত মূল্য {min} থেকে {max}। প্রকৃত মূল্য এলাকা, আকার, ফ্লোর ও ভবন প্রস্তুত কিনা তার উপর নির্ভর করে।"
+    },
+    "seo.faq.q5": {
+      "en": "Which property types are available?",
+      "bn": "কী কী ধরনের প্রপার্টি আছে?"
+    },
+    "seo.faq.a5": {
+      "en": "You can currently browse {types}.",
+      "bn": "বর্তমানে দেখতে পারবেন: {types}।"
+    },
+    "seo.aboutPurpose.buy": {
+      "en": "Properties for Sale",
+      "bn": "বিক্রয়ের প্রপার্টি"
+    },
+    "seo.aboutPurpose.rent": {
+      "en": "Properties for Rent",
+      "bn": "ভাড়ার প্রপার্টি"
+    },
+    "seo.aboutPurpose.land": {
+      "en": "Land & Plots for Sale",
+      "bn": "বিক্রয়ের জমি ও প্লট"
+    },
+    "seo.defaultAreas": {
+      "en": "Bashundhara R/A and Uttara",
+      "bn": "বসুন্ধরা আর/এ ও উত্তরা"
+    },
+    "seo.stats.listed": {
+      "en": "Properties listed",
+      "bn": "তালিকাভুক্ত প্রপার্টি"
+    },
+    "seo.stats.areas": {
+      "en": "Areas covered",
+      "bn": "এলাকা"
+    },
+    "seo.stats.from": {
+      "en": "Prices from",
+      "bn": "মূল্য শুরু"
+    },
+    "seo.stats.upTo": {
+      "en": "Prices up to",
+      "bn": "মূল্য সর্বোচ্চ"
+    },
+    "seo.p2.buy": {
+      "en": "Compare size, price per sqft, handover year and developer for flats, plots and commercial space in {areas}, then request a call or book a site visit.",
+      "bn": "{areas}-এর ফ্ল্যাট, প্লট ও বাণিজ্যিক স্পেসের আকার, প্রতি বর্গফুট মূল্য, হ্যান্ডওভার বছর ও ডেভেলপার তুলনা করুন, তারপর কল রিকোয়েস্ট বা সাইট ভিজিট বুক করুন।"
+    },
+    "seo.p2.rent": {
+      "en": "Compare size, bedrooms, floor, parking and facilities for apartments and commercial space to rent in {areas}, then request a call or book a visit.",
+      "bn": "{areas}-এর ভাড়ার অ্যাপার্টমেন্ট ও বাণিজ্যিক স্পেসের আকার, বেডরুম, ফ্লোর, পার্কিং ও সুবিধা তুলনা করুন, তারপর কল রিকোয়েস্ট বা ভিজিট বুক করুন।"
+    },
+    "seo.p2.land": {
+      "en": "Compare plot size, block, road width and price per katha for residential and commercial plots in {areas}, then request a call or book a site visit.",
+      "bn": "{areas}-এর আবাসিক ও বাণিজ্যিক প্লটের আকার, ব্লক, রাস্তার প্রস্থ ও প্রতি কাঠা মূল্য তুলনা করুন, তারপর কল রিকোয়েস্ট বা সাইট ভিজিট বুক করুন।"
+    },
+    "seo.checklistTitle.buy": {
+      "en": "Before you buy",
+      "bn": "কেনার আগে"
+    },
+    "seo.checklistTitle.rent": {
+      "en": "Before you rent",
+      "bn": "ভাড়া নেওয়ার আগে"
+    },
+    "seo.checklistTitle.land": {
+      "en": "Before you buy land",
+      "bn": "জমি কেনার আগে"
+    },
+    "seo.checklist.buy.c1": {
+      "en": "Confirm the registration and mutation status of the property.",
+      "bn": "প্রপার্টির রেজিস্ট্রেশন ও মিউটেশন অবস্থা নিশ্চিত করুন।"
+    },
+    "seo.checklist.buy.c2": {
+      "en": "Check the handover year and the developer's earlier projects.",
+      "bn": "হ্যান্ডওভার বছর ও ডেভেলপারের আগের প্রকল্প দেখুন।"
+    },
+    "seo.checklist.buy.c3": {
+      "en": "Compare the price per sqft with similar listings in the same block.",
+      "bn": "একই ব্লকের অনুরূপ লিস্টিংয়ের সাথে প্রতি বর্গফুট মূল্য তুলনা করুন।"
+    },
+    "seo.checklist.buy.c4": {
+      "en": "Visit with an advisor before you pay any booking amount.",
+      "bn": "বুকিং মানি দেওয়ার আগে অ্যাডভাইজারের সাথে সরেজমিনে দেখুন।"
+    },
+    "seo.checklist.rent.c1": {
+      "en": "Check the exact floor, facing and available unit.",
+      "bn": "ফ্লোর, মুখ ও খালি ইউনিট নিশ্চিত করুন।"
+    },
+    "seo.checklist.rent.c2": {
+      "en": "Ask what the service charge and utility bills include.",
+      "bn": "সার্ভিস চার্জ ও ইউটিলিটি বিলে কী কী ধরা আছে জিজ্ঞেস করুন।"
+    },
+    "seo.checklist.rent.c3": {
+      "en": "Confirm parking, lift and generator backup.",
+      "bn": "পার্কিং, লিফট ও জেনারেটর ব্যাকআপ নিশ্চিত করুন।"
+    },
+    "seo.checklist.rent.c4": {
+      "en": "Agree the advance, rent increase and notice period in writing.",
+      "bn": "অ্যাডভান্স, ভাড়া বৃদ্ধি ও নোটিশ সময় লিখিতভাবে ঠিক করুন।"
+    },
+    "seo.checklist.land.c1": {
+      "en": "Verify the deed history, mutation and khatian records.",
+      "bn": "দলিলের ইতিহাস, মিউটেশন ও খতিয়ান যাচাই করুন।"
+    },
+    "seo.checklist.land.c2": {
+      "en": "Check the plot size and road width on site.",
+      "bn": "সরেজমিনে প্লটের আকার ও রাস্তার প্রস্থ দেখুন।"
+    },
+    "seo.checklist.land.c3": {
+      "en": "Compare the price per katha with nearby plots in the same block.",
+      "bn": "একই ব্লকের আশপাশের প্লটের সাথে প্রতি কাঠা মূল্য তুলনা করুন।"
+    },
+    "seo.checklist.land.c4": {
+      "en": "Confirm approvals and utilities before you pay.",
+      "bn": "টাকা দেওয়ার আগে অনুমোদন ও ইউটিলিটি নিশ্চিত করুন।"
+    },
+    "seo.introNoCount": {
+      "en": "Browse verified {heading} on Property Index.",
+      "bn": "প্রপার্টি ইনডেক্সে যাচাইকৃত {heading} দেখুন।"
+    },
+    "explore.title": {
+      "en": "Explore more properties",
+      "bn": "আরও প্রপার্টি দেখুন"
+    },
+    "explore.subtitle": {
+      "en": "Links built from what is available right now.",
+      "bn": "এখন যা পাওয়া যায় তার উপর ভিত্তি করে তৈরি লিংক।"
+    },
+    "explore.typeArea": {
+      "en": "Popular searches",
+      "bn": "জনপ্রিয় সার্চ"
+    },
+    "explore.beds": {
+      "en": "By bedrooms",
+      "bn": "বেডরুম অনুযায়ী"
+    },
+    "explore.areas": {
+      "en": "Locations",
+      "bn": "এলাকা"
+    },
+    "explore.types": {
+      "en": "Property types",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "explore.more": {
+      "en": "View more",
+      "bn": "আরও দেখুন"
+    },
+    "explore.less": {
+      "en": "View less",
+      "bn": "কম দেখুন"
+    }
+  },
+  "Lookup": {
+    "title": {
+      "en": "Property ID search",
+      "bn": "প্রপার্টি আইডি অনুসন্ধান"
+    },
+    "searching": {
+      "en": "Looking up Property ID {id}…",
+      "bn": "প্রপার্টি আইডি {id} খোঁজা হচ্ছে…"
+    },
+    "notFoundTitle": {
+      "en": "We couldn't find that Property ID",
+      "bn": "এই প্রপার্টি আইডি খুঁজে পাওয়া যায়নি"
+    },
+    "notFoundBody": {
+      "en": "Please check the ID — it should look like the one printed on the listing or sent by our team.",
+      "bn": "অনুগ্রহ করে আইডিটি যাচাই করুন। এটি লিস্টিংয়ে ছাপা বা আমাদের টিমের পাঠানো আইডির মতো হবে।"
+    },
+    "unavailableTitle": {
+      "en": "This property is not currently available",
+      "bn": "প্রপার্টিটি এখন পাওয়া যাচ্ছে না"
+    },
+    "unavailableBody": {
+      "en": "It may have been sold, rented out or taken off the market. Browse similar properties instead.",
+      "bn": "এটি বিক্রি, ভাড়া বা তালিকা থেকে সরানো হয়ে থাকতে পারে। অনুরূপ প্রপার্টি দেখুন।"
+    },
+    "errorTitle": {
+      "en": "We couldn't check that ID right now",
+      "bn": "এই মুহূর্তে আইডিটি যাচাই করা যাচ্ছে না"
+    },
+    "errorBody": {
+      "en": "Please try again in a moment.",
+      "bn": "অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।"
+    },
+    "browse": {
+      "en": "Browse properties",
+      "bn": "প্রপার্টি দেখুন"
+    },
+    "tryAgain": {
+      "en": "Search another ID",
+      "bn": "অন্য আইডি খুঁজুন"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    }
+  },
+  "AddProperty": {
+    "metaTitle": {
+      "en": "Add your property",
+      "bn": "আপনার প্রপার্টি যোগ করুন"
+    },
+    "metaDescription": {
+      "en": "Tell Property Index about your property in a minute. Share only what you know; our consultant will help with the rest.",
+      "bn": "এক মিনিটে প্রপার্টি ইনডেক্সকে আপনার প্রপার্টির কথা জানান। যতটুকু জানেন ততটুকুই দিন, বাকিটা আমাদের কনসালটেন্ট সাহায্য করবেন।"
+    },
+    "title": {
+      "en": "List your property with Property Index",
+      "bn": "প্রপার্টি ইনডেক্সে আপনার প্রপার্টি তালিকাভুক্ত করুন"
+    },
+    "subtitle": {
+      "en": "Share as much or as little as you like. We'll call you to take care of the rest.",
+      "bn": "যতটুকু ইচ্ছা তথ্য দিন। বাকিটা আমরা ফোন করে জেনে নেব।"
+    },
+    "skipHint": {
+      "en": "Not sure about an answer? You can skip it. Our property consultant can help you later.",
+      "bn": "কোনো উত্তর নিয়ে নিশ্চিত না হলে বাদ দিতে পারেন। আমাদের প্রপার্টি কনসালটেন্ট পরে সাহায্য করবেন।"
+    },
+    "chooseTitle": {
+      "en": "How would you like to start?",
+      "bn": "কীভাবে শুরু করতে চান?"
+    },
+    "quickTitle": {
+      "en": "Contact me",
+      "bn": "আমাকে ফোন করুন"
+    },
+    "quickBody": {
+      "en": "Just leave your name and phone number. Property Index handles everything else.",
+      "bn": "শুধু নাম ও ফোন নম্বর দিন। বাকি সব প্রপার্টি ইনডেক্স দেখবে।"
+    },
+    "quickCta": {
+      "en": "Quick: leave my number",
+      "bn": "দ্রুত: আমার নম্বর রাখুন"
+    },
+    "detailedTitle": {
+      "en": "I'll add the details",
+      "bn": "আমি তথ্য দিতে চাই"
+    },
+    "detailedBody": {
+      "en": "Tell us about the property to speed things up. Every question is optional.",
+      "bn": "প্রপার্টির তথ্য দিলে কাজ দ্রুত হয়। প্রতিটি প্রশ্ন ঐচ্ছিক।"
+    },
+    "detailedCta": {
+      "en": "Add details",
+      "bn": "তথ্য যোগ করুন"
+    },
+    "aiTitle": {
+      "en": "Describe your property",
+      "bn": "আপনার প্রপার্টির বর্ণনা দিন"
+    },
+    "aiBody": {
+      "en": "Tell us about your property in your own words and we'll fill in the form for you.",
+      "bn": "নিজের ভাষায় প্রপার্টির কথা লিখুন, আমরা ফর্ম পূরণ করে দেব।"
+    },
+    "aiPlaceholder": {
+      "en": "e.g. I have a 1650 sq ft south-facing apartment in Bashundhara R/A, Block D with 3 bedrooms, 3 bathrooms and 2 balconies. I want to sell it for around 2.1 crore.",
+      "bn": "যেমন: বসুন্ধরা আর/এ, ডি ব্লকে আমার ১৬৫০ বর্গফুটের দক্ষিণমুখী ফ্ল্যাট আছে, ৩ বেডরুম, ৩ বাথরুম, ২ বারান্দা। প্রায় ২.১ কোটি টাকায় বিক্রি করতে চাই।"
+    },
+    "aiSubmit": {
+      "en": "Understand my description",
+      "bn": "আমার বর্ণনা বুঝে নিন"
+    },
+    "aiWorking": {
+      "en": "Reading your description…",
+      "bn": "আপনার বর্ণনা পড়া হচ্ছে…"
+    },
+    "aiFound": {
+      "en": "We found these details",
+      "bn": "আমরা এই তথ্যগুলো পেয়েছি"
+    },
+    "aiReview": {
+      "en": "Please check them. Nothing is sent until you submit.",
+      "bn": "অনুগ্রহ করে দেখে নিন। আপনি জমা না দেওয়া পর্যন্ত কিছুই পাঠানো হবে না।"
+    },
+    "aiUse": {
+      "en": "Use these details",
+      "bn": "এই তথ্য ব্যবহার করুন"
+    },
+    "aiEdit": {
+      "en": "Edit my description",
+      "bn": "বর্ণনা পরিবর্তন করুন"
+    },
+    "aiMissing": {
+      "en": "Still missing",
+      "bn": "এখনো বাকি"
+    },
+    "aiQuestions": {
+      "en": "A few things that would help",
+      "bn": "যেগুলো জানালে সুবিধা হয়"
+    },
+    "aiUnavailable": {
+      "en": "AI assist isn't available right now. You can fill in the form yourself.",
+      "bn": "এই মুহূর্তে এআই সহায়তা পাওয়া যাচ্ছে না। আপনি নিজেই ফর্ম পূরণ করতে পারেন।"
+    },
+    "aiCount": {
+      "en": "{count} / {max}",
+      "bn": "{count} / {max}"
+    },
+    "stepOf": {
+      "en": "Step {current} of {total}",
+      "bn": "ধাপ {current} / {total}"
+    },
+    "back": {
+      "en": "Back",
+      "bn": "পেছনে"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরবর্তী"
+    },
+    "skip": {
+      "en": "Skip this step",
+      "bn": "এই ধাপ বাদ দিন"
+    },
+    "submit": {
+      "en": "Submit my property",
+      "bn": "আমার প্রপার্টি জমা দিন"
+    },
+    "submitting": {
+      "en": "Sending…",
+      "bn": "পাঠানো হচ্ছে…"
+    },
+    "steps.basics": {
+      "en": "Basics",
+      "bn": "মৌলিক"
+    },
+    "steps.details": {
+      "en": "Details",
+      "bn": "বিস্তারিত"
+    },
+    "steps.price": {
+      "en": "Price & description",
+      "bn": "মূল্য ও বিবরণ"
+    },
+    "steps.amenities": {
+      "en": "Amenities",
+      "bn": "সুবিধা"
+    },
+    "steps.photos": {
+      "en": "Photos",
+      "bn": "ছবি"
+    },
+    "steps.contact": {
+      "en": "Contact",
+      "bn": "যোগাযোগ"
+    },
+    "purposeLabel": {
+      "en": "What would you like to do?",
+      "bn": "আপনি কী করতে চান?"
+    },
+    "sell": {
+      "en": "Sell",
+      "bn": "বিক্রি"
+    },
+    "rent": {
+      "en": "Rent",
+      "bn": "ভাড়া"
+    },
+    "land": {
+      "en": "Sell land",
+      "bn": "জমি বিক্রি"
+    },
+    "notSure": {
+      "en": "I don't know / Let Property Index help me",
+      "bn": "জানি না / প্রপার্টি ইনডেক্স সাহায্য করুক"
+    },
+    "propertyType": {
+      "en": "Property type",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "city": {
+      "en": "City",
+      "bn": "শহর"
+    },
+    "area": {
+      "en": "Area",
+      "bn": "এলাকা"
+    },
+    "areaPlaceholder": {
+      "en": "Choose an area",
+      "bn": "এলাকা বাছুন"
+    },
+    "locationText": {
+      "en": "Location or landmark",
+      "bn": "অবস্থান বা ল্যান্ডমার্ক"
+    },
+    "locationHint": {
+      "en": "e.g. Bashundhara R/A, Block D",
+      "bn": "যেমন: বসুন্ধরা আর/এ, ডি ব্লক"
+    },
+    "address": {
+      "en": "Address (optional)",
+      "bn": "ঠিকানা (ঐচ্ছিক)"
+    },
+    "size": {
+      "en": "Property size",
+      "bn": "প্রপার্টির আয়তন"
+    },
+    "unit": {
+      "en": "Unit",
+      "bn": "একক"
+    },
+    "unitPlaceholder": {
+      "en": "Unit",
+      "bn": "একক"
+    },
+    "bedrooms": {
+      "en": "Bedrooms",
+      "bn": "বেডরুম"
+    },
+    "bathrooms": {
+      "en": "Bathrooms",
+      "bn": "বাথরুম"
+    },
+    "balconies": {
+      "en": "Balconies",
+      "bn": "বারান্দা"
+    },
+    "floor": {
+      "en": "Floor",
+      "bn": "তলা"
+    },
+    "floorHint": {
+      "en": "e.g. 5th",
+      "bn": "যেমন: ৫ম"
+    },
+    "facing": {
+      "en": "Facing",
+      "bn": "মুখ"
+    },
+    "condition": {
+      "en": "Property condition",
+      "bn": "প্রপার্টির অবস্থা"
+    },
+    "ownership": {
+      "en": "Ownership",
+      "bn": "মালিকানা"
+    },
+    "price": {
+      "en": "Expected price (BDT)",
+      "bn": "প্রত্যাশিত মূল্য (টাকা)"
+    },
+    "priceHint": {
+      "en": "Approximate is fine",
+      "bn": "আনুমানিক হলেও চলবে"
+    },
+    "negotiable": {
+      "en": "Price is negotiable",
+      "bn": "দাম আলোচনা সাপেক্ষ"
+    },
+    "priceWords": {
+      "en": "About {amount}",
+      "bn": "প্রায় {amount}"
+    },
+    "description": {
+      "en": "Description",
+      "bn": "বিবরণ"
+    },
+    "descriptionHint": {
+      "en": "Anything else buyers should know",
+      "bn": "ক্রেতাদের আর যা জানা দরকার"
+    },
+    "conditions.BrandNew": {
+      "en": "Brand new",
+      "bn": "একদম নতুন"
+    },
+    "conditions.Used": {
+      "en": "Used",
+      "bn": "ব্যবহৃত"
+    },
+    "conditions.UnderConstruction": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+    },
+    "ownerships.LandOwner": {
+      "en": "Land owner",
+      "bn": "জমির মালিক"
+    },
+    "ownerships.FlatOwner": {
+      "en": "Flat owner",
+      "bn": "ফ্ল্যাটের মালিক"
+    },
+    "ownerships.Developer": {
+      "en": "Developer",
+      "bn": "ডেভেলপার"
+    },
+    "ownerships.OwnerByAgreement": {
+      "en": "Owner by agreement",
+      "bn": "চুক্তিভিত্তিক মালিক"
+    },
+    "amenitiesTitle": {
+      "en": "Features and amenities",
+      "bn": "সুবিধাসমূহ"
+    },
+    "amenitiesBody": {
+      "en": "Tick what your property has.",
+      "bn": "আপনার প্রপার্টিতে যা আছে তা টিক দিন।"
+    },
+    "addAmenities": {
+      "en": "Add amenities",
+      "bn": "সুবিধা যোগ করুন"
+    },
+    "editAmenities": {
+      "en": "Edit amenities",
+      "bn": "সুবিধা পরিবর্তন"
+    },
+    "amenitiesTip": {
+      "en": "Add at least {n} amenities to help buyers",
+      "bn": "ক্রেতাদের সুবিধার্থে কমপক্ষে {n}টি সুবিধা যোগ করুন"
+    },
+    "amenitiesCount": {
+      "en": "{count} selected",
+      "bn": "{count}টি বাছাই করা হয়েছে"
+    },
+    "done": {
+      "en": "Done",
+      "bn": "সম্পন্ন"
+    },
+    "photosTitle": {
+      "en": "Photos",
+      "bn": "ছবি"
+    },
+    "photosBody": {
+      "en": "Ads with pictures get more attention. JPG, PNG or WebP, up to {max} photos, {mb} MB each.",
+      "bn": "ছবিসহ বিজ্ঞাপন বেশি নজর কাড়ে। JPG, PNG বা WebP, সর্বোচ্চ {max}টি ছবি, প্রতিটি {mb} এমবি পর্যন্ত।"
+    },
+    "addPhotos": {
+      "en": "Add photos",
+      "bn": "ছবি যোগ করুন"
+    },
+    "removePhoto": {
+      "en": "Remove photo {n}",
+      "bn": "ছবি {n} সরান"
+    },
+    "photosCount": {
+      "en": "{count} of {max} photos",
+      "bn": "{max}টির মধ্যে {count}টি ছবি"
+    },
+    "photosTip": {
+      "en": "Use good light and show each room.",
+      "bn": "ভালো আলোতে প্রতিটি রুমের ছবি তুলুন।"
+    },
+    "photoTooBig": {
+      "en": "{name} is larger than {mb} MB.",
+      "bn": "{name} {mb} এমবির চেয়ে বড়।"
+    },
+    "photoBadType": {
+      "en": "{name} isn't a JPG, PNG or WebP image.",
+      "bn": "{name} JPG, PNG বা WebP ছবি নয়।"
+    },
+    "photoLimit": {
+      "en": "You can add up to {max} photos.",
+      "bn": "সর্বোচ্চ {max}টি ছবি যোগ করা যাবে।"
+    },
+    "contactTitle": {
+      "en": "How can we reach you?",
+      "bn": "কীভাবে আপনার সাথে যোগাযোগ করব?"
+    },
+    "name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "phone": {
+      "en": "Phone number",
+      "bn": "ফোন নম্বর"
+    },
+    "phoneHint": {
+      "en": "e.g. 01712345678",
+      "bn": "যেমন: 01712345678"
+    },
+    "whatsapp": {
+      "en": "WhatsApp number (optional)",
+      "bn": "হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক)"
+    },
+    "email": {
+      "en": "Email (optional)",
+      "bn": "ইমেইল (ঐচ্ছিক)"
+    },
+    "preferred": {
+      "en": "Best way to reach you",
+      "bn": "যোগাযোগের সেরা উপায়"
+    },
+    "callMe": {
+      "en": "Phone call",
+      "bn": "ফোন কল"
+    },
+    "viaWhatsapp": {
+      "en": "WhatsApp",
+      "bn": "হোয়াটসঅ্যাপ"
+    },
+    "viaEmail": {
+      "en": "Email",
+      "bn": "ইমেইল"
+    },
+    "required": {
+      "en": "Required",
+      "bn": "আবশ্যক"
+    },
+    "reviewTitle": {
+      "en": "Almost done",
+      "bn": "প্রায় শেষ"
+    },
+    "reviewBody": {
+      "en": "We'll contact you on {phone}. Share only what you're comfortable with.",
+      "bn": "আমরা {phone} নম্বরে যোগাযোগ করব। যতটুকু স্বস্তিদায়ক ততটুকুই জানান।"
+    },
+    "consent": {
+      "en": "By submitting, you agree that Property Index may contact you about this property.",
+      "bn": "জমা দিয়ে আপনি সম্মত হচ্ছেন যে প্রপার্টি ইনডেক্স এই প্রপার্টি নিয়ে আপনার সাথে যোগাযোগ করতে পারে।"
+    },
+    "quickTitle2": {
+      "en": "Leave your number",
+      "bn": "আপনার নম্বর রাখুন"
+    },
+    "quickBody2": {
+      "en": "We'll call you to collect the property details.",
+      "bn": "প্রপার্টির তথ্য জানতে আমরা আপনাকে ফোন করব।"
+    },
+    "quickOptional": {
+      "en": "Optional, but it helps us prepare",
+      "bn": "ঐচ্ছিক, তবে প্রস্তুতি নিতে সাহায্য করে"
+    },
+    "errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "errPhone": {
+      "en": "Please enter a valid Bangladeshi mobile number, for example 01712345678.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন, যেমন 01712345678।"
+    },
+    "errEmail": {
+      "en": "That email address doesn't look right.",
+      "bn": "ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না।"
+    },
+    "errWhatsapp": {
+      "en": "That WhatsApp number doesn't look right.",
+      "bn": "হোয়াটসঅ্যাপ নম্বরটি সঠিক মনে হচ্ছে না।"
+    },
+    "errSize": {
+      "en": "Enter the size as a number, e.g. 1650.",
+      "bn": "আয়তন সংখ্যায় লিখুন, যেমন ১৬৫০।"
+    },
+    "errUnit": {
+      "en": "Please choose the unit for the size.",
+      "bn": "আয়তনের একক বাছুন।"
+    },
+    "errPrice": {
+      "en": "Enter the price as a number.",
+      "bn": "মূল্য সংখ্যায় লিখুন।"
+    },
+    "errFix": {
+      "en": "Please fix the highlighted fields.",
+      "bn": "অনুগ্রহ করে চিহ্নিত ঘরগুলো ঠিক করুন।"
+    },
+    "errGeneric": {
+      "en": "Something went wrong. Please try again.",
+      "bn": "কিছু একটা ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
+    },
+    "errNetwork": {
+      "en": "We couldn't reach the server. Check your connection and try again.",
+      "bn": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "errRate": {
+      "en": "You've sent several requests in a short time. Please wait a few minutes and try again.",
+      "bn": "অল্প সময়ে অনেকগুলো অনুরোধ পাঠানো হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।"
+    },
+    "successTitle": {
+      "en": "Thank you! We've received your property",
+      "bn": "ধন্যবাদ! আমরা আপনার প্রপার্টির তথ্য পেয়েছি"
+    },
+    "successBody": {
+      "en": "Our property consultant will contact you soon.",
+      "bn": "আমাদের প্রপার্টি কনসালটেন্ট শীঘ্রই আপনার সাথে যোগাযোগ করবেন।"
+    },
+    "successCode": {
+      "en": "Your reference",
+      "bn": "আপনার রেফারেন্স"
+    },
+    "successCodeHint": {
+      "en": "Keep this code. You can quote it when we call.",
+      "bn": "কোডটি সংরক্ষণ করুন। আমরা ফোন করলে এটি বলতে পারেন।"
+    },
+    "successNext": {
+      "en": "What happens next",
+      "bn": "এরপর কী হবে"
+    },
+    "next1": {
+      "en": "A Property Index consultant calls you to confirm the details.",
+      "bn": "প্রপার্টি ইনডেক্সের একজন কনসালটেন্ট তথ্য নিশ্চিত করতে ফোন করবেন।"
+    },
+    "next2": {
+      "en": "We verify your property and collect anything that's missing.",
+      "bn": "আমরা আপনার প্রপার্টি যাচাই করব এবং যা বাকি আছে তা সংগ্রহ করব।"
+    },
+    "next3": {
+      "en": "Once approved, your property is listed on Property Index.",
+      "bn": "অনুমোদনের পর আপনার প্রপার্টি প্রপার্টি ইনডেক্সে তালিকাভুক্ত হবে।"
+    },
+    "addAnother": {
+      "en": "Add another property",
+      "bn": "আরেকটি প্রপার্টি যোগ করুন"
+    },
+    "browse": {
+      "en": "Browse properties",
+      "bn": "প্রপার্টি দেখুন"
+    },
+    "draftSaved": {
+      "en": "Your answers are saved on this device until you submit.",
+      "bn": "জমা না দেওয়া পর্যন্ত আপনার উত্তর এই ডিভাইসে সংরক্ষিত থাকবে।"
+    },
+    "loadError": {
+      "en": "We couldn't load the form options. You can still leave your name and phone number.",
+      "bn": "ফর্মের অপশন লোড করা যায়নি। তবুও আপনি নাম ও ফোন নম্বর দিতে পারেন।"
+    },
+    "honeypot": {
+      "en": "Leave this field empty",
+      "bn": "এই ঘরটি খালি রাখুন"
+    },
+    "resume": {
+      "en": "Continue where I left off",
+      "bn": "যেখানে ছিলাম সেখান থেকে চালিয়ে যান"
+    },
+    "startOver": {
+      "en": "Start over",
+      "bn": "নতুন করে শুরু করুন"
+    },
+    "resumeBody": {
+      "en": "You have an unfinished property on this device. Would you like to continue?",
+      "bn": "এই ডিভাইসে আপনার একটি অসমাপ্ত প্রপার্টির তথ্য আছে। চালিয়ে যেতে চান?"
+    },
+    "fastest": {
+      "en": "Fastest",
+      "bn": "সবচেয়ে দ্রুত"
+    },
+    "hero.eyebrow": {
+      "en": "List your property",
+      "bn": "আপনার প্রপার্টি যোগ করুন"
+    },
+    "hero.trust1": {
+      "en": "Takes about a minute",
+      "bn": "মাত্র এক মিনিট লাগবে"
+    },
+    "hero.trust2": {
+      "en": "A consultant calls you",
+      "bn": "একজন কনসালটেন্ট আপনাকে কল করবেন"
+    },
+    "hero.trust3": {
+      "en": "Verified before it goes live",
+      "bn": "প্রকাশের আগে যাচাই করা হয়"
+    },
+    "how.title": {
+      "en": "How it works",
+      "bn": "যেভাবে কাজ করে"
+    },
+    "help.title": {
+      "en": "Prefer to talk?",
+      "bn": "কথা বলতে চান?"
+    },
+    "help.body": {
+      "en": "Call or message a Property Index advisor and we will list it with you.",
+      "bn": "Property Index-এর অ্যাডভাইজারকে কল বা মেসেজ করুন, আমরা আপনার সাথে মিলে এটি তালিকাভুক্ত করব।"
+    },
+    "help.whatsappText": {
+      "en": "Hello, I would like to list my property with Property Index.",
+      "bn": "হ্যালো, আমি Property Index-এ আমার প্রপার্টি তালিকাভুক্ত করতে চাই।"
+    }
+  },
+  "Ai": {
+    "badge": {
+      "en": "New",
+      "bn": "নতুন"
+    },
+    "title": {
+      "en": "Meet your AI property assistant",
+      "bn": "আপনার এআই প্রপার্টি সহকারী"
+    },
+    "subtitle": {
+      "en": "Tell us what you are looking for in your own words, in English or বাংলা, and the assistant will find matching properties for you.",
+      "bn": "আপনি কী খুঁজছেন তা নিজের ভাষায়, বাংলা বা English-এ বলুন, সহকারী আপনার জন্য মানানসই প্রপার্টি খুঁজে দেবে।"
+    },
+    "howTitle": {
+      "en": "How it works",
+      "bn": "যেভাবে কাজ করে"
+    },
+    "step1": {
+      "en": "Describe what you need",
+      "bn": "আপনার চাহিদা লিখুন"
+    },
+    "step2": {
+      "en": "AI finds matching properties",
+      "bn": "এআই মানানসই প্রপার্টি খোঁজে"
+    },
+    "step3": {
+      "en": "Open the results and compare",
+      "bn": "ফলাফল খুলে তুলনা করুন"
+    },
+    "examplesTitle": {
+      "en": "Try asking",
+      "bn": "এভাবে জিজ্ঞেস করুন"
+    },
+    "ex1": {
+      "en": "3-bedroom flat in Bashundhara under 1.5 crore",
+      "bn": "বসুন্ধরায় দেড় কোটি টাকার মধ্যে ৩ বেডরুমের ফ্ল্যাট"
+    },
+    "ex2": {
+      "en": "Office space to rent in Gulshan",
+      "bn": "গুলশানে ভাড়ার জন্য অফিস স্পেস"
+    },
+    "ex3": {
+      "en": "Residential plot near Dhaka up to 50 lakh",
+      "bn": "ঢাকার কাছে ৫০ লাখ টাকা পর্যন্ত আবাসিক প্লট"
+    },
+    "cta": {
+      "en": "Chat with AI",
+      "bn": "এআই-এর সাথে চ্যাট"
+    },
+    "soon": {
+      "en": "Coming soon",
+      "bn": "শীঘ্রই আসছে"
+    },
+    "ctaHint": {
+      "en": "The chat will open in the bottom-right corner of your screen.",
+      "bn": "চ্যাটটি আপনার স্ক্রিনের নিচের ডান কোণায় খুলবে।"
+    },
+    "miniTitle": {
+      "en": "Ask our AI assistant",
+      "bn": "এআই অ্যাসিস্ট্যান্টকে জিজ্ঞেস করুন"
+    },
+    "miniBody": {
+      "en": "Find or contact us in your own words",
+      "bn": "নিজের ভাষায় খুঁজুন বা যোগাযোগ করুন"
+    },
+    "big_bigTitle": {
+      "en": "Ask our AI assistant",
+      "bn": "এআই অ্যাসিস্ট্যান্টকে জিজ্ঞেস করুন"
+    },
+    "big_bigBody": {
+      "en": "Questions about this property? Ask in English or বাংলা, or leave your details and we will call you.",
+      "bn": "এই প্রপার্টি নিয়ে প্রশ্ন? বাংলা বা English-এ জিজ্ঞেস করুন, অথবা আপনার তথ্য দিন, আমরা কল করব।"
+    },
+    "big_howTitle2": {
+      "en": "How to use it",
+      "bn": "যেভাবে ব্যবহার করবেন"
+    },
+    "big_s1": {
+      "en": "Type your question about this property",
+      "bn": "এই প্রপার্টি নিয়ে আপনার প্রশ্ন লিখুন"
+    },
+    "big_s2": {
+      "en": "Get instant answers on price, size, location and more",
+      "bn": "দাম, সাইজ, লোকেশন ইত্যাদি সম্পর্কে সাথে সাথে উত্তর পান"
+    },
+    "big_s3": {
+      "en": "Ask for a call back or a site visit in the same chat",
+      "bn": "একই চ্যাটে কল ব্যাক বা সাইট ভিজিট চেয়ে নিন"
+    },
+    "big_tryTitle": {
+      "en": "Try asking",
+      "bn": "এভাবে জিজ্ঞেস করুন"
+    },
+    "big_t1": {
+      "en": "Is the price negotiable?",
+      "bn": "দাম কি আলোচনা সাপেক্ষ?"
+    },
+    "big_t2": {
+      "en": "Can I visit this weekend?",
+      "bn": "এই সপ্তাহান্তে কি দেখতে যেতে পারি?"
+    }
+  },
+  "PropertyDetail": {
+    "tabs.overview": {
+      "en": "Overview",
+      "bn": "সংক্ষেপে"
+    },
+    "tabs.details": {
+      "en": "Details",
+      "bn": "বিস্তারিত"
+    },
+    "tabs.amenities": {
+      "en": "Amenities",
+      "bn": "সুবিধা"
+    },
+    "tabs.nearby": {
+      "en": "Nearby",
+      "bn": "আশেপাশে"
+    },
+    "tabs.plan": {
+      "en": "Floor plan",
+      "bn": "ফ্লোর প্ল্যান"
+    },
+    "tabs.video": {
+      "en": "Video",
+      "bn": "ভিডিও"
+    },
+    "tabs.price": {
+      "en": "Price",
+      "bn": "মূল্য"
+    },
+    "tabs.contact": {
+      "en": "Contact",
+      "bn": "যোগাযোগ"
+    },
+    "tabs.highlights": {
+      "en": "Highlights",
+      "bn": "মূল তথ্য"
+    },
+    "sections.highlights": {
+      "en": "Highlights",
+      "bn": "মূল বৈশিষ্ট্য"
+    },
+    "sections.overview": {
+      "en": "Overview",
+      "bn": "সংক্ষিপ্ত তথ্য"
+    },
+    "sections.building": {
+      "en": "Building & availability",
+      "bn": "ভবন ও প্রাপ্যতা"
+    },
+    "sections.land": {
+      "en": "Land & access",
+      "bn": "জমি ও রাস্তা"
+    },
+    "sections.interior": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+    },
+    "sections.amenities": {
+      "en": "Amenities & features",
+      "bn": "সুবিধা ও ফিচার"
+    },
+    "sections.nearby": {
+      "en": "Nearby places",
+      "bn": "আশেপাশের স্থান"
+    },
+    "sections.plan": {
+      "en": "Floor plan",
+      "bn": "ফ্লোর প্ল্যান"
+    },
+    "sections.video": {
+      "en": "Video tour",
+      "bn": "ভিডিও ট্যুর"
+    },
+    "sections.about": {
+      "en": "About this property",
+      "bn": "প্রপার্টি সম্পর্কে"
+    },
+    "sections.otherFacilities": {
+      "en": "Other facilities",
+      "bn": "অন্যান্য সুবিধা"
+    },
+    "amenityGroups.comfort": {
+      "en": "Comfort & interior",
+      "bn": "আরাম ও ইন্টেরিয়র"
+    },
+    "amenityGroups.utilities": {
+      "en": "Utilities & services",
+      "bn": "ইউটিলিটি ও সেবা"
+    },
+    "amenityGroups.safety": {
+      "en": "Safety & security",
+      "bn": "নিরাপত্তা"
+    },
+    "amenityGroups.community": {
+      "en": "Community & wellness",
+      "bn": "কমিউনিটি ও ওয়েলনেস"
+    },
+    "amenity.terrace": {
+      "en": "Terrace",
+      "bn": "টেরেস"
+    },
+    "amenity.planter": {
+      "en": "Planter",
+      "bn": "প্ল্যান্টার"
+    },
+    "amenity.lobby": {
+      "en": "Lobby",
+      "bn": "লবি"
+    },
+    "amenity.double_glazed": {
+      "en": "Double-glazed windows",
+      "bn": "ডাবল গ্লাস জানালা"
+    },
+    "amenity.central_ac": {
+      "en": "Central AC",
+      "bn": "সেন্ট্রাল এসি"
+    },
+    "amenity.lift": {
+      "en": "Lift",
+      "bn": "লিফট"
+    },
+    "amenity.service_lift": {
+      "en": "Service lift",
+      "bn": "সার্ভিস লিফট"
+    },
+    "amenity.furnished": {
+      "en": "Furnished",
+      "bn": "ফার্নিশড"
+    },
+    "amenity.storage": {
+      "en": "Storage area",
+      "bn": "স্টোরেজ"
+    },
+    "amenity.interior": {
+      "en": "Interior work",
+      "bn": "ইন্টেরিয়র"
+    },
+    "amenity.prayer_room": {
+      "en": "Prayer room",
+      "bn": "নামাজের ঘর"
+    },
+    "amenity.waiting_area": {
+      "en": "Waiting area",
+      "bn": "ওয়েটিং এরিয়া"
+    },
+    "amenity.servant_room": {
+      "en": "Servant room",
+      "bn": "কাজের ঘর"
+    },
+    "amenity.servant_bath": {
+      "en": "Servant bath",
+      "bn": "কাজের বাথরুম"
+    },
+    "amenity.gas": {
+      "en": "Titas gas",
+      "bn": "তিতাস গ্যাস"
+    },
+    "amenity.generator": {
+      "en": "Generator backup",
+      "bn": "জেনারেটর ব্যাকআপ"
+    },
+    "amenity.car_parking": {
+      "en": "Car parking",
+      "bn": "কার পার্কিং"
+    },
+    "amenity.intercom": {
+      "en": "Intercom",
+      "bn": "ইন্টারকম"
+    },
+    "amenity.helpdesk": {
+      "en": "24/7 help desk",
+      "bn": "২৪/৭ হেল্প ডেস্ক"
+    },
+    "amenity.maintenance": {
+      "en": "Maintenance staff",
+      "bn": "মেইনটেনেন্স স্টাফ"
+    },
+    "amenity.cleaning": {
+      "en": "Cleaning service",
+      "bn": "ক্লিনিং সার্ভিস"
+    },
+    "amenity.laundry": {
+      "en": "Laundry",
+      "bn": "লন্ড্রি"
+    },
+    "amenity.canteen": {
+      "en": "Canteen",
+      "bn": "ক্যান্টিন"
+    },
+    "amenity.atm": {
+      "en": "ATM",
+      "bn": "এটিএম"
+    },
+    "amenity.cctv": {
+      "en": "CCTV",
+      "bn": "সিসিটিভি"
+    },
+    "amenity.guard": {
+      "en": "Security guard",
+      "bn": "নিরাপত্তা প্রহরী"
+    },
+    "amenity.visitor_log": {
+      "en": "Visitor log",
+      "bn": "ভিজিটর লগ"
+    },
+    "amenity.fire_alarm": {
+      "en": "Fire alarm",
+      "bn": "ফায়ার অ্যালার্ম"
+    },
+    "amenity.fire_exit": {
+      "en": "Fire exit",
+      "bn": "ফায়ার এক্সিট"
+    },
+    "amenity.fire_extinguisher": {
+      "en": "Fire extinguisher",
+      "bn": "অগ্নিনির্বাপক"
+    },
+    "amenity.fire_hose": {
+      "en": "Fire hose",
+      "bn": "ফায়ার হোস"
+    },
+    "amenity.sprinkler": {
+      "en": "Sprinkler",
+      "bn": "স্প্রিংকলার"
+    },
+    "amenity.community_space": {
+      "en": "Community space",
+      "bn": "কমিউনিটি স্পেস"
+    },
+    "amenity.business_center": {
+      "en": "Business center",
+      "bn": "বিজনেস সেন্টার"
+    },
+    "amenity.conference_room": {
+      "en": "Conference room",
+      "bn": "কনফারেন্স রুম"
+    },
+    "amenity.gym": {
+      "en": "Gym",
+      "bn": "জিম"
+    },
+    "amenity.swimming_pool": {
+      "en": "Swimming pool",
+      "bn": "সুইমিং পুল"
+    },
+    "amenity.steam_room": {
+      "en": "Steam room",
+      "bn": "স্টিম রুম"
+    },
+    "amenity.jacuzzi": {
+      "en": "Jacuzzi",
+      "bn": "জ্যাকুজি"
+    },
+    "amenity.sports": {
+      "en": "Sports area",
+      "bn": "স্পোর্টস এরিয়া"
+    },
+    "amenity.garden": {
+      "en": "Lawn / garden",
+      "bn": "লন / বাগান"
+    },
+    "amenity.bbq": {
+      "en": "Barbecue area",
+      "bn": "বারবিকিউ এরিয়া"
+    },
+    "amenity.daycare": {
+      "en": "Day care",
+      "bn": "ডে কেয়ার"
+    },
+    "amenity.first_aid": {
+      "en": "First aid / medical",
+      "bn": "প্রাথমিক চিকিৎসা"
+    },
+    "amenity.pet_friendly": {
+      "en": "Pet friendly",
+      "bn": "পোষা প্রাণী চলবে"
+    },
+    "facts.type": {
+      "en": "Property type",
+      "bn": "প্রপার্টির ধরন"
+    },
+    "facts.purpose": {
+      "en": "Purpose",
+      "bn": "উদ্দেশ্য"
+    },
+    "facts.newOrResale": {
+      "en": "Listing kind",
+      "bn": "ধরন"
+    },
+    "facts.new": {
+      "en": "New (from developer)",
+      "bn": "নতুন (ডেভেলপার থেকে)"
+    },
+    "facts.resale": {
+      "en": "Resale",
+      "bn": "রিসেল"
+    },
+    "facts.size": {
+      "en": "Apartment size",
+      "bn": "ফ্ল্যাটের আকার"
+    },
+    "facts.landSize": {
+      "en": "Land size",
+      "bn": "জমির পরিমাণ"
+    },
+    "facts.facing": {
+      "en": "Facing",
+      "bn": "মুখ"
+    },
+    "facts.roadSize": {
+      "en": "Road width",
+      "bn": "রাস্তার প্রস্থ"
+    },
+    "facts.roadFt": {
+      "en": "{n} ft",
+      "bn": "{n} ফুট"
+    },
+    "facts.floor": {
+      "en": "Floor",
+      "bn": "ফ্লোর"
+    },
+    "facts.availableFloor": {
+      "en": "Available floor",
+      "bn": "খালি ফ্লোর"
+    },
+    "facts.availableUnit": {
+      "en": "Available unit",
+      "bn": "খালি ইউনিট"
+    },
+    "facts.storied": {
+      "en": "Building height",
+      "bn": "ভবনের উচ্চতা"
+    },
+    "facts.unitsPerFloor": {
+      "en": "Units per floor",
+      "bn": "প্রতি ফ্লোরে ইউনিট"
+    },
+    "facts.lifts": {
+      "en": "Lifts",
+      "bn": "লিফট"
+    },
+    "facts.parking": {
+      "en": "Car parking",
+      "bn": "কার পার্কিং"
+    },
+    "facts.balconies": {
+      "en": "Balconies",
+      "bn": "বারান্দা"
+    },
+    "facts.bedrooms": {
+      "en": "Bedrooms",
+      "bn": "বেডরুম"
+    },
+    "facts.bathrooms": {
+      "en": "Bathrooms",
+      "bn": "বাথরুম"
+    },
+    "facts.flooring": {
+      "en": "Flooring",
+      "bn": "ফ্লোরিং"
+    },
+    "facts.otherRooms": {
+      "en": "Other rooms",
+      "bn": "অন্যান্য রুম"
+    },
+    "facts.developer": {
+      "en": "Developer",
+      "bn": "ডেভেলপার"
+    },
+    "facts.handover": {
+      "en": "Handover",
+      "bn": "হ্যান্ডওভার"
+    },
+    "facts.registration": {
+      "en": "Registration",
+      "bn": "রেজিস্ট্রেশন"
+    },
+    "facts.condition": {
+      "en": "Condition",
+      "bn": "অবস্থা"
+    },
+    "facts.occupancy": {
+      "en": "Possession",
+      "bn": "দখল"
+    },
+    "facts.occupied": {
+      "en": "Occupied",
+      "bn": "ভাড়াটিয়া/বসবাসরত"
+    },
+    "facts.vacant": {
+      "en": "Vacant",
+      "bn": "খালি"
+    },
+    "facts.availableFrom": {
+      "en": "Available from",
+      "bn": "পাওয়া যাবে"
+    },
+    "facts.serviceCharge": {
+      "en": "Service charge",
+      "bn": "সার্ভিস চার্জ"
+    },
+    "facts.block": {
+      "en": "Block / sector",
+      "bn": "ব্লক / সেক্টর"
+    },
+    "facts.area": {
+      "en": "Area",
+      "bn": "এলাকা"
+    },
+    "facts.city": {
+      "en": "City",
+      "bn": "শহর"
+    },
+    "facts.pricePerSqft": {
+      "en": "Price per sqft",
+      "bn": "প্রতি বর্গফুট মূল্য"
+    },
+    "facts.yes": {
+      "en": "Yes",
+      "bn": "হ্যাঁ"
+    },
+    "registrationValue.Registered": {
+      "en": "Registered",
+      "bn": "রেজিস্টার্ড"
+    },
+    "registrationValue.Unregistered": {
+      "en": "Unregistered",
+      "bn": "আনরেজিস্টার্ড"
+    },
+    "registrationValue.Mutation": {
+      "en": "Mutation",
+      "bn": "মিউটেশন"
+    },
+    "registrationValue.RajukApproval": {
+      "en": "RAJUK approved",
+      "bn": "রাজউক অনুমোদিত"
+    },
+    "flooringValue.tiles": {
+      "en": "Tiles",
+      "bn": "টাইলস"
+    },
+    "flooringValue.marble": {
+      "en": "Marble",
+      "bn": "মার্বেল"
+    },
+    "flooringValue.wooden": {
+      "en": "Wooden",
+      "bn": "কাঠ"
+    },
+    "flooringValue.chip": {
+      "en": "Chip",
+      "bn": "চিপ"
+    },
+    "flooringValue.cement": {
+      "en": "Cement",
+      "bn": "সিমেন্ট"
+    },
+    "flooringValue.other": {
+      "en": "Other",
+      "bn": "অন্যান্য"
+    },
+    "nearbyGroups.schools": {
+      "en": "Schools & universities",
+      "bn": "স্কুল ও বিশ্ববিদ্যালয়"
+    },
+    "nearbyGroups.hospitals": {
+      "en": "Hospitals",
+      "bn": "হাসপাতাল"
+    },
+    "nearbyGroups.shopping": {
+      "en": "Shopping",
+      "bn": "শপিং"
+    },
+    "nearbyGroups.transport": {
+      "en": "Transport",
+      "bn": "যাতায়াত"
+    },
+    "nearbyGroups.other": {
+      "en": "Other places",
+      "bn": "অন্যান্য স্থান"
+    },
+    "airport": {
+      "en": "{km} km to the airport",
+      "bn": "বিমানবন্দর {km} কিমি"
+    },
+    "priceBox.price": {
+      "en": "Price",
+      "bn": "মূল্য"
+    },
+    "priceBox.perMonth": {
+      "en": "per month",
+      "bn": "প্রতি মাস"
+    },
+    "priceBox.perSqft": {
+      "en": "{amount} per sqft",
+      "bn": "প্রতি বর্গফুট {amount}"
+    },
+    "priceBox.plusService": {
+      "en": "+ {amount} service charge",
+      "bn": "+ {amount} সার্ভিস চার্জ"
+    },
+    "priceBox.priceOnRequest": {
+      "en": "Call for price",
+      "bn": "মূল্যের জন্য কল করুন"
+    },
+    "priceBox.call": {
+      "en": "Call advisor",
+      "bn": "অ্যাডভাইজারকে কল"
+    },
+    "priceBox.whatsapp": {
+      "en": "WhatsApp",
+      "bn": "হোয়াটসঅ্যাপ"
+    },
+    "priceBox.whatsappText": {
+      "en": "Hello Property Index, I am interested in property {id}.",
+      "bn": "হ্যালো প্রপার্টি ইনডেক্স, আমি {id} নম্বর প্রপার্টিতে আগ্রহী।"
+    },
+    "priceBox.id": {
+      "en": "Property ID",
+      "bn": "প্রপার্টি আইডি"
+    },
+    "priceBox.copy": {
+      "en": "Copy ID",
+      "bn": "আইডি কপি"
+    },
+    "priceBox.copied": {
+      "en": "Copied",
+      "bn": "কপি হয়েছে"
+    },
+    "priceBox.trust": {
+      "en": "Verified by Property Index",
+      "bn": "প্রপার্টি ইনডেক্স যাচাইকৃত"
+    },
+    "priceBox.visit": {
+      "en": "Ask for a site visit",
+      "bn": "সাইট ভিজিটের অনুরোধ"
+    },
+    "priceBox.offerNote": {
+      "en": "Listed price. Final terms are confirmed by our advisor.",
+      "bn": "তালিকাভুক্ত মূল্য। চূড়ান্ত শর্ত অ্যাডভাইজার নিশ্চিত করবেন।"
+    },
+    "priceBox.callShort": {
+      "en": "Call",
+      "bn": "কল"
+    },
+    "gallery.photos": {
+      "en": "Photos",
+      "bn": "ছবি"
+    },
+    "gallery.all": {
+      "en": "All {n} photos",
+      "bn": "সব {n}টি ছবি"
+    },
+    "gallery.close": {
+      "en": "Close",
+      "bn": "বন্ধ"
+    },
+    "gallery.prev": {
+      "en": "Previous photo",
+      "bn": "আগের ছবি"
+    },
+    "gallery.next": {
+      "en": "Next photo",
+      "bn": "পরের ছবি"
+    },
+    "gallery.open": {
+      "en": "Open photo viewer",
+      "bn": "ছবি বড় করে দেখুন"
+    },
+    "gallery.noPhoto": {
+      "en": "No photo yet",
+      "bn": "এখনও ছবি নেই"
+    },
+    "gallery.count": {
+      "en": "{current} / {total}",
+      "bn": "{current} / {total}"
+    },
+    "back": {
+      "en": "All properties",
+      "bn": "সব প্রপার্টি"
+    },
+    "share": {
+      "en": "Share",
+      "bn": "শেয়ার"
+    },
+    "shareCopied": {
+      "en": "Link copied",
+      "bn": "লিংক কপি হয়েছে"
+    },
+    "updated": {
+      "en": "Updated {date}",
+      "bn": "হালনাগাদ {date}"
+    },
+    "more": {
+      "en": "Show more",
+      "bn": "আরও দেখুন"
+    },
+    "less": {
+      "en": "Show less",
+      "bn": "কম দেখুন"
+    },
+    "notProvided": {
+      "en": "Not provided",
+      "bn": "দেওয়া হয়নি"
+    },
+    "stat.beds": {
+      "en": "Beds",
+      "bn": "বেড"
+    },
+    "stat.baths": {
+      "en": "Baths",
+      "bn": "বাথ"
+    },
+    "stat.size": {
+      "en": "Size",
+      "bn": "আকার"
+    },
+    "stat.balconies": {
+      "en": "Balconies",
+      "bn": "বারান্দা"
+    },
+    "stat.parking": {
+      "en": "Parking",
+      "bn": "পার্কিং"
+    },
+    "stat.katha": {
+      "en": "Land",
+      "bn": "জমি"
+    },
+    "mobileBar.from": {
+      "en": "Price",
+      "bn": "মূল্য"
+    },
+    "lead.title": {
+      "en": "Interested in this property?",
+      "bn": "এই প্রপার্টিতে আগ্রহী?"
+    },
+    "lead.subtitle": {
+      "en": "Leave your number. A Property Index advisor will call you with verified details.",
+      "bn": "আপনার নম্বর দিন। প্রপার্টি ইনডেক্সের অ্যাডভাইজার যাচাইকৃত তথ্য নিয়ে আপনাকে কল করবেন।"
+    },
+    "lead.kindCallback": {
+      "en": "Call me back",
+      "bn": "আমাকে কল করুন"
+    },
+    "lead.kindVisit": {
+      "en": "Book a site visit",
+      "bn": "সাইট ভিজিট বুক করুন"
+    },
+    "lead.kindPrice": {
+      "en": "Get price details",
+      "bn": "মূল্যের বিস্তারিত"
+    },
+    "lead.name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "lead.phone": {
+      "en": "Mobile number",
+      "bn": "মোবাইল নম্বর"
+    },
+    "lead.phoneHint": {
+      "en": "01XXXXXXXXX",
+      "bn": "01XXXXXXXXX"
+    },
+    "lead.message": {
+      "en": "Message (optional)",
+      "bn": "বার্তা (ঐচ্ছিক)"
+    },
+    "lead.messageHint": {
+      "en": "Anything you would like us to know?",
+      "bn": "আমাদের কিছু জানাতে চান?"
+    },
+    "lead.time": {
+      "en": "Best time to call",
+      "bn": "কল করার সুবিধাজনক সময়"
+    },
+    "lead.timeMorning": {
+      "en": "Morning",
+      "bn": "সকাল"
+    },
+    "lead.timeAfternoon": {
+      "en": "Afternoon",
+      "bn": "দুপুর"
+    },
+    "lead.timeEvening": {
+      "en": "Evening",
+      "bn": "সন্ধ্যা"
+    },
+    "lead.timeAny": {
+      "en": "Any time",
+      "bn": "যেকোনো সময়"
+    },
+    "lead.submitCallback": {
+      "en": "Request a call",
+      "bn": "কল রিকোয়েস্ট করুন"
+    },
+    "lead.submitVisit": {
+      "en": "Book my visit",
+      "bn": "ভিজিট বুক করুন"
+    },
+    "lead.submitPrice": {
+      "en": "Send me the details",
+      "bn": "বিস্তারিত পাঠান"
+    },
+    "lead.sending": {
+      "en": "Sending…",
+      "bn": "পাঠানো হচ্ছে…"
+    },
+    "lead.privacy": {
+      "en": "We use your number only to contact you about this property.",
+      "bn": "আপনার নম্বর শুধু এই প্রপার্টির বিষয়ে যোগাযোগের জন্য ব্যবহৃত হবে।"
+    },
+    "lead.errName": {
+      "en": "Please enter your name.",
+      "bn": "আপনার নাম লিখুন।"
+    },
+    "lead.errPhone": {
+      "en": "Enter a valid Bangladeshi mobile number.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+    },
+    "lead.errRate": {
+      "en": "Too many requests. Please call us instead.",
+      "bn": "অনেকবার চেষ্টা হয়েছে। অনুগ্রহ করে সরাসরি কল করুন।"
+    },
+    "lead.errServer": {
+      "en": "Something went wrong. Please call or WhatsApp us.",
+      "bn": "কিছু ভুল হয়েছে। অনুগ্রহ করে কল বা হোয়াটসঅ্যাপ করুন।"
+    },
+    "lead.errNetwork": {
+      "en": "No connection. Check your internet and try again.",
+      "bn": "ইন্টারনেট সংযোগ নেই। আবার চেষ্টা করুন।"
+    },
+    "lead.successTitle": {
+      "en": "Request received",
+      "bn": "অনুরোধ গ্রহণ করা হয়েছে"
+    },
+    "lead.successBody": {
+      "en": "Thank you, {name}. An advisor will contact you on {phone} about {id}.",
+      "bn": "ধন্যবাদ {name}। {id} প্রপার্টির বিষয়ে একজন অ্যাডভাইজার {phone} নম্বরে যোগাযোগ করবেন।"
+    },
+    "lead.successWa": {
+      "en": "Chat on WhatsApp now",
+      "bn": "এখনই হোয়াটসঅ্যাপে কথা বলুন"
+    },
+    "lead.another": {
+      "en": "Send another request",
+      "bn": "আরেকটি অনুরোধ পাঠান"
+    },
+    "lead.orCall": {
+      "en": "Prefer to talk now?",
+      "bn": "এখনই কথা বলতে চান?"
+    },
+    "lead.open": {
+      "en": "Request a call",
+      "bn": "কল রিকোয়েস্ট"
+    },
+    "lead.close": {
+      "en": "Close",
+      "bn": "বন্ধ"
+    },
+    "lead.sheetTitle": {
+      "en": "Talk to an advisor",
+      "bn": "অ্যাডভাইজারের সাথে কথা বলুন"
+    },
+    "lead.whatsappText": {
+      "en": "Hello Property Index, I am {name}. I am interested in property {id}.",
+      "bn": "হ্যালো প্রপার্টি ইনডেক্স, আমি {name}। আমি {id} নম্বর প্রপার্টিতে আগ্রহী।"
+    },
+    "lead.openShort": {
+      "en": "Call me",
+      "bn": "কল দিন"
+    },
+    "hero.photos": {
+      "en": "See all photos",
+      "bn": "সব ছবি দেখুন"
+    },
+    "hero.callback": {
+      "en": "Request a call",
+      "bn": "কল রিকোয়েস্ট"
+    },
+    "hero.priceLabel": {
+      "en": "Price",
+      "bn": "মূল্য"
+    },
+    "hero.scroll": {
+      "en": "Explore",
+      "bn": "দেখুন"
+    },
+    "highlights.title": {
+      "en": "Why this property",
+      "bn": "কেন এই প্রপার্টি"
+    },
+    "highlights.subtitle": {
+      "en": "The things buyers ask about first.",
+      "bn": "ক্রেতারা সবার আগে যা জানতে চান।"
+    },
+    "highlights.ready": {
+      "en": "Ready to move in",
+      "bn": "উঠে পড়ার জন্য প্রস্তুত"
+    },
+    "highlights.brand_new": {
+      "en": "Brand new",
+      "bn": "একদম নতুন"
+    },
+    "highlights.under_construction": {
+      "en": "Under construction",
+      "bn": "নির্মাণাধীন"
+    },
+    "highlights.used": {
+      "en": "Resale property",
+      "bn": "রিসেল প্রপার্টি"
+    },
+    "highlights.handover": {
+      "en": "Handover {year}",
+      "bn": "হ্যান্ডওভার {year}"
+    },
+    "highlights.facing": {
+      "en": "{dir} facing",
+      "bn": "{dir} মুখী"
+    },
+    "highlights.registered": {
+      "en": "Registered",
+      "bn": "রেজিস্টার্ড"
+    },
+    "highlights.developer": {
+      "en": "By {name}",
+      "bn": "ডেভেলপার: {name}"
+    },
+    "highlights.road": {
+      "en": "{n} ft wide road",
+      "bn": "{n} ফুট চওড়া রাস্তা"
+    },
+    "highlights.parking": {
+      "en": "{n} car parking",
+      "bn": "{n}টি কার পার্কিং"
+    },
+    "highlights.lift": {
+      "en": "Lift",
+      "bn": "লিফট"
+    },
+    "highlights.nearby": {
+      "en": "Near {place}",
+      "bn": "{place}-এর কাছে"
+    },
+    "highlights.amenities": {
+      "en": "{n} amenities",
+      "bn": "{n}টি সুবিধা"
+    },
+    "highlights.verified": {
+      "en": "Verified listing",
+      "bn": "যাচাইকৃত লিস্টিং"
+    },
+    "highlights.fullFloor": {
+      "en": "Full floor",
+      "bn": "ফুল ফ্লোর"
+    },
+    "highlights.vacant": {
+      "en": "Vacant, available now",
+      "bn": "খালি, এখনই পাওয়া যাবে"
+    },
+    "price.title": {
+      "en": "Price & financing",
+      "bn": "মূল্য ও অর্থায়ন"
+    },
+    "price.subtitle": {
+      "en": "What you pay and what it could look like monthly.",
+      "bn": "আপনি কত দেবেন এবং মাসিক কিস্তি কেমন হতে পারে।"
+    },
+    "price.offer": {
+      "en": "Listed price",
+      "bn": "তালিকাভুক্ত মূল্য"
+    },
+    "price.perSqft": {
+      "en": "Per sqft",
+      "bn": "প্রতি বর্গফুট"
+    },
+    "price.service": {
+      "en": "Service charge",
+      "bn": "সার্ভিস চার্জ"
+    },
+    "emi.title": {
+      "en": "Estimate your monthly payment",
+      "bn": "মাসিক কিস্তির আনুমানিক হিসাব"
+    },
+    "emi.down": {
+      "en": "Down payment",
+      "bn": "ডাউন পেমেন্ট"
+    },
+    "emi.rate": {
+      "en": "Interest rate",
+      "bn": "সুদের হার"
+    },
+    "emi.years": {
+      "en": "Loan term",
+      "bn": "ঋণের মেয়াদ"
+    },
+    "emi.yearsUnit": {
+      "en": "{n} years",
+      "bn": "{n} বছর"
+    },
+    "emi.monthly": {
+      "en": "Estimated monthly payment",
+      "bn": "আনুমানিক মাসিক কিস্তি"
+    },
+    "emi.loan": {
+      "en": "Loan amount",
+      "bn": "ঋণের পরিমাণ"
+    },
+    "emi.disclaimer": {
+      "en": "Indicative estimate, not an offer. Real rates and terms depend on the bank.",
+      "bn": "এটি শুধু ধারণা, কোনো অফার নয়। প্রকৃত হার ও শর্ত ব্যাংকের উপর নির্ভর করে।"
+    },
+    "emi.cta": {
+      "en": "Ask about financing",
+      "bn": "অর্থায়ন সম্পর্কে জানুন"
+    },
+    "steps.title": {
+      "en": "How it works",
+      "bn": "কীভাবে কাজ করে"
+    },
+    "steps.subtitle": {
+      "en": "From first call to keys in hand, with an advisor beside you.",
+      "bn": "প্রথম কল থেকে চাবি হাতে পাওয়া পর্যন্ত, পাশে একজন অ্যাডভাইজার।"
+    },
+    "steps.s1": {
+      "en": "Request a call",
+      "bn": "কল রিকোয়েস্ট করুন"
+    },
+    "steps.s1b": {
+      "en": "Leave your name and number. It takes 20 seconds.",
+      "bn": "নাম ও নম্বর দিন। মাত্র ২০ সেকেন্ড লাগবে।"
+    },
+    "steps.s2": {
+      "en": "Get verified details",
+      "bn": "যাচাইকৃত তথ্য পান"
+    },
+    "steps.s2b": {
+      "en": "An advisor shares the price, availability and paperwork status.",
+      "bn": "অ্যাডভাইজার মূল্য, প্রাপ্যতা ও কাগজপত্রের অবস্থা জানাবেন।"
+    },
+    "steps.s3": {
+      "en": "Visit the property",
+      "bn": "প্রপার্টি দেখুন"
+    },
+    "steps.s3b": {
+      "en": "See it in person with our advisor, no pressure.",
+      "bn": "অ্যাডভাইজারের সাথে সরাসরি দেখুন, কোনো চাপ নেই।"
+    },
+    "related.title": {
+      "en": "Similar properties",
+      "bn": "অনুরূপ প্রপার্টি"
+    },
+    "related.subtitle": {
+      "en": "More verified options you may like.",
+      "bn": "আপনার পছন্দ হতে পারে এমন আরও যাচাইকৃত অপশন।"
+    },
+    "related.all": {
+      "en": "See all properties",
+      "bn": "সব প্রপার্টি দেখুন"
+    },
+    "cta.title": {
+      "en": "Found what you were looking for?",
+      "bn": "যা খুঁজছিলেন তা পেয়েছেন?"
+    },
+    "cta.body": {
+      "en": "Property {id} is listed with Property Index. Talk to an advisor before someone else does.",
+      "bn": "{id} প্রপার্টিটি প্রপার্টি ইনডেক্সে তালিকাভুক্ত। অন্য কেউ নেওয়ার আগে অ্যাডভাইজারের সাথে কথা বলুন।"
+    },
+    "cta.visit": {
+      "en": "Book a site visit",
+      "bn": "সাইট ভিজিট বুক করুন"
+    },
+    "trust.verified": {
+      "en": "Verified by Property Index",
+      "bn": "প্রপার্টি ইনডেক্স যাচাইকৃত"
+    },
+    "trust.advisor": {
+      "en": "Free advisor guidance",
+      "bn": "বিনামূল্যে অ্যাডভাইজার সহায়তা"
+    },
+    "trust.paperwork": {
+      "en": "Documents checked",
+      "bn": "কাগজপত্র যাচাই"
+    },
+    "media.label": {
+      "en": "Property media",
+      "bn": "প্রপার্টির মিডিয়া"
+    },
+    "media.photos": {
+      "en": "Photos",
+      "bn": "ছবি"
+    },
+    "media.video": {
+      "en": "Video tour",
+      "bn": "ভিডিও ট্যুর"
+    },
+    "media.plan": {
+      "en": "Floor plan",
+      "bn": "ফ্লোর প্ল্যান"
+    },
+    "media.none": {
+      "en": "No photos yet",
+      "bn": "এখনও ছবি নেই"
+    },
+    "media.open": {
+      "en": "Open photo",
+      "bn": "ছবি খুলুন"
+    },
+    "media.prev": {
+      "en": "Previous",
+      "bn": "আগের"
+    },
+    "media.next": {
+      "en": "Next",
+      "bn": "পরের"
+    },
+    "media.pause": {
+      "en": "Pause slideshow",
+      "bn": "স্লাইডশো থামান"
+    },
+    "media.play": {
+      "en": "Play slideshow",
+      "bn": "স্লাইডশো চালান"
+    },
+    "media.close": {
+      "en": "Close",
+      "bn": "বন্ধ"
+    },
+    "media.playVideo": {
+      "en": "Play video tour",
+      "bn": "ভিডিও ট্যুর চালান"
+    },
+    "contact.title": {
+      "en": "Interested in this property?",
+      "bn": "এই প্রপার্টিতে আগ্রহী?"
+    },
+    "contact.subtitle": {
+      "en": "Fastest is WhatsApp or a call. Or send a request for {id} and an advisor will contact you.",
+      "bn": "সবচেয়ে দ্রুত হোয়াটসঅ্যাপ বা কল। অথবা {id}-এর জন্য অনুরোধ পাঠান, অ্যাডভাইজার যোগাযোগ করবেন।"
+    },
+    "contact.steps": {
+      "en": "Request steps",
+      "bn": "অনুরোধের ধাপ"
+    },
+    "contact.step1": {
+      "en": "Choose",
+      "bn": "বেছে নিন"
+    },
+    "contact.step2": {
+      "en": "Your details",
+      "bn": "আপনার তথ্য"
+    },
+    "contact.step3": {
+      "en": "Done",
+      "bn": "সম্পন্ন"
+    },
+    "contact.hintCallback": {
+      "en": "An advisor calls you back",
+      "bn": "অ্যাডভাইজার আপনাকে কল করবেন"
+    },
+    "contact.hintVisit": {
+      "en": "Pick a time to see it in person",
+      "bn": "সরাসরি দেখার সময় বেছে নিন"
+    },
+    "contact.hintPrice": {
+      "en": "Full price and payment options",
+      "bn": "পূর্ণ মূল্য ও পেমেন্ট অপশন"
+    },
+    "contact.back": {
+      "en": "Back",
+      "bn": "পিছনে"
+    },
+    "factTabs.overview": {
+      "en": "Overview",
+      "bn": "সংক্ষেপে"
+    },
+    "factTabs.rooms": {
+      "en": "Rooms",
+      "bn": "রুম"
+    },
+    "factTabs.building": {
+      "en": "Building",
+      "bn": "ভবন"
+    },
+    "factTabs.location": {
+      "en": "Location",
+      "bn": "অবস্থান"
+    }
+  },
+  "Footer": {
+    "home": {
+      "en": "Property Index home",
+      "bn": "প্রপার্টি ইনডেক্স হোম"
+    },
+    "ctaTitle": {
+      "en": "Looking to buy, rent or sell?",
+      "bn": "কিনতে, ভাড়া নিতে বা বিক্রি করতে চান?"
+    },
+    "ctaBody": {
+      "en": "Talk to a Property Index advisor. Verified listings, honest guidance.",
+      "bn": "প্রপার্টি ইনডেক্সের অ্যাডভাইজারের সাথে কথা বলুন। যাচাইকৃত লিস্টিং, সৎ পরামর্শ।"
+    },
+    "about": {
+      "en": "Property Index Ltd. helps you buy, sell and rent verified flats, plots and commercial space in Bashundhara R/A, Uttara and across Dhaka.",
+      "bn": "প্রপার্টি ইনডেক্স লিমিটেড বসুন্ধরা আর/এ, উত্তরা ও ঢাকার সর্বত্র যাচাইকৃত ফ্ল্যাট, প্লট ও বাণিজ্যিক স্পেস কেনা, বেচা ও ভাড়ায় সহায়তা করে।"
+    },
+    "social": {
+      "en": "Social media",
+      "bn": "সোশ্যাল মিডিয়া"
+    },
+    "columns.explore": {
+      "en": "Explore",
+      "bn": "এক্সপ্লোর"
+    },
+    "columns.services": {
+      "en": "Services",
+      "bn": "সেবা"
+    },
+    "columns.company": {
+      "en": "Company",
+      "bn": "কোম্পানি"
+    },
+    "columns.contact": {
+      "en": "Contact us",
+      "bn": "যোগাযোগ"
+    },
+    "links.buy": {
+      "en": "Properties for sale",
+      "bn": "বিক্রয়ের প্রপার্টি"
+    },
+    "links.rent": {
+      "en": "Properties to rent",
+      "bn": "ভাড়ার প্রপার্টি"
+    },
+    "links.land": {
+      "en": "Plots & land",
+      "bn": "প্লট ও জমি"
+    },
+    "links.newProjects": {
+      "en": "New projects",
+      "bn": "নতুন প্রকল্প"
+    },
+    "links.addProperty": {
+      "en": "Sell or rent your property",
+      "bn": "আপনার প্রপার্টি বিক্রি বা ভাড়া দিন"
+    },
+    "links.loanCalculator": {
+      "en": "Loan calculator",
+      "bn": "লোন ক্যালকুলেটর"
+    },
+    "links.homeLoan": {
+      "en": "Home loan",
+      "bn": "হোম লোন"
+    },
+    "links.landCalculator": {
+      "en": "Land area calculator",
+      "bn": "জমির পরিমাপ ক্যালকুলেটর"
+    },
+    "links.interior": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+    },
+    "links.guides": {
+      "en": "Area guides",
+      "bn": "এলাকা গাইড"
+    },
+    "links.about": {
+      "en": "About us",
+      "bn": "আমাদের সম্পর্কে"
+    },
+    "links.career": {
+      "en": "Career",
+      "bn": "ক্যারিয়ার"
+    },
+    "links.blog": {
+      "en": "Blog",
+      "bn": "ব্লগ"
+    },
+    "links.contact": {
+      "en": "Contact us",
+      "bn": "যোগাযোগ"
+    },
+    "links.privacy": {
+      "en": "Privacy policy",
+      "bn": "গোপনীয়তা নীতি"
+    },
+    "copyright": {
+      "en": "© {year} Property Index. All rights reserved.",
+      "bn": "© {year} প্রপার্টি ইনডেক্স। সর্বস্বত্ব সংরক্ষিত।"
+    },
+    "tagline": {
+      "en": "Bangladesh's trusted property marketplace",
+      "bn": "বাংলাদেশের বিশ্বস্ত প্রপার্টি মার্কেটপ্লেস"
+    }
+  },
+  "Faq": {
+    "title": {
+      "en": "Frequently asked questions",
+      "bn": "সাধারণ জিজ্ঞাসা"
+    },
+    "subtitle": {
+      "en": "Quick answers about buying, renting and selling with Property Index.",
+      "bn": "প্রপার্টি ইনডেক্সের সাথে কেনা, ভাড়া ও বিক্রি নিয়ে দ্রুত উত্তর।"
+    },
+    "eyebrow": {
+      "en": "FAQ",
+      "bn": "জিজ্ঞাসা"
+    }
+  },
+  "Home": {
+    "areas.label": {
+      "en": "Properties by area",
+      "bn": "এলাকাভিত্তিক প্রপার্টি"
+    },
+    "areas.forSale": {
+      "en": "{count} for sale",
+      "bn": "{count}টি বিক্রির"
+    },
+    "areas.forRent": {
+      "en": "{count} for rent",
+      "bn": "{count}টি ভাড়ার"
+    },
+    "areas.land": {
+      "en": "{count} land",
+      "bn": "{count}টি জমি"
+    },
+    "areas.viewAll": {
+      "en": "View all in {area}",
+      "bn": "{area}-এর সব দেখুন"
+    },
+    "areas.guide": {
+      "en": "Area guide",
+      "bn": "এলাকা গাইড"
+    },
+    "areas.none": {
+      "en": "Area guide",
+      "bn": "এলাকা গাইড"
+    },
+    "areas.featured": {
+      "en": "Our home ground",
+      "bn": "আমাদের নিজস্ব এলাকা"
+    },
+    "areas.other": {
+      "en": "Other areas we cover",
+      "bn": "আমরা যেসব এলাকায় কাজ করি"
+    },
+    "areas.newest": {
+      "en": "Newest in {area}",
+      "bn": "{area}-এর নতুন প্রপার্টি"
+    },
+    "areas.count": {
+      "en": "{count, plural, one {# property} other {# properties}}",
+      "bn": "{count}টি প্রপার্টি"
+    },
+    "areas.filterLabel": {
+      "en": "Show",
+      "bn": "দেখুন"
+    },
+    "areas.fAll": {
+      "en": "All",
+      "bn": "সব"
+    },
+    "areas.fFlat": {
+      "en": "Flats",
+      "bn": "ফ্ল্যাট"
+    },
+    "areas.fLand": {
+      "en": "Land",
+      "bn": "জমি"
+    },
+    "areas.fRent": {
+      "en": "Rent",
+      "bn": "ভাড়া"
+    },
+    "areas.viewAllFlat": {
+      "en": "View all flats in {area}",
+      "bn": "{area}-এর সব ফ্ল্যাট দেখুন"
+    },
+    "areas.viewAllLand": {
+      "en": "View all land in {area}",
+      "bn": "{area}-এর সব জমি দেখুন"
+    },
+    "areas.viewAllRent": {
+      "en": "View all rentals in {area}",
+      "bn": "{area}-এর সব ভাড়ার প্রপার্টি দেখুন"
+    },
+    "areas.newestFlat": {
+      "en": "Newest flats in {area}",
+      "bn": "{area}-এর নতুন ফ্ল্যাট"
+    },
+    "areas.newestLand": {
+      "en": "Newest land in {area}",
+      "bn": "{area}-এর নতুন জমি"
+    },
+    "areas.newestRent": {
+      "en": "Newest rentals in {area}",
+      "bn": "{area}-এর নতুন ভাড়ার প্রপার্টি"
+    },
+    "areas.emptyFlat": {
+      "en": "No flats listed in {area} right now.",
+      "bn": "{area}-এ এখন কোনো ফ্ল্যাট নেই।"
+    },
+    "areas.emptyLand": {
+      "en": "No land listed in {area} right now.",
+      "bn": "{area}-এ এখন কোনো জমি নেই।"
+    },
+    "areas.emptyRent": {
+      "en": "No rentals listed in {area} right now.",
+      "bn": "{area}-এ এখন ভাড়ার কোনো প্রপার্টি নেই।"
+    },
+    "areas.loadError": {
+      "en": "We couldn't load these properties.",
+      "bn": "প্রপার্টিগুলো লোড করা যায়নি।"
+    },
+    "areas.browseFlat": {
+      "en": "Browse flats in all areas",
+      "bn": "সব এলাকার ফ্ল্যাট দেখুন"
+    },
+    "areas.browseLand": {
+      "en": "Browse land in all areas",
+      "bn": "সব এলাকার জমি দেখুন"
+    },
+    "areas.browseRent": {
+      "en": "Browse rentals in all areas",
+      "bn": "সব এলাকার ভাড়ার প্রপার্টি দেখুন"
+    },
+    "areas.browseAll": {
+      "en": "Browse all properties",
+      "bn": "সব প্রপার্টি দেখুন"
+    },
+    "exclusive.label": {
+      "en": "Exclusive properties",
+      "bn": "এক্সক্লুসিভ প্রপার্টি"
+    },
+    "exclusive.hot": {
+      "en": "Hot property",
+      "bn": "হট প্রপার্টি"
+    },
+    "exclusive.urgent": {
+      "en": "Urgent sell",
+      "bn": "জরুরি বিক্রি"
+    },
+    "exclusive.latest": {
+      "en": "Latest",
+      "bn": "সর্বশেষ"
+    },
+    "exclusive.exclusive": {
+      "en": "Exclusive",
+      "bn": "এক্সক্লুসিভ"
+    },
+    "exclusive.empty": {
+      "en": "No properties here yet.",
+      "bn": "এখানে এখনো কোনো প্রপার্টি নেই।"
+    },
+    "help.audience": {
+      "en": "I want to",
+      "bn": "আমি চাই"
+    },
+    "help.pillarsTitle": {
+      "en": "Why it feels easy with us",
+      "bn": "আমাদের সাথে কেন সহজ"
+    },
+    "help.stepsTitle": {
+      "en": "Our easy process",
+      "bn": "আমাদের সহজ প্রক্রিয়া"
+    },
+    "help.step": {
+      "en": "Step {n}",
+      "bn": "ধাপ {n}"
+    },
+    "help.paymentTitle": {
+      "en": "Easy payment solutions",
+      "bn": "সহজ পেমেন্ট সমাধান"
+    },
+    "help.paymentBody": {
+      "en": "Money should never be the reason you wait.",
+      "bn": "টাকা যেন কখনো অপেক্ষার কারণ না হয়।"
+    },
+    "help.talk": {
+      "en": "Talk to an advisor",
+      "bn": "অ্যাডভাইজারের সাথে কথা বলুন"
+    },
+    "stats.label": {
+      "en": "Our numbers",
+      "bn": "আমাদের সংখ্যা"
+    },
+    "testimonials.label": {
+      "en": "Customer reviews",
+      "bn": "গ্রাহকদের মতামত"
+    },
+    "testimonials.stars": {
+      "en": "{n} out of 5 stars",
+      "bn": "৫ এর মধ্যে {n} স্টার"
+    },
+    "testimonials.via": {
+      "en": "via {source}",
+      "bn": "{source} থেকে"
+    },
+    "partners.label": {
+      "en": "Our partners",
+      "bn": "আমাদের পার্টনার"
+    },
+    "ai.section": {
+      "en": "AI property assistant",
+      "bn": "এআই প্রপার্টি সহকারী"
+    },
+    "ai.promptsTitle": {
+      "en": "Try asking",
+      "bn": "এভাবে জিজ্ঞেস করুন"
+    },
+    "ai.preview": {
+      "en": "Preview",
+      "bn": "প্রিভিউ"
+    },
+    "ai.assistantName": {
+      "en": "Property Index AI",
+      "bn": "প্রপার্টি ইনডেক্স এআই"
+    },
+    "ai.assistantReply": {
+      "en": "Here are verified properties that match your budget and area.",
+      "bn": "আপনার বাজেট ও এলাকার সাথে মানানসই যাচাই করা প্রপার্টি এখানে।"
+    },
+    "ai.inputHint": {
+      "en": "Ask about a flat, plot or rent…",
+      "bn": "ফ্ল্যাট, প্লট বা ভাড়া নিয়ে জিজ্ঞেস করুন…"
+    },
+    "ai.browse": {
+      "en": "Browse properties",
+      "bn": "প্রপার্টি দেখুন"
+    },
+    "ai.p1": {
+      "en": "Flat in Bashundhara",
+      "bn": "বসুন্ধরায় ফ্ল্যাট"
+    },
+    "ai.p2": {
+      "en": "Plot in Uttara",
+      "bn": "উত্তরায় প্লট"
+    },
+    "ai.p3": {
+      "en": "Rent in Gulshan",
+      "bn": "গুলশানে ভাড়া"
+    }
+  },
+  "Projects": {
+    "metaTitle": {
+      "en": "Projects by Property Index",
+      "bn": "প্রপার্টি ইনডেক্সের প্রজেক্টসমূহ"
+    },
+    "metaDescription": {
+      "en": "Upcoming, ongoing and completed residential projects by Property Index Ltd. in Bashundhara, Uttara and across Dhaka.",
+      "bn": "বসুন্ধরা, উত্তরা ও ঢাকা জুড়ে প্রপার্টি ইনডেক্স লিমিটেডের আপকামিং, চলমান ও সম্পন্ন আবাসিক প্রজেক্ট।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Projects",
+      "bn": "প্রজেক্ট"
+    },
+    "eyebrow": {
+      "en": "Our projects",
+      "bn": "আমাদের প্রজেক্ট"
+    },
+    "title": {
+      "en": "Projects built around how you want to live",
+      "bn": "আপনার পছন্দের জীবনযাপনের কথা ভেবে গড়া প্রজেক্ট"
+    },
+    "subtitle": {
+      "en": "Browse upcoming, ongoing and completed Property Index developments, with sizes, locations and a way to book your share.",
+      "bn": "আপকামিং, চলমান ও সম্পন্ন প্রপার্টি ইনডেক্স প্রজেক্ট দেখুন, সাথে সাইজ, লোকেশন এবং শেয়ার বুক করার সুযোগ।"
+    },
+    "searchPlaceholder": {
+      "en": "Search a project or area",
+      "bn": "প্রজেক্ট বা এলাকা খুঁজুন"
+    },
+    "search": {
+      "en": "Search",
+      "bn": "খুঁজুন"
+    },
+    "clear": {
+      "en": "Clear",
+      "bn": "মুছুন"
+    },
+    "tabs.all": {
+      "en": "All",
+      "bn": "সব"
+    },
+    "tabs.upcoming": {
+      "en": "Upcoming",
+      "bn": "আপকামিং"
+    },
+    "tabs.ongoing": {
+      "en": "Ongoing",
+      "bn": "চলমান"
+    },
+    "tabs.completed": {
+      "en": "Completed",
+      "bn": "সম্পন্ন"
+    },
+    "status.upcoming": {
+      "en": "Upcoming",
+      "bn": "আপকামিং"
+    },
+    "status.ongoing": {
+      "en": "Ongoing",
+      "bn": "চলমান"
+    },
+    "status.completed": {
+      "en": "Completed",
+      "bn": "সম্পন্ন"
+    },
+    "results": {
+      "en": "{count, plural, one {# project} other {# projects}}",
+      "bn": "{count}টি প্রজেক্ট"
+    },
+    "empty": {
+      "en": "No projects match your search yet.",
+      "bn": "আপনার সার্চের সাথে মেলে এমন কোনো প্রজেক্ট এখনো নেই।"
+    },
+    "emptyBody": {
+      "en": "Try another status or clear the search. New projects are added regularly.",
+      "bn": "অন্য স্ট্যাটাস বেছে নিন বা সার্চ মুছুন। নতুন প্রজেক্ট নিয়মিত যোগ হয়।"
+    },
+    "error": {
+      "en": "We could not load the projects right now.",
+      "bn": "এই মুহূর্তে প্রজেক্ট লোড করা যাচ্ছে না।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "view": {
+      "en": "View project",
+      "bn": "প্রজেক্ট দেখুন"
+    },
+    "from": {
+      "en": "From",
+      "bn": "শুরু"
+    },
+    "handover": {
+      "en": "Handover {when}",
+      "bn": "হ্যান্ডওভার {when}"
+    },
+    "page": {
+      "en": "Page {page} of {total}",
+      "bn": "পৃষ্ঠা {page} / {total}"
+    },
+    "prev": {
+      "en": "Previous",
+      "bn": "আগের"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরের"
+    },
+    "d.bookShare": {
+      "en": "Book your share",
+      "bn": "আপনার শেয়ার বুক করুন"
+    },
+    "d.callNow": {
+      "en": "Call us now",
+      "bn": "এখনই কল করুন"
+    },
+    "d.whatsapp": {
+      "en": "WhatsApp",
+      "bn": "হোয়াটসঅ্যাপ"
+    },
+    "d.intro": {
+      "en": "About this project",
+      "bn": "এই প্রজেক্ট সম্পর্কে"
+    },
+    "d.keyFacts": {
+      "en": "Key facts",
+      "bn": "মূল তথ্য"
+    },
+    "d.land": {
+      "en": "Land size",
+      "bn": "জমির পরিমাণ"
+    },
+    "d.apartment": {
+      "en": "Apartment size",
+      "bn": "অ্যাপার্টমেন্টের আকার"
+    },
+    "d.building": {
+      "en": "Building size",
+      "bn": "ভবনের আকার"
+    },
+    "d.beds": {
+      "en": "Bedrooms",
+      "bn": "বেডরুম"
+    },
+    "d.baths": {
+      "en": "Bathrooms",
+      "bn": "বাথরুম"
+    },
+    "d.balconies": {
+      "en": "Balconies",
+      "bn": "বারান্দা"
+    },
+    "d.parking": {
+      "en": "Parking",
+      "bn": "পার্কিং"
+    },
+    "d.yes": {
+      "en": "Yes",
+      "bn": "আছে"
+    },
+    "d.gallery": {
+      "en": "Gallery",
+      "bn": "গ্যালারি"
+    },
+    "d.galleryBody": {
+      "en": "A look at the spaces you will live in.",
+      "bn": "যে জায়গাগুলোতে আপনি থাকবেন তার একঝলক।"
+    },
+    "d.location": {
+      "en": "Prime location",
+      "bn": "প্রাইম লোকেশন"
+    },
+    "d.locationBody": {
+      "en": "Unbeatable connectivity to the places that matter.",
+      "bn": "গুরুত্বপূর্ণ জায়গাগুলোর সাথে অতুলনীয় যোগাযোগ।"
+    },
+    "d.map": {
+      "en": "View on map",
+      "bn": "ম্যাপে দেখুন"
+    },
+    "d.floorPlans": {
+      "en": "Floor plans",
+      "bn": "ফ্লোর প্ল্যান"
+    },
+    "d.floorBody": {
+      "en": "Choose a plan to see its layout.",
+      "bn": "লেআউট দেখতে একটি প্ল্যান বেছে নিন।"
+    },
+    "d.why": {
+      "en": "Why this project",
+      "bn": "কেন এই প্রজেক্ট"
+    },
+    "d.brochure": {
+      "en": "Download brochure",
+      "bn": "ব্রোশিওর ডাউনলোড"
+    },
+    "d.startingPrice": {
+      "en": "Starting from",
+      "bn": "শুরু"
+    },
+    "d.priceOnRequest": {
+      "en": "Call for price",
+      "bn": "দামের জন্য কল করুন"
+    },
+    "d.contactTitle": {
+      "en": "Get in touch",
+      "bn": "যোগাযোগ করুন"
+    },
+    "d.contactBody": {
+      "en": "Let's make your investment a reality. Leave your number and an advisor will call you.",
+      "bn": "আসুন আপনার বিনিয়োগ বাস্তব করি। নম্বর দিন, একজন অ্যাডভাইজার কল করবেন।"
+    },
+    "d.name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "d.phone": {
+      "en": "Mobile number",
+      "bn": "মোবাইল নম্বর"
+    },
+    "d.email": {
+      "en": "Email (optional)",
+      "bn": "ইমেইল (ঐচ্ছিক)"
+    },
+    "d.message": {
+      "en": "Message (optional)",
+      "bn": "বার্তা (ঐচ্ছিক)"
+    },
+    "d.send": {
+      "en": "Send now",
+      "bn": "এখনই পাঠান"
+    },
+    "d.sending": {
+      "en": "Sending…",
+      "bn": "পাঠানো হচ্ছে…"
+    },
+    "d.thanks": {
+      "en": "Thank you, {name}. We received your request and will call you soon.",
+      "bn": "ধন্যবাদ {name}। আপনার অনুরোধ পেয়েছি, শীঘ্রই কল করব।"
+    },
+    "d.errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "d.errPhone": {
+      "en": "Enter a valid Bangladeshi mobile number.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+    },
+    "d.errRate": {
+      "en": "Too many requests. Please call us instead.",
+      "bn": "অনেক বেশি অনুরোধ। অনুগ্রহ করে কল করুন।"
+    },
+    "d.errServer": {
+      "en": "Something went wrong. Please call or WhatsApp us.",
+      "bn": "কিছু ভুল হয়েছে। অনুগ্রহ করে কল বা হোয়াটসঅ্যাপ করুন।"
+    },
+    "d.errNetwork": {
+      "en": "No connection. Check your internet and try again.",
+      "bn": "ইন্টারনেট সংযোগ নেই। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "d.privacy": {
+      "en": "We use your number only to contact you about this project.",
+      "bn": "আপনার নম্বর শুধু এই প্রজেক্ট নিয়ে যোগাযোগের জন্য ব্যবহার করা হবে।"
+    },
+    "d.related": {
+      "en": "More projects",
+      "bn": "আরও প্রজেক্ট"
+    },
+    "d.relatedBody": {
+      "en": "Other Property Index developments you may like.",
+      "bn": "প্রপার্টি ইনডেক্সের আরও কিছু প্রজেক্ট।"
+    },
+    "d.notFound": {
+      "en": "Project not found",
+      "bn": "প্রজেক্ট পাওয়া যায়নি"
+    },
+    "d.notFoundBody": {
+      "en": "This project is not available. Browse our other projects.",
+      "bn": "এই প্রজেক্টটি পাওয়া যাচ্ছে না। আমাদের অন্য প্রজেক্ট দেখুন।"
+    },
+    "d.allProjects": {
+      "en": "All projects",
+      "bn": "সব প্রজেক্ট"
+    },
+    "d.office": {
+      "en": "Sales office",
+      "bn": "সেলস অফিস"
+    }
+  },
+  "Areas": {
+    "metaTitle": {
+      "en": "Area guides: Dhaka neighbourhoods explained",
+      "bn": "এলাকা গাইড: ঢাকার পাড়া-মহল্লা"
+    },
+    "metaDescription": {
+      "en": "Explore Dhaka neighbourhoods with insights on lifestyle, schools, hospitals, transport and shopping, plus the verified properties for sale there.",
+      "bn": "জীবনযাত্রা, স্কুল, হাসপাতাল, যাতায়াত ও কেনাকাটা নিয়ে ঢাকার এলাকাগুলো জানুন এবং সেখানকার যাচাই করা প্রপার্টি দেখুন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Area guides",
+      "bn": "এলাকা গাইড"
+    },
+    "eyebrow": {
+      "en": "Discover Bangladesh",
+      "bn": "বাংলাদেশ আবিষ্কার করুন"
+    },
+    "title": {
+      "en": "Find the neighbourhood that fits your life",
+      "bn": "আপনার জীবনের সাথে মানানসই এলাকা খুঁজুন"
+    },
+    "subtitle": {
+      "en": "Explore vibrant areas with insights on lifestyle, amenities and local attractions, then see the verified properties there.",
+      "bn": "জীবনযাত্রা, সুযোগ-সুবিধা ও স্থানীয় আকর্ষণ নিয়ে প্রাণবন্ত এলাকাগুলো ঘুরে দেখুন, তারপর সেখানকার যাচাই করা প্রপার্টি দেখুন।"
+    },
+    "readGuide": {
+      "en": "Read the guide",
+      "bn": "গাইড পড়ুন"
+    },
+    "soon": {
+      "en": "Guide coming soon",
+      "bn": "গাইড শীঘ্রই আসছে"
+    },
+    "properties": {
+      "en": "{count, plural, one {# property} other {# properties}}",
+      "bn": "{count}টি প্রপার্টি"
+    },
+    "search": {
+      "en": "Search an area",
+      "bn": "এলাকা খুঁজুন"
+    },
+    "empty": {
+      "en": "No area matches your search.",
+      "bn": "আপনার সার্চের সাথে কোনো এলাকা মেলেনি।"
+    },
+    "error": {
+      "en": "We could not load the area guides right now.",
+      "bn": "এই মুহূর্তে এলাকা গাইড লোড করা যাচ্ছে না।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "sections": {
+      "en": "In this guide",
+      "bn": "এই গাইডে"
+    },
+    "propertiesIn": {
+      "en": "Properties in {area}",
+      "bn": "{area}-এর প্রপার্টি"
+    },
+    "propertiesBody": {
+      "en": "Verified properties for sale and rent here, from Property Index.",
+      "bn": "এখানে বিক্রি ও ভাড়ার যাচাই করা প্রপার্টি, প্রপার্টি ইনডেক্স থেকে।"
+    },
+    "viewAll": {
+      "en": "View all properties in {area}",
+      "bn": "{area}-এর সব প্রপার্টি দেখুন"
+    },
+    "forSale": {
+      "en": "{count} for sale",
+      "bn": "{count}টি বিক্রির"
+    },
+    "forRent": {
+      "en": "{count} for rent",
+      "bn": "{count}টি ভাড়ার"
+    },
+    "land": {
+      "en": "{count} land",
+      "bn": "{count}টি জমি"
+    },
+    "otherAreas": {
+      "en": "Explore other areas",
+      "bn": "অন্য এলাকা দেখুন"
+    },
+    "allGuides": {
+      "en": "All area guides",
+      "bn": "সব এলাকা গাইড"
+    },
+    "comingTitle": {
+      "en": "The full guide for {area} is on its way",
+      "bn": "{area}-এর পূর্ণ গাইড আসছে"
+    },
+    "comingBody": {
+      "en": "Meanwhile our advisors know this area well. Ask us about prices, projects and what living there is like.",
+      "bn": "ততক্ষণ আমাদের অ্যাডভাইজাররা এই এলাকা ভালো জানেন। দাম, প্রকল্প ও সেখানে থাকার অভিজ্ঞতা নিয়ে আমাদের জিজ্ঞেস করুন।"
+    },
+    "noProperties": {
+      "en": "No properties are listed here right now. Ask an advisor and we will find options for you.",
+      "bn": "এখন এখানে কোনো প্রপার্টি তালিকাভুক্ত নেই। অ্যাডভাইজারকে বলুন, আমরা আপনার জন্য অপশন খুঁজে দেব।"
+    },
+    "notFound": {
+      "en": "Area guide not found",
+      "bn": "এলাকা গাইড পাওয়া যায়নি"
+    },
+    "notFoundBody": {
+      "en": "We could not find this guide. Browse all area guides.",
+      "bn": "এই গাইডটি পাওয়া যায়নি। সব এলাকা গাইড দেখুন।"
+    }
+  },
+  "PropertyGuide": {
+    "metaTitle": {
+      "en": "Property guide: how to buy, sell and rent in Bangladesh",
+      "bn": "প্রপার্টি গাইড: বাংলাদেশে কেনা, বিক্রি ও ভাড়া"
+    },
+    "metaDescription": {
+      "en": "Step-by-step guides to buying a flat or land, selling your property and renting a home in Bangladesh, with the document and price checks that protect you.",
+      "bn": "ফ্ল্যাট বা জমি কেনা, প্রপার্টি বিক্রি এবং বাসা ভাড়া নেওয়ার ধাপে ধাপে গাইড, সাথে কাগজপত্র ও দামের যে যাচাইগুলো আপনাকে সুরক্ষিত রাখে।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Property guide",
+      "bn": "প্রপার্টি গাইড"
+    },
+    "eyebrow": {
+      "en": "Property guide",
+      "bn": "প্রপার্টি গাইড"
+    },
+    "title": {
+      "en": "Your step-by-step guide to buying, selling and renting",
+      "bn": "কেনা, বিক্রি ও ভাড়ার ধাপে ধাপে গাইড"
+    },
+    "subtitle": {
+      "en": "Clear steps, the checks that protect your money, and our team beside you at every stage.",
+      "bn": "স্পষ্ট ধাপ, আপনার টাকা সুরক্ষিত রাখার যাচাই এবং প্রতিটি পর্যায়ে আমাদের টিম আপনার পাশে।"
+    },
+    "tabs.buy": {
+      "en": "Buy",
+      "bn": "কেনা"
+    },
+    "tabs.sell": {
+      "en": "Sell",
+      "bn": "বিক্রি"
+    },
+    "tabs.rent": {
+      "en": "Rent",
+      "bn": "ভাড়া"
+    },
+    "step": {
+      "en": "Step {n}",
+      "bn": "ধাপ {n}"
+    },
+    "stepsCount": {
+      "en": "{count} steps",
+      "bn": "{count}টি ধাপ"
+    },
+    "needHelp": {
+      "en": "Need help with a step?",
+      "bn": "কোনো ধাপে সাহায্য লাগবে?"
+    },
+    "needHelpBody": {
+      "en": "Our advisors and in-house legal team can take care of the checks and the paperwork for you.",
+      "bn": "আমাদের অ্যাডভাইজার ও নিজস্ব আইনি টিম আপনার জন্য যাচাই ও কাগজপত্রের কাজ সামলে দিতে পারে।"
+    },
+    "talk": {
+      "en": "Talk to an advisor",
+      "bn": "অ্যাডভাইজারের সাথে কথা বলুন"
+    },
+    "whatsapp": {
+      "en": "WhatsApp",
+      "bn": "হোয়াটসঅ্যাপ"
+    },
+    "error": {
+      "en": "We could not load the guides right now.",
+      "bn": "এই মুহূর্তে গাইড লোড করা যাচ্ছে না।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "empty": {
+      "en": "This guide is not available yet.",
+      "bn": "এই গাইডটি এখনো পাওয়া যাচ্ছে না।"
+    },
+    "disclaimer": {
+      "en": "General information, not legal advice.",
+      "bn": "সাধারণ তথ্য, আইনি পরামর্শ নয়।"
+    },
+    "next": {
+      "en": "Ready for the next step?",
+      "bn": "পরের ধাপের জন্য প্রস্তুত?"
+    },
+    "findProperties": {
+      "en": "Find properties",
+      "bn": "প্রপার্টি খুঁজুন"
+    },
+    "addProperty": {
+      "en": "Add your property",
+      "bn": "আপনার প্রপার্টি যোগ করুন"
+    },
+    "homeLoan": {
+      "en": "Home loan help",
+      "bn": "হোম লোনে সহায়তা"
+    },
+    "faqEyebrow": {
+      "en": "Property guide FAQ",
+      "bn": "প্রপার্টি গাইড সম্পর্কিত প্রশ্ন"
+    }
+  },
+  "Loan": {
+    "metaTitle": {
+      "en": "Home loan calculator and bank comparison",
+      "bn": "হোম লোন ক্যালকুলেটর ও ব্যাংক তুলনা"
+    },
+    "metaDescription": {
+      "en": "Estimate your monthly home loan payment (EMI) in Bangladesh, compare banks, and let Property Index help you get the loan.",
+      "bn": "বাংলাদেশে আপনার মাসিক হোম লোন কিস্তি (EMI) হিসাব করুন, ব্যাংক তুলনা করুন এবং লোন পেতে প্রপার্টি ইনডেক্সের সাহায্য নিন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Loan calculator",
+      "bn": "লোন ক্যালকুলেটর"
+    },
+    "eyebrow": {
+      "en": "Home loan",
+      "bn": "হোম লোন"
+    },
+    "title": {
+      "en": "Calculate your monthly payment and compare banks",
+      "bn": "মাসিক কিস্তি হিসাব করুন ও ব্যাংক তুলনা করুন"
+    },
+    "subtitle": {
+      "en": "Enter the price, your down payment, the period and the interest rate to see your EMI. Then compare banks, and we will help you get the loan.",
+      "bn": "দাম, ডাউন পেমেন্ট, মেয়াদ ও সুদের হার দিয়ে আপনার EMI দেখুন। তারপর ব্যাংক তুলনা করুন, লোন পেতে আমরা সাহায্য করব।"
+    },
+    "price": {
+      "en": "Property price (BDT)",
+      "bn": "প্রপার্টির দাম (টাকা)"
+    },
+    "down": {
+      "en": "Down payment",
+      "bn": "ডাউন পেমেন্ট"
+    },
+    "downPct": {
+      "en": "{pct}% of the price",
+      "bn": "দামের {pct}%"
+    },
+    "period": {
+      "en": "Loan period (years)",
+      "bn": "লোনের মেয়াদ (বছর)"
+    },
+    "rate": {
+      "en": "Interest rate (% per year)",
+      "bn": "সুদের হার (বছরে %)"
+    },
+    "rateHint": {
+      "en": "An example rate. Use the rate your bank offers.",
+      "bn": "এটি একটি উদাহরণ হার। আপনার ব্যাংকের প্রস্তাবিত হার ব্যবহার করুন।"
+    },
+    "years": {
+      "en": "{count, plural, one {# year} other {# years}}",
+      "bn": "{count} বছর"
+    },
+    "resultTitle": {
+      "en": "Your estimate",
+      "bn": "আপনার হিসাব"
+    },
+    "emi": {
+      "en": "Monthly payment (EMI)",
+      "bn": "মাসিক কিস্তি (EMI)"
+    },
+    "loanAmount": {
+      "en": "Loan amount",
+      "bn": "লোনের পরিমাণ"
+    },
+    "totalInterest": {
+      "en": "Total interest",
+      "bn": "মোট সুদ"
+    },
+    "totalPayable": {
+      "en": "Total payable",
+      "bn": "মোট পরিশোধ"
+    },
+    "principal": {
+      "en": "Principal",
+      "bn": "আসল"
+    },
+    "interest": {
+      "en": "Interest",
+      "bn": "সুদ"
+    },
+    "note": {
+      "en": "An estimate on a reducing balance with equal monthly instalments. Your bank's offer may differ (fees, rate changes).",
+      "bn": "সমান মাসিক কিস্তিতে কমতি স্থিতির ভিত্তিতে একটি আনুমানিক হিসাব। আপনার ব্যাংকের প্রস্তাব ভিন্ন হতে পারে (ফি, হার পরিবর্তন)।"
+    },
+    "banksTitle": {
+      "en": "Compare banks",
+      "bn": "ব্যাংক তুলনা"
+    },
+    "banksBody": {
+      "en": "Interest rates and limits of the banks we work with. Pick one to try its rate in the calculator.",
+      "bn": "আমরা যেসব ব্যাংকের সাথে কাজ করি তাদের সুদের হার ও সীমা। ক্যালকুলেটরে হার পরীক্ষা করতে একটি বেছে নিন।"
+    },
+    "bank": {
+      "en": "Bank",
+      "bn": "ব্যাংক"
+    },
+    "rateCol": {
+      "en": "Interest rate",
+      "bn": "সুদের হার"
+    },
+    "ltv": {
+      "en": "Max loan of value",
+      "bn": "সর্বোচ্চ লোন (মূল্যের)"
+    },
+    "tenure": {
+      "en": "Max tenure",
+      "bn": "সর্বোচ্চ মেয়াদ"
+    },
+    "fee": {
+      "en": "Processing fee",
+      "bn": "প্রসেসিং ফি"
+    },
+    "useRate": {
+      "en": "Use this rate",
+      "bn": "এই হার ব্যবহার করুন"
+    },
+    "askUs": {
+      "en": "Ask our advisor",
+      "bn": "অ্যাডভাইজারকে জিজ্ঞেস করুন"
+    },
+    "updated": {
+      "en": "Rates updated {date}",
+      "bn": "হার হালনাগাদ {date}"
+    },
+    "notUpdated": {
+      "en": "Bank rates will be shown here as soon as they are confirmed. Our advisors can tell you today's offers.",
+      "bn": "ব্যাংকের হার নিশ্চিত হলেই এখানে দেখানো হবে। আজকের প্রস্তাব আমাদের অ্যাডভাইজাররা জানাতে পারবেন।"
+    },
+    "helpTitle": {
+      "en": "We help you get the loan",
+      "bn": "লোন পেতে আমরা সাহায্য করি"
+    },
+    "helpBody": {
+      "en": "Property Index guides you from choosing a property to choosing a bank and applying, so the paperwork does not slow you down.",
+      "bn": "প্রপার্টি বাছাই থেকে ব্যাংক বাছাই ও আবেদন পর্যন্ত প্রপার্টি ইনডেক্স আপনার পাশে থাকে, যাতে কাগজপত্র আপনাকে ধীর না করে।"
+    },
+    "apply": {
+      "en": "Apply for a home loan",
+      "bn": "হোম লোনের জন্য আবেদন"
+    },
+    "chooseBank": {
+      "en": "Compare banks",
+      "bn": "ব্যাংক তুলনা করুন"
+    },
+    "faqEyebrow": {
+      "en": "Home loan FAQ",
+      "bn": "হোম লোনের জিজ্ঞাসা"
+    },
+    "fromTo": {
+      "en": "{min}% to {max}%",
+      "bn": "{min}% থেকে {max}%"
+    },
+    "from": {
+      "en": "from {value}%",
+      "bn": "{value}% থেকে"
+    }
+  },
+  "Land": {
+    "metaTitle": {
+      "en": "Land area calculator: katha, bigha, decimal, sqft",
+      "bn": "জমির পরিমাপ ক্যালকুলেটর: কাঠা, বিঘা, শতক, বর্গফুট"
+    },
+    "metaDescription": {
+      "en": "Convert land area between katha, bigha, decimal, chhatak, acre, square feet and square metres, find the area of a plot from its length and width, and estimate its price.",
+      "bn": "কাঠা, বিঘা, শতক, ছটাক, একর, বর্গফুট ও বর্গমিটারে জমির পরিমাপ রূপান্তর করুন, দৈর্ঘ্য-প্রস্থ থেকে প্লটের আয়তন বের করুন এবং দামের আনুমানিক হিসাব দেখুন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Land area calculator",
+      "bn": "জমির পরিমাপ ক্যালকুলেটর"
+    },
+    "eyebrow": {
+      "en": "Land calculator",
+      "bn": "জমির ক্যালকুলেটর"
+    },
+    "title": {
+      "en": "Convert land area in seconds",
+      "bn": "জমির পরিমাপ রূপান্তর করুন নিমিষে"
+    },
+    "subtitle": {
+      "en": "Katha, bigha, decimal, chhatak, acre, square feet and more. Get the area of your plot and an estimate of its price.",
+      "bn": "কাঠা, বিঘা, শতক, ছটাক, একর, বর্গফুট ও আরও অনেক। আপনার প্লটের আয়তন ও দামের আনুমানিক হিসাব পান।"
+    },
+    "tabsLabel": {
+      "en": "Calculator type",
+      "bn": "ক্যালকুলেটরের ধরন"
+    },
+    "tabs.convert": {
+      "en": "Convert",
+      "bn": "রূপান্তর"
+    },
+    "tabs.size": {
+      "en": "Plot size",
+      "bn": "প্লটের আয়তন"
+    },
+    "tabs.price": {
+      "en": "Price",
+      "bn": "দাম"
+    },
+    "amount": {
+      "en": "Area",
+      "bn": "পরিমাণ"
+    },
+    "from": {
+      "en": "Unit",
+      "bn": "একক"
+    },
+    "length": {
+      "en": "Length",
+      "bn": "দৈর্ঘ্য"
+    },
+    "width": {
+      "en": "Width",
+      "bn": "প্রস্থ"
+    },
+    "dimUnit": {
+      "en": "Dimension unit",
+      "bn": "মাপের একক"
+    },
+    "dim.ft": {
+      "en": "Feet",
+      "bn": "ফুট"
+    },
+    "dim.m": {
+      "en": "Metres",
+      "bn": "মিটার"
+    },
+    "rate": {
+      "en": "Rate",
+      "bn": "দর"
+    },
+    "perUnit": {
+      "en": "Per unit",
+      "bn": "প্রতি একক"
+    },
+    "rateHint": {
+      "en": "Enter the price asked for one unit, for example the price of one katha.",
+      "bn": "এক একক জমির চাওয়া দাম লিখুন, যেমন এক কাঠার দাম।"
+    },
+    "totalPrice": {
+      "en": "Estimated price",
+      "bn": "আনুমানিক দাম"
+    },
+    "kathaNote": {
+      "en": "Katha is taken as 720 sq ft (the Dhaka standard). Its size varies in some districts, so confirm it in the deed.",
+      "bn": "কাঠা ধরা হয়েছে ৭২০ বর্গফুট (ঢাকার মান)। কিছু জেলায় এর মাপ ভিন্ন, তাই দলিলে নিশ্চিত হয়ে নিন।"
+    },
+    "result": {
+      "en": "Result",
+      "bn": "ফলাফল"
+    },
+    "chartTitle": {
+      "en": "Quick reference chart",
+      "bn": "দ্রুত রেফারেন্স চার্ট"
+    },
+    "chartBody": {
+      "en": "How much one unit is worth in the other units.",
+      "bn": "এক একক অন্য এককে কত।"
+    },
+    "oneOf": {
+      "en": "1 unit of",
+      "bn": "১ একক"
+    },
+    "units.sqft": {
+      "en": "Sq ft",
+      "bn": "বর্গফুট"
+    },
+    "units.sqm": {
+      "en": "Sq metre",
+      "bn": "বর্গমিটার"
+    },
+    "units.sqyd": {
+      "en": "Sq yard",
+      "bn": "বর্গগজ"
+    },
+    "units.chhatak": {
+      "en": "Chhatak",
+      "bn": "ছটাক"
+    },
+    "units.katha": {
+      "en": "Katha",
+      "bn": "কাঠা"
+    },
+    "units.decimal": {
+      "en": "Decimal",
+      "bn": "শতক"
+    },
+    "units.bigha": {
+      "en": "Bigha",
+      "bn": "বিঘা"
+    },
+    "units.acre": {
+      "en": "Acre",
+      "bn": "একর"
+    },
+    "units.hectare": {
+      "en": "Hectare",
+      "bn": "হেক্টর"
+    },
+    "faqEyebrow": {
+      "en": "Land FAQ",
+      "bn": "জমির জিজ্ঞাসা"
+    }
+  },
+  "HomeLoan": {
+    "metaTitle": {
+      "en": "Home loan in Bangladesh: choose a property, choose a bank, apply",
+      "bn": "বাংলাদেশে হোম লোন: প্রপার্টি বাছুন, ব্যাংক বাছুন, আবেদন করুন"
+    },
+    "metaDescription": {
+      "en": "Apply for a home loan in three quick steps: pick the property, pick a bank and leave your details. Property Index helps you with banks and paperwork.",
+      "bn": "তিনটি সহজ ধাপে হোম লোনের আবেদন করুন: প্রপার্টি বাছুন, ব্যাংক বাছুন, আপনার তথ্য দিন। ব্যাংক ও কাগজপত্রে প্রপার্টি ইনডেক্স আপনাকে সাহায্য করে।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Home loan",
+      "bn": "হোম লোন"
+    },
+    "eyebrow": {
+      "en": "Home loan",
+      "bn": "হোম লোন"
+    },
+    "title": {
+      "en": "Get a home loan in three simple steps",
+      "bn": "তিন সহজ ধাপে হোম লোন"
+    },
+    "subtitle": {
+      "en": "Choose your property, choose a bank, and tell us how to reach you. We guide you from there.",
+      "bn": "প্রপার্টি বাছুন, ব্যাংক বাছুন, কীভাবে যোগাযোগ করব জানান। এরপর আমরা আপনাকে গাইড করব।"
+    },
+    "calc": {
+      "en": "Loan calculator",
+      "bn": "লোন ক্যালকুলেটর"
+    },
+    "stepsLabel": {
+      "en": "Application steps",
+      "bn": "আবেদনের ধাপ"
+    },
+    "s1.label": {
+      "en": "Property",
+      "bn": "প্রপার্টি"
+    },
+    "s1.title": {
+      "en": "Which property is the loan for?",
+      "bn": "কোন প্রপার্টির জন্য লোন?"
+    },
+    "s1.body": {
+      "en": "Search a Property Index listing, or skip if you have not chosen one yet.",
+      "bn": "প্রপার্টি ইনডেক্সের কোনো লিস্টিং খুঁজুন, অথবা এখনো বাছাই না করে থাকলে এড়িয়ে যান।"
+    },
+    "s1.placeholder": {
+      "en": "Search area, type or ID (e.g. PI 690)",
+      "bn": "এলাকা, ধরন বা আইডি (যেমন PI 690)"
+    },
+    "s1.empty": {
+      "en": "No property matches your search. You can skip this step.",
+      "bn": "আপনার সার্চের সাথে কোনো প্রপার্টি মেলেনি। এই ধাপ এড়িয়ে যেতে পারেন।"
+    },
+    "s1.error": {
+      "en": "We could not search right now. You can skip this step.",
+      "bn": "এই মুহূর্তে সার্চ করা যাচ্ছে না। এই ধাপ এড়িয়ে যেতে পারেন।"
+    },
+    "s1.skip": {
+      "en": "I have not chosen a property yet",
+      "bn": "আমি এখনো প্রপার্টি বাছাই করিনি"
+    },
+    "s2.label": {
+      "en": "Bank",
+      "bn": "ব্যাংক"
+    },
+    "s2.title": {
+      "en": "Which bank would you like?",
+      "bn": "কোন ব্যাংক পছন্দ?"
+    },
+    "s2.body": {
+      "en": "Pick one of our partner banks, or let us help you choose.",
+      "bn": "আমাদের পার্টনার ব্যাংকের একটি বেছে নিন, অথবা বাছাইয়ে আমাদের সাহায্য নিন।"
+    },
+    "s3.label": {
+      "en": "Apply",
+      "bn": "আবেদন"
+    },
+    "s3.title": {
+      "en": "Leave your details",
+      "bn": "আপনার তথ্য দিন"
+    },
+    "s3.body": {
+      "en": "An advisor will call you to talk about the loan.",
+      "bn": "লোন নিয়ে কথা বলতে একজন অ্যাডভাইজার আপনাকে কল করবেন।"
+    },
+    "chosen": {
+      "en": "Selected property",
+      "bn": "নির্বাচিত প্রপার্টি"
+    },
+    "change": {
+      "en": "Choose another property",
+      "bn": "অন্য প্রপার্টি বাছুন"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরবর্তী"
+    },
+    "back": {
+      "en": "Back",
+      "bn": "পেছনে"
+    },
+    "helpMeChoose": {
+      "en": "Help me choose",
+      "bn": "বাছাইয়ে সাহায্য করুন"
+    },
+    "notChosen": {
+      "en": "No property chosen yet",
+      "bn": "এখনো প্রপার্টি বাছাই হয়নি"
+    },
+    "name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "phone": {
+      "en": "Mobile number",
+      "bn": "মোবাইল নম্বর"
+    },
+    "amount": {
+      "en": "Loan amount you need (BDT, optional)",
+      "bn": "কত টাকার লোন লাগবে (ঐচ্ছিক)"
+    },
+    "income": {
+      "en": "Monthly income (BDT, optional)",
+      "bn": "মাসিক আয় (ঐচ্ছিক)"
+    },
+    "bestTime": {
+      "en": "Best time to call",
+      "bn": "কল করার সুবিধাজনক সময়"
+    },
+    "time.morning": {
+      "en": "Morning",
+      "bn": "সকাল"
+    },
+    "time.afternoon": {
+      "en": "Afternoon",
+      "bn": "দুপুর"
+    },
+    "time.evening": {
+      "en": "Evening",
+      "bn": "সন্ধ্যা"
+    },
+    "time.anytime": {
+      "en": "Any time",
+      "bn": "যেকোনো সময়"
+    },
+    "message": {
+      "en": "Anything else? (optional)",
+      "bn": "আর কিছু বলতে চান? (ঐচ্ছিক)"
+    },
+    "submit": {
+      "en": "Send my application",
+      "bn": "আমার আবেদন পাঠান"
+    },
+    "sending": {
+      "en": "Sending...",
+      "bn": "পাঠানো হচ্ছে..."
+    },
+    "privacy": {
+      "en": "We use your details only to contact you about this loan.",
+      "bn": "আপনার তথ্য শুধু এই লোন নিয়ে যোগাযোগের জন্য ব্যবহার করা হবে।"
+    },
+    "errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "errPhone": {
+      "en": "Please enter a valid Bangladeshi mobile number.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+    },
+    "errProperty": {
+      "en": "We could not find that property. Please choose another or skip.",
+      "bn": "প্রপার্টিটি পাওয়া যায়নি। অন্যটি বাছুন বা এড়িয়ে যান।"
+    },
+    "errRate": {
+      "en": "Too many requests. Please try again in a few minutes.",
+      "bn": "অনেক বেশি অনুরোধ। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
+    },
+    "errNetwork": {
+      "en": "Could not reach the server. Check your connection and try again.",
+      "bn": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "errServer": {
+      "en": "Something went wrong. Please try again.",
+      "bn": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।"
+    },
+    "doneTitle": {
+      "en": "Thank you, {name}!",
+      "bn": "ধন্যবাদ, {name}!"
+    },
+    "doneBody": {
+      "en": "We received your application. An advisor will call you soon to take it forward.",
+      "bn": "আপনার আবেদন পেয়েছি। একজন অ্যাডভাইজার শীঘ্রই কল করে এগিয়ে নেবেন।"
+    },
+    "sumProperty": {
+      "en": "Property",
+      "bn": "প্রপার্টি"
+    },
+    "sumBank": {
+      "en": "Bank",
+      "bn": "ব্যাংক"
+    },
+    "whyTitle": {
+      "en": "How Property Index helps",
+      "bn": "প্রপার্টি ইনডেক্স যেভাবে সাহায্য করে"
+    },
+    "talkTitle": {
+      "en": "Prefer to talk first?",
+      "bn": "আগে কথা বলতে চান?"
+    },
+    "talkBody": {
+      "en": "Call or WhatsApp an advisor about loans, banks and documents.",
+      "bn": "লোন, ব্যাংক ও কাগজপত্র নিয়ে অ্যাডভাইজারকে কল বা হোয়াটসঅ্যাপ করুন।"
+    },
+    "faqEyebrow": {
+      "en": "Home loan FAQ",
+      "bn": "হোম লোনের জিজ্ঞাসা"
+    }
+  },
+  "Interior": {
+    "metaTitle": {
+      "en": "Interior design and renovation services",
+      "bn": "ইন্টেরিয়র ডিজাইন ও সংস্কার সেবা"
+    },
+    "metaDescription": {
+      "en": "Commercial interior design and renovation services. Tell us about your space and an advisor will call you.",
+      "bn": "বাণিজ্যিক ইন্টেরিয়র ডিজাইন ও সংস্কার সেবা। আপনার স্থান সম্পর্কে জানান, একজন অ্যাডভাইজার আপনাকে কল করবেন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+    },
+    "eyebrow": {
+      "en": "Interior",
+      "bn": "ইন্টেরিয়র"
+    },
+    "title": {
+      "en": "Interiors that make your space work",
+      "bn": "ইন্টেরিয়র যা আপনার স্থানকে কার্যকর করে"
+    },
+    "subtitle": {
+      "en": "From offices and shops to homes, we design, renovate and finish your space with you.",
+      "bn": "অফিস ও দোকান থেকে বাসা পর্যন্ত, আপনার সাথে মিলে আমরা নকশা, সংস্কার ও ফিনিশিং করি।"
+    },
+    "cta": {
+      "en": "Request a call",
+      "bn": "কল চাই"
+    },
+    "servicesEyebrow": {
+      "en": "What we do",
+      "bn": "আমরা যা করি"
+    },
+    "servicesTitle": {
+      "en": "Our interior services",
+      "bn": "আমাদের ইন্টেরিয়র সেবা"
+    },
+    "servicesSubtitle": {
+      "en": "Choose the service that fits your space.",
+      "bn": "আপনার স্থানের জন্য মানানসই সেবাটি বেছে নিন।"
+    },
+    "learnMore": {
+      "en": "Learn more",
+      "bn": "আরও জানুন"
+    },
+    "whyEyebrow": {
+      "en": "Why choose us",
+      "bn": "কেন আমরা"
+    },
+    "whyTitle": {
+      "en": "A calmer way to get your space done",
+      "bn": "স্থান সাজানোর স্বস্তির উপায়"
+    },
+    "galleryEyebrow": {
+      "en": "Our work",
+      "bn": "আমাদের কাজ"
+    },
+    "galleryTitle": {
+      "en": "Gallery",
+      "bn": "গ্যালারি"
+    },
+    "otherServices": {
+      "en": "Other services",
+      "bn": "অন্যান্য সেবা"
+    },
+    "faqEyebrow": {
+      "en": "Interior FAQ",
+      "bn": "ইন্টেরিয়রের জিজ্ঞাসা"
+    },
+    "error": {
+      "en": "We could not load this service right now.",
+      "bn": "এই মুহূর্তে সেবাটি লোড করা যাচ্ছে না।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "form.eyebrow": {
+      "en": "Get started",
+      "bn": "শুরু করুন"
+    },
+    "form.title": {
+      "en": "Tell us about your space",
+      "bn": "আপনার স্থান সম্পর্কে জানান"
+    },
+    "form.subtitle": {
+      "en": "Share a few details. An advisor will call you to understand your needs.",
+      "bn": "কয়েকটি তথ্য দিন। আপনার প্রয়োজন বুঝতে একজন অ্যাডভাইজার কল করবেন।"
+    },
+    "form.service": {
+      "en": "Service",
+      "bn": "সেবা"
+    },
+    "form.spaceLabel": {
+      "en": "Type of space",
+      "bn": "স্থানের ধরন"
+    },
+    "form.space.home": {
+      "en": "Home",
+      "bn": "বাসা"
+    },
+    "form.space.office": {
+      "en": "Office",
+      "bn": "অফিস"
+    },
+    "form.space.shop": {
+      "en": "Shop / retail",
+      "bn": "দোকান / খুচরা"
+    },
+    "form.space.other": {
+      "en": "Other",
+      "bn": "অন্যান্য"
+    },
+    "form.location": {
+      "en": "Location",
+      "bn": "অবস্থান"
+    },
+    "form.locationPh": {
+      "en": "Area, city",
+      "bn": "এলাকা, শহর"
+    },
+    "form.size": {
+      "en": "Size (sq ft)",
+      "bn": "আকার (বর্গফুট)"
+    },
+    "form.name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "form.phone": {
+      "en": "Mobile number",
+      "bn": "মোবাইল নম্বর"
+    },
+    "form.message": {
+      "en": "Tell us more (optional)",
+      "bn": "আরও জানান (ঐচ্ছিক)"
+    },
+    "form.submit": {
+      "en": "Request a call",
+      "bn": "কল চাই"
+    },
+    "form.sending": {
+      "en": "Sending...",
+      "bn": "পাঠানো হচ্ছে..."
+    },
+    "form.privacy": {
+      "en": "We use your details only to contact you about this request.",
+      "bn": "আপনার তথ্য শুধু এই অনুরোধ নিয়ে যোগাযোগের জন্য ব্যবহার করা হবে।"
+    },
+    "form.errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "form.errPhone": {
+      "en": "Please enter a valid Bangladeshi mobile number.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+    },
+    "form.errRate": {
+      "en": "Too many requests. Please try again in a few minutes.",
+      "bn": "অনেক বেশি অনুরোধ। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
+    },
+    "form.errNetwork": {
+      "en": "Could not reach the server. Check your connection and try again.",
+      "bn": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "form.errServer": {
+      "en": "Something went wrong. Please try again.",
+      "bn": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।"
+    },
+    "form.thanks": {
+      "en": "Thank you, {name}!",
+      "bn": "ধন্যবাদ, {name}!"
+    },
+    "form.thanksBody": {
+      "en": "We received your request and an advisor will call you soon.",
+      "bn": "আপনার অনুরোধ পেয়েছি, একজন অ্যাডভাইজার শীঘ্রই কল করবেন।"
+    }
+  },
+  "Blog": {
+    "metaTitle": {
+      "en": "Property blog: guides and news for buyers in Bangladesh",
+      "bn": "প্রপার্টি ব্লগ: বাংলাদেশের ক্রেতাদের জন্য গাইড ও খবর"
+    },
+    "metaDescription": {
+      "en": "Guides, market insights and tips on buying, selling and renting flats and land in Dhaka and Bashundhara.",
+      "bn": "ঢাকা ও বসুন্ধরায় ফ্ল্যাট ও জমি কেনা, বিক্রি ও ভাড়া নিয়ে গাইড, বাজারের তথ্য ও পরামর্শ।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Blog",
+      "bn": "ব্লগ"
+    },
+    "eyebrow": {
+      "en": "Property blog",
+      "bn": "প্রপার্টি ব্লগ"
+    },
+    "title": {
+      "en": "Guides and insights for smarter property decisions",
+      "bn": "সচেতন প্রপার্টি সিদ্ধান্তের জন্য গাইড ও তথ্য"
+    },
+    "subtitle": {
+      "en": "Practical advice on buying, selling and renting property in Bangladesh.",
+      "bn": "বাংলাদেশে প্রপার্টি কেনা, বিক্রি ও ভাড়া নিয়ে ব্যবহারিক পরামর্শ।"
+    },
+    "search": {
+      "en": "Search articles",
+      "bn": "লেখা খুঁজুন"
+    },
+    "searchBtn": {
+      "en": "Search",
+      "bn": "খুঁজুন"
+    },
+    "categories": {
+      "en": "Categories",
+      "bn": "ক্যাটাগরি"
+    },
+    "all": {
+      "en": "All",
+      "bn": "সব"
+    },
+    "featured": {
+      "en": "Featured",
+      "bn": "বিশেষ"
+    },
+    "read": {
+      "en": "Read",
+      "bn": "পড়ুন"
+    },
+    "minRead": {
+      "en": "{count} min read",
+      "bn": "{count} মিনিটের পাঠ"
+    },
+    "views": {
+      "en": "{count} views",
+      "bn": "{count} বার পড়া হয়েছে"
+    },
+    "results": {
+      "en": "{count} articles found",
+      "bn": "{count}টি লেখা পাওয়া গেছে"
+    },
+    "clear": {
+      "en": "Clear filters",
+      "bn": "ফিল্টার মুছুন"
+    },
+    "empty": {
+      "en": "No articles match your filters.",
+      "bn": "আপনার ফিল্টারের সাথে কোনো লেখা মেলেনি।"
+    },
+    "error": {
+      "en": "We could not load the blog right now.",
+      "bn": "এই মুহূর্তে ব্লগ লোড করা যাচ্ছে না।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "pages": {
+      "en": "Pages",
+      "bn": "পৃষ্ঠা"
+    },
+    "prev": {
+      "en": "Previous",
+      "bn": "আগের"
+    },
+    "next": {
+      "en": "Next",
+      "bn": "পরের"
+    },
+    "page": {
+      "en": "Page {n}",
+      "bn": "পৃষ্ঠা {n}"
+    },
+    "archives": {
+      "en": "Archives",
+      "bn": "আর্কাইভ"
+    },
+    "tags": {
+      "en": "Popular tags",
+      "bn": "জনপ্রিয় ট্যাগ"
+    },
+    "toc": {
+      "en": "In this article",
+      "bn": "এই লেখায়"
+    },
+    "related": {
+      "en": "Keep reading",
+      "bn": "আরও পড়ুন"
+    },
+    "share": {
+      "en": "Share",
+      "bn": "শেয়ার"
+    },
+    "copy": {
+      "en": "Copy link",
+      "bn": "লিংক কপি"
+    },
+    "copied": {
+      "en": "Copied",
+      "bn": "কপি হয়েছে"
+    },
+    "comments.title": {
+      "en": "Comments",
+      "bn": "মন্তব্য"
+    },
+    "comments.none": {
+      "en": "No comments yet. Be the first to share a thought.",
+      "bn": "এখনো কোনো মন্তব্য নেই। প্রথম মন্তব্যটি আপনিই করুন।"
+    },
+    "comments.leave": {
+      "en": "Leave a comment",
+      "bn": "মন্তব্য করুন"
+    },
+    "comments.name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "comments.email": {
+      "en": "Email (optional)",
+      "bn": "ইমেইল (ঐচ্ছিক)"
+    },
+    "comments.emailNote": {
+      "en": "Never shown publicly.",
+      "bn": "কখনো প্রকাশ করা হয় না।"
+    },
+    "comments.comment": {
+      "en": "Your comment",
+      "bn": "আপনার মন্তব্য"
+    },
+    "comments.submit": {
+      "en": "Post comment",
+      "bn": "মন্তব্য পাঠান"
+    },
+    "comments.sending": {
+      "en": "Sending...",
+      "bn": "পাঠানো হচ্ছে..."
+    },
+    "comments.thanks": {
+      "en": "Thank you! Your comment will appear once our team approves it.",
+      "bn": "ধন্যবাদ! আমাদের টিম অনুমোদন দিলে আপনার মন্তব্য দেখা যাবে।"
+    },
+    "comments.errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "comments.errText": {
+      "en": "Please write at least 5 characters.",
+      "bn": "কমপক্ষে ৫টি অক্ষর লিখুন।"
+    },
+    "comments.errCheck": {
+      "en": "Please check your details and try again.",
+      "bn": "আপনার তথ্য দেখে আবার চেষ্টা করুন।"
+    },
+    "comments.errRate": {
+      "en": "Too many requests. Please try again in a few minutes.",
+      "bn": "অনেক বেশি অনুরোধ। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
+    },
+    "comments.errNetwork": {
+      "en": "Could not reach the server. Check your connection and try again.",
+      "bn": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "comments.errServer": {
+      "en": "Something went wrong. Please try again.",
+      "bn": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।"
+    }
+  },
+  "About": {
+    "metaTitle": {
+      "en": "About Property Index: who we are",
+      "bn": "প্রপার্টি ইনডেক্স সম্পর্কে"
+    },
+    "metaDescription": {
+      "en": "Meet Property Index Ltd, our mission, vision, leadership and the team that helps you buy, sell and rent property in Bangladesh.",
+      "bn": "প্রপার্টি ইনডেক্স লিমিটেড, আমাদের মিশন, ভিশন, নেতৃত্ব এবং যে টিম বাংলাদেশে প্রপার্টি কেনা, বিক্রি ও ভাড়ায় আপনাকে সাহায্য করে তাদের জানুন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "About us",
+      "bn": "আমাদের সম্পর্কে"
+    },
+    "eyebrow": {
+      "en": "About us",
+      "bn": "আমাদের সম্পর্কে"
+    },
+    "title": {
+      "en": "About Property Index",
+      "bn": "প্রপার্টি ইনডেক্স সম্পর্কে"
+    },
+    "subtitle": {
+      "en": "We connect people with the right property and guide them through every step.",
+      "bn": "আমরা মানুষকে সঠিক প্রপার্টির সাথে যুক্ত করি এবং প্রতিটি ধাপে গাইড করি।"
+    },
+    "error": {
+      "en": "We could not load this page right now.",
+      "bn": "এই মুহূর্তে পাতাটি লোড করা যাচ্ছে না।"
+    },
+    "storyEyebrow": {
+      "en": "Our story",
+      "bn": "আমাদের গল্প"
+    },
+    "storyTitle": {
+      "en": "How we started",
+      "bn": "আমরা যেভাবে শুরু করেছি"
+    },
+    "statsTitle": {
+      "en": "Our numbers",
+      "bn": "আমাদের সংখ্যা"
+    },
+    "mvEyebrow": {
+      "en": "What drives us",
+      "bn": "যা আমাদের চালায়"
+    },
+    "mvTitle": {
+      "en": "Our mission and vision",
+      "bn": "আমাদের মিশন ও ভিশন"
+    },
+    "mission": {
+      "en": "Mission",
+      "bn": "মিশন"
+    },
+    "vision": {
+      "en": "Vision",
+      "bn": "ভিশন"
+    },
+    "videoEyebrow": {
+      "en": "Watch",
+      "bn": "দেখুন"
+    },
+    "videoTitle": {
+      "en": "Get to know us",
+      "bn": "আমাদের জানুন"
+    },
+    "play": {
+      "en": "Play video",
+      "bn": "ভিডিও চালান"
+    },
+    "leadersEyebrow": {
+      "en": "Leadership",
+      "bn": "নেতৃত্ব"
+    },
+    "leadersTitle": {
+      "en": "The people who lead us",
+      "bn": "যারা আমাদের নেতৃত্ব দেন"
+    },
+    "whyEyebrow": {
+      "en": "Why us",
+      "bn": "কেন আমরা"
+    },
+    "whyTitle": {
+      "en": "What we stand for",
+      "bn": "আমরা যে মূল্যবোধে বিশ্বাসী"
+    },
+    "galleryEyebrow": {
+      "en": "Gallery",
+      "bn": "গ্যালারি"
+    },
+    "galleryTitle": {
+      "en": "Moments and places",
+      "bn": "মুহূর্ত ও স্থান"
+    },
+    "teamEyebrow": {
+      "en": "Our team",
+      "bn": "আমাদের টিম"
+    },
+    "teamTitle": {
+      "en": "Meet the team",
+      "bn": "টিমের সাথে পরিচিত হোন"
+    },
+    "teamSubtitle": {
+      "en": "The advisors and colleagues who help you every day.",
+      "bn": "যে অ্যাডভাইজার ও সহকর্মীরা প্রতিদিন আপনাকে সাহায্য করেন।"
+    }
+  },
+  "Career": {
+    "metaTitle": {
+      "en": "Careers at Property Index",
+      "bn": "প্রপার্টি ইনডেক্সে ক্যারিয়ার"
+    },
+    "metaDescription": {
+      "en": "Join Property Index. See our open positions and apply online.",
+      "bn": "প্রপার্টি ইনডেক্সে যোগ দিন। আমাদের খালি পদগুলো দেখুন এবং অনলাইনে আবেদন করুন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Career",
+      "bn": "ক্যারিয়ার"
+    },
+    "eyebrow": {
+      "en": "Careers",
+      "bn": "ক্যারিয়ার"
+    },
+    "title": {
+      "en": "Turn your passion into your profession",
+      "bn": "আপনার প্যাশনকে পেশায় রূপ দিন"
+    },
+    "subtitle": {
+      "en": "We are always looking for people who want to grow with us.",
+      "bn": "যারা আমাদের সাথে বড় হতে চান, আমরা সবসময় তাদের খুঁজি।"
+    },
+    "seeJobs": {
+      "en": "See open positions",
+      "bn": "খালি পদ দেখুন"
+    },
+    "valuesEyebrow": {
+      "en": "Our culture",
+      "bn": "আমাদের সংস্কৃতি"
+    },
+    "valuesTitle": {
+      "en": "Our core values",
+      "bn": "আমাদের মূল্যবোধ"
+    },
+    "openEyebrow": {
+      "en": "Join us",
+      "bn": "যোগ দিন"
+    },
+    "openTitle": {
+      "en": "Open positions",
+      "bn": "খালি পদ"
+    },
+    "openSubtitle": {
+      "en": "Pick a role that fits you and apply in a minute.",
+      "bn": "আপনার উপযোগী পদটি বেছে এক মিনিটে আবেদন করুন।"
+    },
+    "none": {
+      "en": "There are no open positions right now.",
+      "bn": "এই মুহূর্তে কোনো খালি পদ নেই।"
+    },
+    "noneBody": {
+      "en": "Please check back soon. We post new roles here as soon as they open.",
+      "bn": "শীঘ্রই আবার দেখুন। নতুন পদ খোলামাত্র আমরা এখানে দিই।"
+    },
+    "error": {
+      "en": "We could not load the positions right now.",
+      "bn": "এই মুহূর্তে পদগুলো লোড করা যাচ্ছে না।"
+    },
+    "retry": {
+      "en": "Try again",
+      "bn": "আবার চেষ্টা করুন"
+    },
+    "all": {
+      "en": "All",
+      "bn": "সব"
+    },
+    "department": {
+      "en": "Department",
+      "bn": "বিভাগ"
+    },
+    "vacancy": {
+      "en": "{count, plural, one {# vacancy} other {# vacancies}}",
+      "bn": "{count}টি পদ"
+    },
+    "deadline": {
+      "en": "Apply by {date}",
+      "bn": "আবেদনের শেষ তারিখ {date}"
+    },
+    "viewApply": {
+      "en": "View and apply",
+      "bn": "দেখুন ও আবেদন করুন"
+    },
+    "type.FullTime": {
+      "en": "Full time",
+      "bn": "ফুল টাইম"
+    },
+    "type.PartTime": {
+      "en": "Part time",
+      "bn": "পার্ট টাইম"
+    },
+    "type.Contract": {
+      "en": "Contract",
+      "bn": "চুক্তিভিত্তিক"
+    },
+    "type.Internship": {
+      "en": "Internship",
+      "bn": "ইন্টার্নশিপ"
+    },
+    "type.Remote": {
+      "en": "Remote",
+      "bn": "রিমোট"
+    },
+    "typeLabel": {
+      "en": "Employment type",
+      "bn": "চাকরির ধরন"
+    },
+    "location": {
+      "en": "Location",
+      "bn": "অবস্থান"
+    },
+    "vacancies": {
+      "en": "Vacancies",
+      "bn": "পদ সংখ্যা"
+    },
+    "deadlineLabel": {
+      "en": "Apply by",
+      "bn": "আবেদনের শেষ তারিখ"
+    },
+    "salary": {
+      "en": "Salary",
+      "bn": "বেতন"
+    },
+    "negotiable": {
+      "en": "Negotiable",
+      "bn": "আলোচনা সাপেক্ষে"
+    },
+    "education": {
+      "en": "Education",
+      "bn": "শিক্ষাগত যোগ্যতা"
+    },
+    "experience": {
+      "en": "Experience",
+      "bn": "অভিজ্ঞতা"
+    },
+    "years": {
+      "en": "{min} to {max} years",
+      "bn": "{min} থেকে {max} বছর"
+    },
+    "about": {
+      "en": "About the role",
+      "bn": "পদ সম্পর্কে"
+    },
+    "responsibilities": {
+      "en": "Responsibilities",
+      "bn": "দায়িত্ব"
+    },
+    "requirements": {
+      "en": "Requirements",
+      "bn": "যোগ্যতা"
+    },
+    "skills": {
+      "en": "Skills",
+      "bn": "দক্ষতা"
+    },
+    "benefits": {
+      "en": "Benefits",
+      "bn": "সুবিধা"
+    },
+    "apply.title": {
+      "en": "Apply for this position",
+      "bn": "এই পদের জন্য আবেদন করুন"
+    },
+    "apply.subtitle": {
+      "en": "Send your details and CV. Our HR team will contact you.",
+      "bn": "আপনার তথ্য ও সিভি পাঠান। আমাদের এইচআর টিম যোগাযোগ করবে।"
+    },
+    "apply.name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "apply.email": {
+      "en": "Email",
+      "bn": "ইমেইল"
+    },
+    "apply.phone": {
+      "en": "Mobile number",
+      "bn": "মোবাইল নম্বর"
+    },
+    "apply.cv": {
+      "en": "Your CV",
+      "bn": "আপনার সিভি"
+    },
+    "apply.choose": {
+      "en": "Choose a file",
+      "bn": "ফাইল বেছে নিন"
+    },
+    "apply.cvHint": {
+      "en": "PDF, DOCX, PNG or JPG, up to 5 MB",
+      "bn": "PDF, DOCX, PNG বা JPG, সর্বোচ্চ ৫ MB"
+    },
+    "apply.cover": {
+      "en": "A few words about you (optional)",
+      "bn": "নিজের সম্পর্কে কয়েক কথা (ঐচ্ছিক)"
+    },
+    "apply.submit": {
+      "en": "Send application",
+      "bn": "আবেদন পাঠান"
+    },
+    "apply.sending": {
+      "en": "Sending...",
+      "bn": "পাঠানো হচ্ছে..."
+    },
+    "apply.errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "apply.errEmail": {
+      "en": "Please enter a valid email address.",
+      "bn": "সঠিক ইমেইল ঠিকানা দিন।"
+    },
+    "apply.errPhone": {
+      "en": "Please enter a valid Bangladeshi mobile number.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+    },
+    "apply.errFile": {
+      "en": "Please attach your CV.",
+      "bn": "অনুগ্রহ করে আপনার সিভি যুক্ত করুন।"
+    },
+    "apply.errType": {
+      "en": "Please use a PDF, DOCX, PNG or JPG file.",
+      "bn": "PDF, DOCX, PNG বা JPG ফাইল ব্যবহার করুন।"
+    },
+    "apply.errSize": {
+      "en": "The file is larger than 5 MB.",
+      "bn": "ফাইলটি ৫ MB-এর বেশি।"
+    },
+    "apply.errRate": {
+      "en": "Too many attempts. Please try again later.",
+      "bn": "অনেক বেশি চেষ্টা। পরে আবার চেষ্টা করুন।"
+    },
+    "apply.errNetwork": {
+      "en": "Could not reach the server. Check your connection and try again.",
+      "bn": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "apply.errServer": {
+      "en": "Something went wrong. Please try again.",
+      "bn": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।"
+    },
+    "apply.thanks": {
+      "en": "Thank you, {name}! We received your application for {job}.",
+      "bn": "ধন্যবাদ, {name}! {job} পদের জন্য আপনার আবেদন পেয়েছি।"
+    }
+  },
+  "Contact": {
+    "metaTitle": {
+      "en": "Contact Property Index",
+      "bn": "প্রপার্টি ইনডেক্সে যোগাযোগ"
+    },
+    "metaDescription": {
+      "en": "Call, WhatsApp or write to Property Index. Find our office address and send us a message.",
+      "bn": "প্রপার্টি ইনডেক্সে কল, হোয়াটসঅ্যাপ বা লিখে জানান। আমাদের অফিসের ঠিকানা দেখুন ও বার্তা পাঠান।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "crumb": {
+      "en": "Contact us",
+      "bn": "যোগাযোগ"
+    },
+    "eyebrow": {
+      "en": "Contact",
+      "bn": "যোগাযোগ"
+    },
+    "title": {
+      "en": "We would love to hear from you",
+      "bn": "আপনার কথা শুনতে চাই"
+    },
+    "subtitle": {
+      "en": "Questions about a property, a project or a loan? Reach out and an advisor will reply.",
+      "bn": "প্রপার্টি, প্রকল্প বা লোন নিয়ে প্রশ্ন আছে? জানান, একজন অ্যাডভাইজার উত্তর দেবেন।"
+    },
+    "address": {
+      "en": "Office address",
+      "bn": "অফিসের ঠিকানা"
+    },
+    "phone": {
+      "en": "Phone",
+      "bn": "ফোন"
+    },
+    "email": {
+      "en": "Email",
+      "bn": "ইমেইল"
+    },
+    "hours": {
+      "en": "Opening hours",
+      "bn": "অফিস সময়"
+    },
+    "map": {
+      "en": "Map of our office",
+      "bn": "আমাদের অফিসের মানচিত্র"
+    },
+    "noMap": {
+      "en": "The map will appear here once the office address is added.",
+      "bn": "অফিসের ঠিকানা যোগ হলে মানচিত্র এখানে দেখা যাবে।"
+    },
+    "form.title": {
+      "en": "Send us a message",
+      "bn": "আমাদের বার্তা পাঠান"
+    },
+    "form.subtitle": {
+      "en": "Leave your phone or email and we will get back to you.",
+      "bn": "আপনার ফোন বা ইমেইল দিন, আমরা যোগাযোগ করব।"
+    },
+    "form.name": {
+      "en": "Your name",
+      "bn": "আপনার নাম"
+    },
+    "form.phone": {
+      "en": "Mobile number",
+      "bn": "মোবাইল নম্বর"
+    },
+    "form.email": {
+      "en": "Email",
+      "bn": "ইমেইল"
+    },
+    "form.subject": {
+      "en": "Subject",
+      "bn": "বিষয়"
+    },
+    "form.message": {
+      "en": "Your message",
+      "bn": "আপনার বার্তা"
+    },
+    "form.submit": {
+      "en": "Send message",
+      "bn": "বার্তা পাঠান"
+    },
+    "form.sending": {
+      "en": "Sending...",
+      "bn": "পাঠানো হচ্ছে..."
+    },
+    "form.privacy": {
+      "en": "We use your details only to reply to you.",
+      "bn": "আপনার তথ্য শুধু উত্তর দেওয়ার জন্য ব্যবহার করা হবে।"
+    },
+    "form.errName": {
+      "en": "Please enter your name.",
+      "bn": "অনুগ্রহ করে আপনার নাম লিখুন।"
+    },
+    "form.errPhone": {
+      "en": "Please enter a valid Bangladeshi mobile number.",
+      "bn": "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।"
+    },
+    "form.errEmail": {
+      "en": "Please check the email address.",
+      "bn": "ইমেইল ঠিকানা দেখে নিন।"
+    },
+    "form.errReach": {
+      "en": "Please give a phone number or an email so we can reply.",
+      "bn": "উত্তর দিতে একটি ফোন নম্বর বা ইমেইল দিন।"
+    },
+    "form.errMessage": {
+      "en": "Please write your message.",
+      "bn": "অনুগ্রহ করে বার্তা লিখুন।"
+    },
+    "form.errCheck": {
+      "en": "Please check your details and try again.",
+      "bn": "আপনার তথ্য দেখে আবার চেষ্টা করুন।"
+    },
+    "form.errRate": {
+      "en": "Too many requests. Please try again in a few minutes.",
+      "bn": "অনেক বেশি অনুরোধ। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
+    },
+    "form.errNetwork": {
+      "en": "Could not reach the server. Check your connection and try again.",
+      "bn": "সার্ভারে পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    },
+    "form.errServer": {
+      "en": "Something went wrong. Please try again.",
+      "bn": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।"
+    },
+    "form.thanks": {
+      "en": "Thank you, {name}! We received your message and will reply soon.",
+      "bn": "ধন্যবাদ, {name}! আপনার বার্তা পেয়েছি, শীঘ্রই উত্তর দেব।"
+    }
+  },
+  "Privacy": {
+    "metaTitle": {
+      "en": "Privacy policy | Property Index",
+      "bn": "গোপনীয়তা নীতি | প্রপার্টি ইনডেক্স"
+    },
+    "metaDescription": {
+      "en": "How Property Index collects, uses and protects your information when you use our website and services.",
+      "bn": "আমাদের ওয়েবসাইট ও সেবা ব্যবহারের সময় প্রপার্টি ইনডেক্স কীভাবে আপনার তথ্য সংগ্রহ, ব্যবহার ও সুরক্ষা করে।"
+    },
+    "title": {
+      "en": "Privacy policy",
+      "bn": "গোপনীয়তা নীতি"
+    },
+    "eyebrow": {
+      "en": "Legal",
+      "bn": "আইনি"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "updated": {
+      "en": "Last updated {date}",
+      "bn": "সর্বশেষ হালনাগাদ {date}"
+    },
+    "empty": {
+      "en": "The privacy policy will be published here soon.",
+      "bn": "গোপনীয়তা নীতি শীঘ্রই এখানে প্রকাশ করা হবে।"
+    },
+    "error": {
+      "en": "We could not load the privacy policy right now.",
+      "bn": "এই মুহূর্তে গোপনীয়তা নীতি লোড করা যাচ্ছে না।"
+    }
+  },
+  "NotFound": {
+    "title": {
+      "en": "We could not find that page",
+      "bn": "পাতাটি খুঁজে পাওয়া যায়নি"
+    },
+    "body": {
+      "en": "The link may be old or mistyped. Try one of these instead.",
+      "bn": "লিংকটি পুরনো বা ভুল হতে পারে। এর যেকোনো একটি চেষ্টা করুন।"
+    },
+    "home": {
+      "en": "Home",
+      "bn": "হোম"
+    },
+    "properties": {
+      "en": "Browse properties",
+      "bn": "প্রপার্টি দেখুন"
+    },
+    "projects": {
+      "en": "See projects",
+      "bn": "প্রকল্প দেখুন"
+    }
+  }
+}

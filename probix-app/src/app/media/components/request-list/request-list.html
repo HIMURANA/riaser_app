@@ -1,0 +1,61 @@
+<div class="card">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div class="min-w-0">
+            <div class="text-xl sm:text-2xl font-semibold">Shoot Requests</div>
+            <div class="text-sm sm:text-base text-muted-color">Request flat pictures and videos and follow them through to onboarding.</div>
+        </div>
+        @if (canRequest()) {
+        <p-button label="New request" icon="pi pi-plus" styleClass="w-full sm:w-auto" (onClick)="newRequest()" />
+        }
+    </div>
+
+    <p-toolbar styleClass="mb-4 gap-3">
+        <ng-template #start>
+            <div class="w-full sm:w-auto">
+                <p-selectbutton fluid styleClass="w-full" [ngModel]="view()" (ngModelChange)="view.set($event)" [options]="viewOptions"
+                    optionLabel="label" optionValue="value" [allowEmpty]="false" />
+            </div>
+        </ng-template>
+        <ng-template #end>
+            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                <p-iconfield class="w-full sm:w-auto order-first sm:order-none">
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" class="w-full" placeholder="PI code, house, road, area"
+                        (input)="onSearch($any($event.target).value)" />
+                </p-iconfield>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <p-toggleswitch [ngModel]="mine()" (ngModelChange)="mine.set($event)" />
+                    <span>Only mine</span>
+                </label>
+                <p-button class="ml-auto sm:ml-0" icon="pi pi-refresh" [text]="true" [rounded]="true" pTooltip="Refresh"
+                    (onClick)="requests.reload()" />
+            </div>
+        </ng-template>
+    </p-toolbar>
+
+    @if (requests.error()) {
+    <p-message severity="error">Couldn't load shoot requests.</p-message>
+    } @else {
+    <app-media-request-table [rows]="requests.value()?.data ?? []" [loading]="requests.isLoading()"
+        [actions]="rowActions" (view)="openDetail($event.id)"
+        emptyMessage="No shoot requests here. Use “New request” to ask for a flat shoot." />
+    }
+
+    <ng-template #rowActions let-r>
+        @if (isOwnWaiting(r)) {
+        <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" pTooltip="Edit" (onClick)="openEdit(r)" />
+        <p-button icon="pi pi-times" [rounded]="true" [text]="true" severity="danger" pTooltip="Cancel request"
+            (onClick)="askCancel(r)" />
+        }
+    </ng-template>
+</div>
+
+<p-dialog header="Cancel shoot request" [modal]="true" [visible]="!!cancelTarget" (visibleChange)="!$event && (cancelTarget = null)"
+    [style]="{ width: '28rem', 'max-width': '95vw' }" [breakpoints]="{ '640px': '100vw' }">
+    <p class="mb-3">The shoot team will no longer see this request.</p>
+    <textarea pTextarea class="w-full" rows="3" [(ngModel)]="cancelReason" placeholder="Reason (optional)"></textarea>
+    <ng-template #footer>
+        <p-button label="Keep" severity="secondary" [text]="true" (onClick)="cancelTarget = null" />
+        <p-button label="Cancel request" severity="danger" [loading]="busy" (onClick)="confirmCancel()" />
+    </ng-template>
+</p-dialog>

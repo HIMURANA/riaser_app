@@ -1,0 +1,501 @@
+<div class="sr-wrap">
+    <!-- Hero + filters -->
+    <div class="sr-hero">
+        <div class="hero-top">
+            <div>
+                <h1>Lead Report</h1>
+                <p class="hero-sub">Where leads come from, how they move through the life cycle, and what sellers do with them.</p>
+            </div>
+            <div class="hero-buttons">
+                @if (canExportPdf()) {
+                <button type="button" class="pill-btn" (click)="exportPdf()" [disabled]="exportingPdf() || !range().from"><i class="pi" [class.pi-file-pdf]="!exportingPdf()" [class.pi-spinner]="exportingPdf()" [class.pi-spin]="exportingPdf()"></i> Export PDF</button>
+                }
+                <button type="button" class="pill-btn" (click)="showHelp.set(!showHelp())"><i class="pi" [class.pi-info-circle]="!showHelp()" [class.pi-times]="showHelp()"></i> {{ showHelp() ? 'Hide help' : 'How to read this' }}</button>
+                <button type="button" class="pill-btn" (click)="exportCsv()" [disabled]="!data()?.leads?.length"><i class="pi pi-file-excel"></i> Export lead list</button>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="mode-toggles" role="group" aria-label="Report period">
+                @for (m of modes; track m.value) {
+                <button type="button" [class.active]="mode() === m.value" (click)="setMode(m.value)">{{ m.label }}</button>
+                }
+            </div>
+
+            @if (mode() !== 'custom') {
+            <div class="stepper">
+                <button type="button" (click)="step(-1)" aria-label="Previous period"><i class="pi pi-angle-left"></i></button>
+                <span class="period-label"><i class="pi pi-calendar"></i> {{ periodLabel() }}</span>
+                <button type="button" (click)="step(1)" [disabled]="!canGoNext()" aria-label="Next period"><i class="pi pi-angle-right"></i></button>
+            </div>
+            } @else {
+            <p-datepicker [ngModel]="customRange()" (ngModelChange)="customRange.set($event)" selectionMode="range" [maxDate]="today" [showIcon]="true" [showButtonBar]="true" [readonlyInput]="true" dateFormat="dd M yy" placeholder="Start date – end date" class="range-picker" />
+            } @if (canPickBranch()) {
+            <p-select [options]="branchOptions()" optionLabel="label" optionValue="value" [ngModel]="branchId()" (ngModelChange)="onBranchChange($event)" [showClear]="true" placeholder="All branches" class="sel" />
+            } @if (canPickSeller()) {
+            <p-select [options]="sellerOptions()" optionLabel="label" optionValue="value" [ngModel]="sellerId()" (ngModelChange)="sellerId.set($event)" [showClear]="true" [filter]="true" filterPlaceholder="Search seller" placeholder="All sellers" class="sel" />
+            }
+            <button type="button" class="pill-btn ghost" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
+        </div>
+
+        @if (range().error) {
+        <p-message severity="warn" styleClass="mt-3" [text]="range().error!" />
+        }
+    </div>
+
+    @if (showHelp()) {
+    <div class="help-card">
+        <h3><i class="pi pi-info-circle"></i> How to read this report</h3>
+        <ul>
+            <li><strong>New leads</strong> are leads entered in the selected period. The life cycle, sources, origin and requirements tabs describe that group of leads and where each one is <em>now</em>.</li>
+            <li><strong>Life cycle</strong>: Lead entry &rarr; Assigned &rarr; KYC &rarr; Prospect &rarr; High prospect &rarr; Token &rarr; Registration. A lead counts in a step if it ever reached it. <strong>Hold</strong> and <strong>Junk</strong> are exits.</li>
+            <li><strong>Origin</strong>: leads entered by a marketing / customer-care employee count as <em>Marketing</em>; leads entered by a sales employee count as <em>Sales</em> (self-generated).</li>
+            <li><strong>Seller activity</strong> covers the period itself: leads assigned, stage changes the seller recorded, and completed follow-ups by type (calls, meetings, visits, pictures/video, other). A seller's follow-ups are the ones they completed.</li>
+            <li><strong>Overdue</strong> follow-ups were due in the period, are not completed, and their date has passed. <strong>SLA</strong> shows leads followed up within the office-time limit (in time / missed).</li>
+            <li>Branch = the branch of the seller the lead is assigned to (or of the person who entered it, if unassigned). The seller filter matches leads assigned to, or entered by, that person.</li>
+            <li>Client phone numbers are not shown in this report. Custom ranges can be up to 366 days and cannot include future dates.</li>
+        </ul>
+    </div>
+    }
+
+    @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+    }
+
+    @if (report.isLoading() && !data()) {
+    <div class="loading"><i class="pi pi-spin pi-spinner"></i> Loading report…</div>
+    } @if (data(); as d) {
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi c-indigo">
+            <div class="kpi-icon"><i class="pi pi-user-plus"></i></div>
+            <div>
+                <span class="kpi-label">New leads</span>
+                <span class="kpi-val">{{ d.kpi.newLeads }}</span>
+                <span class="kpi-sub">Marketing {{ d.kpi.marketingLeads }} · Sales {{ d.kpi.salesLeads }}@if (d.kpi.otherLeads) { · Other {{ d.kpi.otherLeads }} }</span>
+            </div>
+        </div>
+        <div class="kpi c-sky">
+            <div class="kpi-icon"><i class="pi pi-send"></i></div>
+            <div>
+                <span class="kpi-label">Assigned to sellers</span>
+                <span class="kpi-val">{{ d.kpi.assigned }}</span>
+                <span class="kpi-sub" [class.bad]="d.kpi.unassigned > 0">{{ d.kpi.unassigned }} still unassigned@if (d.kpi.avgHoursToAssign != null) { · avg {{ d.kpi.avgHoursToAssign }}h to assign }</span>
+            </div>
+        </div>
+        <div class="kpi c-green">
+            <div class="kpi-icon"><i class="pi pi-verified"></i></div>
+            <div>
+                <span class="kpi-label">Registrations</span>
+                <span class="kpi-val">{{ d.kpi.registrations }} <small>{{ d.kpi.conversionRate != null ? '(' + d.kpi.conversionRate + '%)' : '' }}</small></span>
+                <span class="kpi-sub">Token ৳ {{ d.kpi.tokenAmount | bdtAmount }}@if (d.kpi.avgDaysToRegistration != null) { · avg {{ d.kpi.avgDaysToRegistration }} days }</span>
+            </div>
+        </div>
+        <div class="kpi c-rose">
+            <div class="kpi-icon"><i class="pi pi-trash"></i></div>
+            <div>
+                <span class="kpi-label">Junk / hold</span>
+                <span class="kpi-val">{{ d.kpi.junk }} <small>/ {{ d.kpi.hold }}</small></span>
+                <span class="kpi-sub">{{ d.kpi.junkRate != null ? d.kpi.junkRate + '% junk rate' : '—' }}</span>
+            </div>
+        </div>
+        <div class="kpi c-amber">
+            <div class="kpi-icon"><i class="pi pi-calendar-clock"></i></div>
+            <div>
+                <span class="kpi-label">Follow-ups done</span>
+                <span class="kpi-val">{{ d.kpi.followUpsCompleted }} <small>of {{ d.kpi.followUpsScheduled }} due</small></span>
+                <span class="kpi-sub" [class.bad]="d.kpi.followUpsOverdue > 0">{{ d.kpi.followUpsOverdue }} overdue · {{ d.kpi.propertiesShown }} properties shown</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="view-tabs" role="tablist">
+            @for (v of views; track v.value) {
+            <button type="button" role="tab" [class.active]="view() === v.value" (click)="view.set(v.value)"><i [class]="v.icon"></i> {{ v.label }}</button>
+            }
+        </div>
+
+        <!-- ================= LIFE CYCLE ================= -->
+        @if (view() === 'overview') {
+        <div class="two-col">
+            <div>
+                <h4 class="sub-h">Life-cycle funnel</h4>
+                @if (d.kpi.newLeads) {
+                <div class="funnel">
+                    @for (s of funnel(); track s.stage) {
+                    <div class="f-row">
+                        <div class="f-label">{{ s.stage }}</div>
+                        <div class="f-bar"><span [style.width.%]="s.widthPct"></span></div>
+                        <div class="f-num"><strong>{{ s.reached }}</strong> <small>{{ s.ofTotal }}%</small></div>
+                        <div class="f-prev" [pTooltip]="'Share of the previous step that reached this step'">{{ s.fromPrev != null ? s.fromPrev + '% of prev' : '' }}</div>
+                    </div>
+                    }
+                </div>
+                <div class="exits">
+                    <span class="chip warn">Hold {{ d.kpi.hold }}</span>
+                    <span class="chip bad">Junk {{ d.kpi.junk }}</span>
+                    <span class="chip">Unassigned {{ d.kpi.unassigned }}</span>
+                </div>
+                } @else {
+                <div class="empty"><i class="pi pi-inbox"></i><p>No leads were entered in this period.</p></div>
+                }
+            </div>
+            <div>
+                <h4 class="sub-h">Follow-up activity by type</h4>
+                <p-table [value]="d.followTypes" styleClass="p-datatable-sm">
+                    <ng-template #header>
+                        <tr>
+                            <th>Type</th>
+                            <th class="text-center">Due</th>
+                            <th class="text-center">Completed</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-t>
+                        <tr>
+                            <td>{{ stageLabel(t.type) }}</td>
+                            <td class="text-center">{{ t.scheduled }}</td>
+                            <td class="text-center strong">{{ t.completed }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+                <p class="foot-note">"Due" = scheduled in the period. "Completed" = finished in the period (calls, meetings, visits...).</p>
+            </div>
+        </div>
+
+        <h4 class="sub-h">New leads over time</h4>
+        @if (d.kpi.newLeads) {
+        <div class="chart-box"><p-chart type="bar" [data]="trendChart()" [options]="stackedOptions" height="280px" /></div>
+        } @else {
+        <div class="empty"><i class="pi pi-chart-bar"></i><p>Nothing to chart.</p></div>
+        } }
+
+        <!-- ================= SOURCES & ORIGIN ================= -->
+        @if (view() === 'sources') {
+        <div class="origin-grid">
+            @for (o of originShare(); track o.group) {
+            <div class="kpi" [ngClass]="o.cls">
+                <div class="kpi-icon"><i [class]="o.icon"></i></div>
+                <div>
+                    <span class="kpi-label">{{ o.label }}</span>
+                    <span class="kpi-val">{{ o.count }} <small>{{ o.pct }}%</small></span>
+                </div>
+            </div>
+            }
+        </div>
+
+        <div class="two-col">
+            <div>
+                <h4 class="sub-h">Leads by source</h4>
+                @if (d.sources.length) {
+                <div class="chart-box sm"><p-chart type="doughnut" [data]="sourceChart()" [options]="doughnutOptions" height="240px" /></div>
+                }
+            </div>
+            <div>
+                <h4 class="sub-h">Who entered the leads</h4>
+                <p-table [value]="d.origins" styleClass="p-datatable-sm" [scrollable]="true" scrollHeight="320px">
+                    <ng-template #header>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Team</th>
+                            <th class="text-center">Leads</th>
+                            <th class="text-center">Assigned</th>
+                            <th class="text-center">Junk</th>
+                            <th class="text-center">Reg.</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-o>
+                        <tr>
+                            <td><app-employee-cell [userId]="o.userId" /></td>
+                            <td><span class="chip" [class.g-sales]="o.group === 'Sales'">{{ o.group }}</span></td>
+                            <td class="text-center strong">{{ o.leads }}</td>
+                            <td class="text-center">{{ o.assigned }}</td>
+                            <td class="text-center">{{ o.junk }}</td>
+                            <td class="text-center">{{ o.registration }}</td>
+                        </tr>
+                    </ng-template>
+                    <ng-template #emptymessage>
+                        <tr><td colspan="6"><div class="empty"><i class="pi pi-inbox"></i><p>No leads in this period.</p></div></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+
+        <h4 class="sub-h">Source performance</h4>
+        <p-table [value]="d.sources" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '52rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Source</th>
+                    <th class="text-center">Leads</th>
+                    <th class="text-center">Marketing</th>
+                    <th class="text-center">Sales</th>
+                    <th class="text-center">Assigned</th>
+                    <th class="text-center">KYC</th>
+                    <th class="text-center">Prospect</th>
+                    <th class="text-center">Token</th>
+                    <th class="text-center">Reg.</th>
+                    <th class="text-center">Junk</th>
+                    <th class="text-center" pTooltip="Registrations ÷ leads">Conv.</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-s>
+                <tr>
+                    <td class="strong">{{ s.name }}</td>
+                    <td class="text-center strong">{{ s.leads }}</td>
+                    <td class="text-center">{{ s.marketing }}</td>
+                    <td class="text-center">{{ s.sales }}</td>
+                    <td class="text-center">{{ s.assigned }}</td>
+                    <td class="text-center">{{ s.kyc }}</td>
+                    <td class="text-center">{{ s.prospect }}</td>
+                    <td class="text-center">{{ s.token }}</td>
+                    <td class="text-center">{{ s.registration }}</td>
+                    <td class="text-center">{{ s.junk }}</td>
+                    <td class="text-center">{{ s.leads ? ((s.registration / s.leads) * 100 | number: '1.0-1') + '%' : '-' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="11"><div class="empty"><i class="pi pi-inbox"></i><p>No leads in this period.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        }
+
+        <!-- ================= FORM QUERIES (Facebook lead ads) ================= -->
+        @if (view() === 'queries') {
+        @if (d.queries; as q) {
+        @if (d.owners; as o) {
+        <div class="q-intro" style="display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center">
+            <strong><i class="pi pi-home"></i> Owners who want to list a property</strong>
+            <span>{{ o.received }} received ({{ o.fromWebsite }} website, {{ o.fromAds }} ads)</span>
+            <span>{{ o.called }} called, first call after {{ o.avgFirstCallMinutes | durationMinutes }}</span>
+            <span>{{ o.waiting }} waiting<span [class.bad]="o.overdue > 0"> · {{ o.overdue }} overdue</span></span>
+            <span>{{ o.sentToOnboarding }} sent to onboarding · <strong>{{ o.propertiesAdded }} properties added</strong> · {{ o.rejected }} rejected</span>
+        </div>
+        }
+        <p class="q-intro">A <strong>query</strong> is someone who filled a Facebook lead form. The call center follows it up; the promising ones become <strong>leads</strong> for a sales person. Leads on the other tabs include the ones that began as queries.</p>
+        <div class="origin-grid">
+            <div class="kpi c-indigo">
+                <div class="kpi-icon"><i class="pi pi-inbox"></i></div>
+                <div>
+                    <span class="kpi-label">Queries received</span>
+                    <span class="kpi-val">{{ q.received }}</span>
+                    <span class="kpi-sub">{{ q.waiting }} still waiting</span>
+                </div>
+            </div>
+            <div class="kpi c-sky">
+                <div class="kpi-icon"><i class="pi pi-phone"></i></div>
+                <div>
+                    <span class="kpi-label">Called</span>
+                    <span class="kpi-val">{{ q.called }} <small>{{ q.received ? '(' + ((q.called / q.received) * 100 | number: '1.0-0') + '%)' : '' }}</small></span>
+                    <span class="kpi-sub">first call after {{ q.avgFirstCallMinutes | durationMinutes }}</span>
+                </div>
+            </div>
+            <div class="kpi c-rose">
+                <div class="kpi-icon"><i class="pi pi-exclamation-circle"></i></div>
+                <div>
+                    <span class="kpi-label">Overdue now</span>
+                    <span class="kpi-val">{{ q.overdue }}</span>
+                    <span class="kpi-sub" [class.bad]="q.missed > 0">{{ q.missed }} missed their deadline</span>
+                </div>
+            </div>
+            <div class="kpi c-green">
+                <div class="kpi-icon"><i class="pi pi-user-plus"></i></div>
+                <div>
+                    <span class="kpi-label">Became leads</span>
+                    <span class="kpi-val">{{ q.madeLeads }} <small>{{ q.received ? '(' + ((q.madeLeads / q.received) * 100 | number: '1.0-0') + '%)' : '' }}</small></span>
+                    <span class="kpi-sub">{{ q.registrationsFromAds }} registered · {{ q.junk }} junk</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <h4 class="sub-h">Query funnel</h4>
+                @if (q.received) {
+                <div class="funnel">
+                    @for (s of queryFunnel(); track s.stage) {
+                    <div class="f-row">
+                        <div class="f-label">{{ s.stage }}</div>
+                        <div class="f-bar"><span [style.width.%]="s.widthPct"></span></div>
+                        <div class="f-num"><strong>{{ s.reached }}</strong> <small>{{ s.ofTotal }}%</small></div>
+                        <div class="f-prev">{{ s.fromPrev != null ? s.fromPrev + '% of prev' : '' }}</div>
+                    </div>
+                    }
+                </div>
+                <div class="exits"><span class="chip bad">Junk {{ q.junk }}</span><span class="chip warn">Waiting {{ q.waiting }}</span></div>
+                } @else {
+                <div class="empty"><i class="pi pi-inbox"></i><p>No form queries arrived in this period.</p></div>
+                }
+            </div>
+            <div>
+                <h4 class="sub-h">Who followed them up</h4>
+                <p-table [value]="q.byPerson" styleClass="p-datatable-sm">
+                    <ng-template #header>
+                        <tr><th>Employee</th><th class="text-center">Got</th><th class="text-center">Called</th><th class="text-center">Overdue</th><th class="text-center">Leads</th><th class="text-center">First call</th></tr>
+                    </ng-template>
+                    <ng-template #body let-p>
+                        <tr>
+                            <td><app-employee-cell [userId]="p.userId" /></td>
+                            <td class="text-center strong">{{ p.assigned }}</td>
+                            <td class="text-center">{{ p.called }}</td>
+                            <td class="text-center">@if (p.overdue > 0) { <p-tag severity="danger" [value]="p.overdue.toString()" /> } @else { <span class="muted">0</span> }</td>
+                            <td class="text-center">{{ p.leads }}</td>
+                            <td class="text-center strong">{{ p.avgFirstCallMinutes | durationMinutes }}</td>
+                        </tr>
+                    </ng-template>
+                    <ng-template #emptymessage>
+                        <tr><td colspan="6"><div class="empty"><i class="pi pi-inbox"></i><p>No queries in this period.</p></div></td></tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+
+        <h4 class="sub-h">By Facebook ad</h4>
+        <p-table [value]="q.byCampaign" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '44rem' }">
+            <ng-template #header>
+                <tr><th>Ad</th><th class="text-center">Queries</th><th class="text-center">Called</th><th class="text-center">Junk</th><th class="text-center">Leads</th><th class="text-center">Registered</th><th class="text-center" pTooltip="Leads ÷ queries">Conv.</th></tr>
+            </ng-template>
+            <ng-template #body let-c>
+                <tr>
+                    <td class="strong">{{ c.name }}</td>
+                    <td class="text-center strong">{{ c.queries }}</td>
+                    <td class="text-center">{{ c.called }}</td>
+                    <td class="text-center">{{ c.junk }}</td>
+                    <td class="text-center">{{ c.leads }}</td>
+                    <td class="text-center">{{ c.registrations }}</td>
+                    <td class="text-center">{{ c.queries ? ((c.leads / c.queries) * 100 | number: '1.0-0') + '%' : '-' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="7"><div class="empty"><i class="pi pi-inbox"></i><p>No queries from ads in this period.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        } }
+
+        <!-- ================= SELLER ACTIVITY ================= -->
+        @if (view() === 'sellers') {
+        <p-table [value]="sellers()" [loading]="report.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '92rem' }" sortField="leadsAssigned" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th class="text-center" pSortableColumn="leadsAssigned">Leads got <p-sortIcon field="leadsAssigned" /></th>
+                    <th class="text-center" pSortableColumn="calls" pTooltip="Completed call follow-ups"><i class="pi pi-phone"></i> Calls <p-sortIcon field="calls" /></th>
+                    <th class="text-center" pSortableColumn="meetings"><i class="pi pi-comments"></i> Meetings <p-sortIcon field="meetings" /></th>
+                    <th class="text-center" pSortableColumn="visits"><i class="pi pi-map-marker"></i> Visits <p-sortIcon field="visits" /></th>
+                    <th class="text-center" pTooltip="Pictures / video shared"><i class="pi pi-camera"></i> Media</th>
+                    <th class="text-center">Other</th>
+                    <th class="text-center" pTooltip="Properties shown to clients across completed follow-ups">Shown</th>
+                    <th class="text-center">KYC</th>
+                    <th class="text-center">Prospect</th>
+                    <th class="text-center">High</th>
+                    <th class="text-center">Token</th>
+                    <th class="text-center">Reg.</th>
+                    <th class="text-center">Hold</th>
+                    <th class="text-center">Junk</th>
+                    <th class="text-center" pSortableColumn="followUpsOverdue">Overdue <p-sortIcon field="followUpsOverdue" /></th>
+                    <th class="text-center" pTooltip="Followed up in time / missed">SLA</th>
+                    <th class="text-center">Avg. response</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-s>
+                <tr>
+                    <td><app-employee-cell [userId]="s.userId" /></td>
+                    <td class="text-center strong">{{ s.leadsAssigned }}</td>
+                    <td class="text-center">{{ s.calls }}</td>
+                    <td class="text-center">{{ s.meetings }}</td>
+                    <td class="text-center">{{ s.visits }}</td>
+                    <td class="text-center">{{ s.media }}</td>
+                    <td class="text-center">{{ s.otherActions }}</td>
+                    <td class="text-center">{{ s.propertiesShown }}</td>
+                    <td class="text-center">{{ s.kyc }}</td>
+                    <td class="text-center">{{ s.prospect }}</td>
+                    <td class="text-center">{{ s.highProspect }}</td>
+                    <td class="text-center">{{ s.token }}</td>
+                    <td class="text-center strong">{{ s.registration }}</td>
+                    <td class="text-center">{{ s.hold }}</td>
+                    <td class="text-center">{{ s.junk }}</td>
+                    <td class="text-center">@if (s.followUpsOverdue > 0) { <p-tag severity="danger" [value]="s.followUpsOverdue.toString()" /> } @else { <span class="muted">0</span> }</td>
+                    <td class="text-center"><span class="ok">{{ s.slaOnTime }}</span> / @if (s.slaMissed > 0) { <span class="bad-t">{{ s.slaMissed }}</span> } @else { <span class="muted">0</span> }</td>
+                    <td class="text-center strong">{{ s.avgResponseMinutes | durationMinutes }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="18"><div class="empty"><i class="pi pi-inbox"></i><p>{{ range().error ? 'Fix the date selection above to load data.' : 'No seller activity in this period.' }}</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">Stage columns count distinct leads the seller moved to that stage in the period. Calls, meetings, visits and media are completed follow-ups of that type.</p>
+        }
+
+        <!-- ================= REQUIREMENTS ================= -->
+        @if (view() === 'requirements') {
+        <div class="req-grid">
+            @for (block of [
+                { title: 'By purpose', list: d.requirements.byPurpose },
+                { title: 'By property type', list: d.requirements.byPropertyType },
+                { title: 'Top areas', list: d.requirements.topAreas },
+                { title: 'Client type', list: d.requirements.byClientType }
+            ]; track block.title) {
+            <div class="req-card">
+                <h4 class="sub-h">{{ block.title }}</h4>
+                @for (r of block.list; track r.name) {
+                <div class="req-row">
+                    <span class="req-name">{{ r.name }}</span>
+                    <div class="bar"><span [style.width.%]="(r.count / maxCount(block.list)) * 100"></span></div>
+                    <strong>{{ r.count }}</strong>
+                </div>
+                } @empty {
+                <p class="muted small">No data.</p>
+                }
+            </div>
+            }
+        </div>
+        }
+
+        <!-- ================= LEAD LIST ================= -->
+        @if (view() === 'leads') {
+        <p-table [value]="d.leads" [paginator]="d.leads.length > 10" [rows]="10" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '66rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Lead</th>
+                    <th>Entered</th>
+                    <th>Client</th>
+                    <th>Source</th>
+                    <th>Entered by</th>
+                    <th>Assigned to</th>
+                    <th>Requirement</th>
+                    <th>Stage</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-l>
+                <tr>
+                    <td class="strong">#{{ l.id }}</td>
+                    <td>
+                        <div>{{ l.createdAt | date: 'dd MMM yyyy' }}</div>
+                        <div class="muted small">{{ l.createdAt | date: 'hh:mm a' }}</div>
+                    </td>
+                    <td>{{ l.clientName }}</td>
+                    <td>{{ l.sourceName }}@if (l.campaign) { <div class="muted small" pTooltip="This lead began as a Facebook form query"><i class="pi pi-megaphone"></i> {{ l.campaign }}</div> }</td>
+                    <td>
+                        <app-employee-cell [userId]="l.createdBy" />
+                        <span class="chip" [class.g-sales]="l.group === 'Sales'">{{ l.group }}</span>
+                    </td>
+                    <td>@if (l.assignee) { <app-employee-cell [userId]="l.assignee" /> } @else { <span class="muted">Unassigned</span> }</td>
+                    <td>
+                        <div>{{ l.purpose }}</div>
+                        <div class="muted small">{{ l.area }}</div>
+                    </td>
+                    <td>
+                        <p-tag [severity]="stageSeverity(l.stage)" [value]="stageLabel(l.stage)" />
+                        <div class="muted small">{{ l.lastActivityAt | date: 'dd MMM, hh:mm a' }}</div>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="8"><div class="empty"><i class="pi pi-inbox"></i><p>No leads in this period.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        @if (d.leads.length >= 300) {
+        <p class="foot-note">Showing the latest 300 leads.</p>
+        } }
+    </div>
+    }
+</div>

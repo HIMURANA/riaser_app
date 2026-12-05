@@ -1,0 +1,87 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="card">
+    <div class="flex items-center justify-between mb-4">
+        <h5 class="m-0 font-semibold text-lg">Job Experience</h5>
+        @if (canEdit) {
+            <p-button label="Add Experience" icon="pi pi-plus" size="small" (onClick)="openNew()" />
+        }
+    </div>
+
+    <p-table [value]="items" [loading]="loading" [paginator]="items.length > 5" [rows]="5" dataKey="id" [breakpoint]="'768px'" styleClass="p-datatable-sm">
+        <ng-template #header>
+            <tr>
+                <th>Company</th>
+                <th>Designation</th>
+                <th>Joining Date</th>
+                <th>Retirement Date</th>
+                <th>Status</th>
+                <th style="width: 10rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>{{ item.company_name }}</td>
+                <td>{{ item.designation || '-' }}</td>
+                <td>{{ item.joining_date ? (item.joining_date | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>{{ item.retirement_date ? (item.retirement_date | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>
+                    <p-tag [severity]="item.is_verified ? 'success' : 'warning'" [value]="item.is_verified ? 'Verified' : 'Pending'" />
+                </td>
+                <td>
+                    <div class="flex items-center gap-1">
+                        @if (canVerify && !item.is_verified) {
+                            <p-button label="Verify" icon="pi pi-check-circle" size="small" variant="text" severity="success" (onClick)="verifyItem(item)" />
+                        }
+                        @if (canEdit) {
+                            <p-button icon="pi pi-pencil" size="small" variant="text" severity="info" (onClick)="editItem(item)" />
+                            <p-button icon="pi pi-trash" size="small" variant="text" severity="danger" (onClick)="deleteItem(item)" />
+                        }
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="6" class="text-center py-4 text-surface-500">No job experience added yet.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Job Experience' : 'Add Job Experience'" [modal]="true" [style]="{ width: '600px', 'max-width': '95vw' }">
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Company Name *</label>
+                <input pInputText formControlName="company_name" class="w-full" placeholder="Company name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Designation *</label>
+                <input pInputText formControlName="designation" class="w-full" placeholder="Designation" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Company Phone</label>
+                <input pInputText formControlName="company_phone" class="w-full" placeholder="Company phone" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Joining Date</label>
+                <p-datepicker appendTo="body" fluid formControlName="joining_date" dateFormat="dd/mm/yy" placeholder="Joining date" showIcon iconDisplay="input" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Retirement Date</label>
+                <p-datepicker appendTo="body" fluid formControlName="retirement_date" dateFormat="dd/mm/yy" placeholder="Retirement / leaving date" showIcon iconDisplay="input" />
+            </div>
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Company Address</label>
+            <textarea pTextarea formControlName="company_address" class="w-full" rows="2" placeholder="Company address"></textarea>
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="form.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

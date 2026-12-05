@@ -1,0 +1,43 @@
+<div class="mb-4">
+    <h5 class="m-0 font-semibold text-lg">Quarterly Achievement</h5>
+    <p class="m-0 text-sm text-surface-500">Target vs. earned commission per person this quarter. 100%+ is certificate-eligible; below 50% is flagged Red Zone for management review. This is a read-only dashboard — no payout or action is automated here.</p>
+</div>
+
+<div class="flex gap-3 mb-4">
+    <p-inputNumber [(ngModel)]="year" [useGrouping]="false" placeholder="Year" (onInput)="load()" />
+    <p-select [options]="quarterOptions" optionLabel="label" optionValue="value" [(ngModel)]="quarter" (onChange)="load()" />
+</div>
+
+@if (loadError()) {
+    <div class="p-3 mb-4 rounded border border-red-200 text-sm text-red-700 bg-red-50">{{ loadError() }}</div>
+}
+
+<p-table [value]="items()" [loading]="loading()" [paginator]="true" [rows]="15" styleClass="p-datatable-sm">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Person</th>
+            <th>Branch</th>
+            <th>Purpose</th>
+            <th>Target</th>
+            <th>Earned</th>
+            <th>Achievement</th>
+            <th>Status</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row>
+        <tr>
+            <td>{{ row.user_name }}</td>
+            <td>{{ row.branch_name || 'Company-wide' }}</td>
+            <td>{{ row.purpose }}</td>
+            <td>{{ row.target_amount | number: '1.0-2' }}</td>
+            <td>{{ row.earned_amount | number: '1.0-2' }}</td>
+            <td>{{ row.achievement_percent | number: '1.0-1' }}%</td>
+            <td><p-tag [severity]="statusSeverity(row)" [value]="statusLabel(row)" /></td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr>
+            <td colspan="7" class="text-center py-4">No achievement data for this quarter.</td>
+        </tr>
+    </ng-template>
+</p-table>

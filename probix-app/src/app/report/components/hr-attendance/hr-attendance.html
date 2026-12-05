@@ -1,0 +1,196 @@
+<div class="hr-attendance-wrap">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <div class="header-titles">
+                <button class="back-btn" (click)="prevPeriod()">
+                    <i class="pi pi-angle-left"></i>
+                </button>
+                <div class="date-display">
+                    <h1>{{ viewMode() }} Overview</h1>
+                    <p>{{ dateRange().start | date:'mediumDate' }} @if (viewMode() !== 'Daily') { - {{ dateRange().end | date:'mediumDate' }} }</p>
+                </div>
+                <button class="next-btn" (click)="nextPeriod()">
+                    <i class="pi pi-angle-right"></i>
+                </button>
+            </div>
+
+            <div class="hero-actions">
+                <div class="hero-pill">
+                    <i class="pi pi-chart-line"></i>
+                    <span>Live attendance snapshot</span>
+                </div>
+                <div class="controls">
+                    <div class="mode-toggles">
+                        <button [class.active]="viewMode() === 'Daily'" (click)="setMode('Daily')">Daily</button>
+                        <button [class.active]="viewMode() === 'Weekly'" (click)="setMode('Weekly')">Weekly</button>
+                        <button [class.active]="viewMode() === 'Monthly'" (click)="setMode('Monthly')">Monthly</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <button type="button" class="sc sc-total" [class.active]="selectedStatus() === 'all'" (click)="setStatusFilter('all')" pTooltip="Show all employees" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-users"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">Workforce</span>
+                <span class="sc-val">{{ employeeRows().length }}</span>
+            </div>
+        </button>
+        <button type="button" class="sc sc-present" [class.active]="selectedStatus() === 'present'" (click)="setStatusFilter('present')" pTooltip="Filter to on-time employees" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-check-circle"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">On Time</span>
+                <span class="sc-val">{{ summaryStats().totalPresent }}</span>
+            </div>
+        </button>
+        <button type="button" class="sc sc-late" [class.active]="selectedStatus() === 'late'" (click)="setStatusFilter('late')" pTooltip="Filter to late employees" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-clock"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">Late</span>
+                <span class="sc-val">{{ summaryStats().totalLate }}</span>
+            </div>
+        </button>
+        <button type="button" class="sc sc-early-in" [class.active]="selectedStatus() === 'earlyIn'" (click)="setStatusFilter('earlyIn')" pTooltip="Filter to employees who arrived early" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-arrow-down-left"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">Early In</span>
+                <span class="sc-val">{{ summaryStats().totalEarlyIn }}</span>
+            </div>
+        </button>
+        <button type="button" class="sc sc-early-exit" [class.active]="selectedStatus() === 'earlyExit'" (click)="setStatusFilter('earlyExit')" pTooltip="Filter to employees who left early" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-sign-out"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">Early Exit</span>
+                <span class="sc-val">{{ summaryStats().totalEarlyExit }}</span>
+            </div>
+        </button>
+        <button type="button" class="sc sc-absent" [class.active]="selectedStatus() === 'absent'" (click)="setStatusFilter('absent')" pTooltip="Filter to absent employees" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-times-circle"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">Absent</span>
+                <span class="sc-val">{{ summaryStats().totalAbsent }}</span>
+            </div>
+        </button>
+        <button type="button" class="sc sc-leave" [class.active]="selectedStatus() === 'leave'" (click)="setStatusFilter('leave')" pTooltip="Filter to employees on leave" tooltipPosition="top">
+            <div class="sc-icon"><i class="pi pi-calendar-minus"></i></div>
+            <div class="sc-text">
+                <span class="sc-label">On Leave</span>
+                <span class="sc-val">{{ summaryStats().totalLeave }}</span>
+            </div>
+        </button>
+    </div>
+
+    <!-- Matrix Table -->
+    <div class="matrix-card">
+        <div class="swipe-hint"><i class="pi pi-arrows-h"></i> Swipe sideways to see more days · tap a name for details</div>
+        @if (isLoading()) {
+        <div class="loading-state">
+            <i class="pi pi-spin pi-spinner"></i>
+            <p>Loading attendance data...</p>
+        </div>
+        } @else {
+        <p-table [value]="filteredEmployeeRows()" styleClass="p-datatable-sm matrix-table" [scrollable]="true" scrollHeight="600px">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pFrozenColumn class="emp-col">Employee</th>
+                    @for (col of columns(); track col.date) {
+                    <th [class.today-col]="col.isToday" [class.off-col]="col.isOffDay || col.isHoliday" [pTooltip]="col.isHoliday ? ('Holiday: ' + (col.holidayName || 'Holiday')) : undefined" tooltipPosition="top">{{ col.label }}</th>
+                    }
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-row>
+                <tr>
+                    <td pFrozenColumn class="emp-cell">
+                        <div
+                            class="employee-cell cursor-pointer"
+                            role="button"
+                            tabindex="0"
+                            (click)="navigateToDetail(row.userId)"
+                            (keydown.enter)="navigateToDetail(row.userId)"
+                            (keydown.space)="navigateToDetail(row.userId); $event.preventDefault()"
+                        >
+                            <div class="avatar-wrap">
+                                <img [src]="row.avatar" [alt]="row.name" class="emp-avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&background=6366f1&color=fff'" />
+                                <span
+                                    class="status-dot"
+                                    [class.dot-present]="row.todayStatus === 'present'"
+                                    [class.dot-late]="row.todayStatus === 'late'"
+                                    [class.dot-leave]="row.todayStatus === 'leave'"
+                                    [class.dot-absent]="row.todayStatus === 'absent' || row.todayStatus === 'off' || row.todayStatus === 'future'"
+                                ></span>
+                            </div>
+                            <div class="emp-info">
+                                <span class="emp-name">{{ row.name }}</span>
+                                <div class="emp-meta">
+                                    @if (row.employeeId) {
+                                    <span class="meta-chip id-chip"> <i class="pi pi-id-card"></i> {{ row.employeeId }} </span>
+                                    }
+                                    <span class="meta-chip role-chip">{{ row.designation }}</span>
+                                </div>
+                                <div class="emp-location">
+                                    <i class="pi pi-building"></i>
+                                    <span>{{ row.branch }}</span>
+                                    @if (row.department !== '—') {
+                                    <span class="loc-sep">·</span>
+                                    <span>{{ row.department }}</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    @for (cell of row.cells; track $index) {
+                    <td [class.is-off]="columns()[$index].isOffDay || columns()[$index].isHoliday">
+                        <div class="cell-wrapper">
+                            @if (cell.status === 'future') {
+                            <div class="status-badge future"></div>
+                            } @else if (cell.status === 'off' && !cell.punchIn) {
+                            <div class="status-badge off" [pTooltip]="columns()[$index].isHoliday ? ('Holiday: ' + (columns()[$index].holidayName || 'Holiday')) : 'Off Day'"></div>
+                            } @else if (cell.status === 'absent') {
+                            <div class="status-badge absent" pTooltip="Absent"></div>
+                            } @else if (cell.status === 'leave') {
+                            <div class="status-badge leave" [pTooltip]="'On Leave: ' + cell.leaveName">
+                                <i class="pi pi-calendar-minus"></i>
+                            </div>
+                            } @else {
+                            <div
+                                class="status-badge"
+                                [ngClass]="cell.status"
+                                [pTooltip]="'In: ' + (cell.punchIn | date:'shortTime') + '\nOut: ' + (cell.punchOut ? (cell.punchOut | date:'shortTime') : 'N/A') + '\nTotal: ' + formatDuration(cell.durationMin)"
+                            >
+                                <div class="cell-time-stack">
+                                    @for (entry of getCellTimeEntries(cell); track entry.label) {
+                                    <div class="cell-time-item" [class]="entry.type">
+                                        <i class="pi" [class]="entry.icon"></i>
+                                        <span>{{ entry.label }}</span>
+                                    </div>
+                                    }
+                                    @if (cell.inLat != null && cell.inLng != null) {
+                                    <a class="cell-map-link" [href]="mapsLink(cell.inLat, cell.inLng)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" pTooltip="Punch-in location"><i class="pi pi-map-marker"></i> In</a>
+                                    }
+                                    @if (cell.outLat != null && cell.outLng != null) {
+                                    <a class="cell-map-link" [href]="mapsLink(cell.outLat, cell.outLng)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" pTooltip="Punch-out location"><i class="pi pi-map-marker"></i> Out</a>
+                                    }
+                                </div>
+                            </div>
+                            }
+                        </div>
+                    </td>
+                    }
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td [attr.colspan]="columns().length + 1" class="empty-state">No attendance data found for this period.</td>
+                </tr>
+            </ng-template>
+        </p-table>
+        }
+    </div>
+</div>

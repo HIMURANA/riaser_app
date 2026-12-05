@@ -1,0 +1,120 @@
+<p-toast />
+
+<div class="card">
+    <app-page-guide guideKey="onboarded-properties" />
+
+    <div class="mb-4">
+        <h2 class="m-0 text-2xl font-semibold">Onboarded Properties</h2>
+        <p class="mb-0 mt-1 text-muted-color">Properties approved for the website. Set the PI code, the description visitors read, show or hide a property, and add Home-page tags.</p>
+    </div>
+
+    <div class="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist">
+        <button type="button" role="tab" class="shrink-0 rounded-full border px-4 py-2 text-sm font-medium" [class]="state === 'all' ? 'border-primary bg-primary text-primary-contrast' : 'border-surface bg-surface-0 hover:bg-surface-100 dark:bg-surface-900'" (click)="setState('all')">All <span class="opacity-80">{{ counts.published + counts.hidden }}</span></button>
+        <button type="button" role="tab" class="shrink-0 rounded-full border px-4 py-2 text-sm font-medium" [class]="state === 'published' ? 'border-primary bg-primary text-primary-contrast' : 'border-surface bg-surface-0 hover:bg-surface-100 dark:bg-surface-900'" (click)="setState('published')">On the website <span class="opacity-80">{{ counts.published }}</span></button>
+        <button type="button" role="tab" class="shrink-0 rounded-full border px-4 py-2 text-sm font-medium" [class]="state === 'hidden' ? 'border-primary bg-primary text-primary-contrast' : 'border-surface bg-surface-0 hover:bg-surface-100 dark:bg-surface-900'" (click)="setState('hidden')">Hidden <span class="opacity-80">{{ counts.hidden }}</span></button>
+    </div>
+
+    <p-iconfield class="mb-4 block w-full sm:w-96">
+        <p-inputicon styleClass="pi pi-search" />
+        <input pInputText type="text" class="w-full" [(ngModel)]="query" (ngModelChange)="onSearch()" placeholder="Search PI code or title..." />
+    </p-iconfield>
+
+    @if (loading && !items.length) {
+    <p class="text-muted-color">Loading...</p>
+    }
+
+    <div class="flex flex-col gap-3">
+        @for (p of items; track p.id) {
+        <article class="grid grid-cols-1 gap-3 rounded-xl border border-surface p-4 md:grid-cols-[9rem_1fr_auto] md:items-center" [class.opacity-70]="!p.is_published">
+            <div>
+                <p class="m-0 text-lg font-bold" dir="ltr">{{ p.property_id || 'No code' }}</p>
+                <p-tag class="mt-1" [severity]="p.is_published ? 'success' : 'secondary'" [value]="p.is_published ? 'On the website' : 'Hidden'" />
+            </div>
+            <div class="min-w-0">
+                <p class="m-0 break-words font-semibold">{{ p.title || (p.type + ' for ' + p.purpose) }}</p>
+                <p class="m-0 text-sm text-muted-color">{{ p.type }}@if (p.area) { · {{ p.area }} }@if (p.price) { · BDT {{ money(p.price) }} }</p>
+                @if (p.public_description) {
+                <p class="m-0 mt-1 line-clamp-2 text-sm">{{ p.public_description }}</p>
+                } @else {
+                <p class="m-0 mt-1 text-sm text-amber-600"><i class="pi pi-exclamation-triangle mr-1"></i>No description yet: visitors see only the facts.</p>
+                }
+                @if (p.tags.length) {
+                <p class="m-0 mt-2 flex flex-wrap gap-1">
+                    @for (t of p.tags; track t) { <p-tag severity="info" [value]="tagLabel(t)" /> }
+                </p>
+                }
+            </div>
+            <div class="flex flex-wrap gap-2">
+                @if (p.is_published && p.property_id) {
+                <a [href]="siteUrl(p)" target="_blank" rel="noopener" class="p-button p-button-outlined p-button-secondary p-button-sm no-underline"><i class="pi pi-external-link mr-2"></i><span class="p-button-label">View</span></a>
+                } @if (canWrite) {
+                <p-button label="Edit" icon="pi pi-pencil" size="small" (onClick)="edit(p)" />
+                }
+            </div>
+        </article>
+        } @empty { @if (!loading) {
+        <p class="text-center text-muted-color">No properties match.</p>
+        } }
+    </div>
+
+    @if (pages > 1) {
+    <div class="mt-4 flex items-center justify-center gap-3">
+        <p-button icon="pi pi-chevron-left" severity="secondary" [outlined]="true" [disabled]="page === 1" (onClick)="go(-1)" aria-label="Previous page" />
+        <span class="text-sm">Page {{ page }} of {{ pages }} · {{ total }} properties</span>
+        <p-button icon="pi pi-chevron-right" severity="secondary" [outlined]="true" [disabled]="page >= pages" (onClick)="go(1)" aria-label="Next page" />
+    </div>
+    }
+</div>
+
+<p-dialog [(visible)]="dialog" [header]="'Edit ' + (editing?.property_id || 'property')" [modal]="true" [draggable]="false" [style]="{ width: '46rem', maxWidth: '96vw' }" [breakpoints]="{ '640px': '100vw' }" styleClass="max-sm:!h-dvh max-sm:!max-h-none max-sm:!rounded-none">
+    <div class="flex flex-col gap-4 pt-1">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label for="pi-code" class="mb-2 block font-bold">PI code <span class="text-red-500">*</span></label>
+                <input pInputText id="pi-code" class="w-full" maxlength="40" [(ngModel)]="form.property_id" dir="ltr" />
+                <small class="mt-1 block text-muted-color">The Property ID visitors search, for example PI 690. Changing it changes the property's web address: old links stop working.</small>
+            </div>
+            <div>
+                <label for="pi-title" class="mb-2 block font-bold">Title</label>
+                <input pInputText id="pi-title" class="w-full" [(ngModel)]="form.title" />
+                <small class="mt-1 block text-muted-color">The heading of the property page.</small>
+            </div>
+        </div>
+
+        <div>
+            <label for="pi-desc" class="mb-2 block font-bold">Description for visitors</label>
+            <textarea pTextarea id="pi-desc" class="w-full" rows="7" maxlength="6000" [(ngModel)]="form.public_description"></textarea>
+            <small class="mt-1 flex justify-between text-muted-color"><span>Shown in "About this property". Do not write owner names, phone numbers or the bottom price.</span><span>{{ form.public_description.length }}/6000</span></small>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-surface p-3">
+            <div class="min-w-0">
+                <p class="m-0 font-bold">Show on the website</p>
+                <p class="m-0 text-sm text-muted-color">{{ form.is_published ? 'Visitors can find and open this property.' : 'Hidden: it is removed from search and its page shows "not found".' }}</p>
+            </div>
+            <p-toggleswitch [(ngModel)]="form.is_published" />
+        </div>
+
+        <div>
+            <p class="mb-2 font-bold">Home page tags</p>
+            <div class="flex flex-wrap gap-2">
+                @for (t of tagOptions; track t.key) {
+                <button type="button" class="rounded-full border px-4 py-2 text-sm font-medium" [class]="form.tags.includes(t.key) ? 'border-primary bg-primary text-primary-contrast' : 'border-surface bg-surface-0 hover:bg-surface-100 dark:bg-surface-900'" (click)="toggleTag(t.key)" [attr.aria-pressed]="form.tags.includes(t.key)" [title]="t.help">
+                    @if (form.tags.includes(t.key)) { <i class="pi pi-check mr-1"></i> }{{ t.label }}
+                </button>
+                }
+            </div>
+            <small class="mt-1 block text-muted-color">A tagged property appears in that tab of "Our exclusive properties" on the Home page (only while it is shown on the website).</small>
+        </div>
+
+        @if (formError) {
+        <p class="m-0 text-red-500">{{ formError }}</p>
+        }
+    </div>
+    <ng-template #footer>
+        <div class="flex w-full justify-end gap-2">
+            <p-button label="Cancel" icon="pi pi-times" text (onClick)="dialog = false" />
+            <p-button label="Save" icon="pi pi-check" [loading]="saving" (onClick)="save()" />
+        </div>
+    </ng-template>
+</p-dialog>

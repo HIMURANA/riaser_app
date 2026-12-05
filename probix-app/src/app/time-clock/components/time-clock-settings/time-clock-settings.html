@@ -1,0 +1,330 @@
+<div class="settings-container w-full p-4 lg:p-8">
+    <div class="settings-card">
+        <!-- Header -->
+        <div class="settings-header">
+            <div class="header-icon">
+                <i class="pi pi-cog text-3xl"></i>
+            </div>
+            <div class="header-content">
+                <h2>Attendance &amp; Payroll Settings</h2>
+                <p>Office hours, attendance risk rules and payroll deduction — grouped by tab below. HR/Payroll only; Product and Lead settings live on their own pages.</p>
+            </div>
+        </div>
+
+        <!-- Form Body -->
+        <form [formGroup]="form" class="settings-body">
+            <p-tabs [(value)]="activeTab">
+                <p-tablist>
+                    <p-tab value="officeHours"><i class="pi pi-clock"></i> Office Hours</p-tab>
+                    <p-tab value="attendanceRisk"><i class="pi pi-shield"></i> Attendance Risk Rules</p-tab>
+                    <p-tab value="payroll"><i class="pi pi-wallet"></i> Payroll</p-tab>
+                    <p-tab value="leadFollowUp"><i class="pi pi-stopwatch"></i> Lead Follow-up</p-tab>
+                </p-tablist>
+
+                <p-tabpanels>
+                    <!-- ============ Office Hours ============ -->
+                    <p-tabpanel value="officeHours">
+                        <p class="tab-intro">When employees are expected in and out, and the regular weekly off days. Drives Late/Early/Late-Exit flags everywhere in the app.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                            <!-- Office Start Time -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-clock"></i>
+                                    <div>
+                                        <label>Office Start Time</label>
+                                        <span>The standard time employees should arrive.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-datepicker fluid="true" inputId="calendar-timeonly" formControlName="officeStartTime" [timeOnly]="true" hourFormat="12"></p-datepicker>
+                                </div>
+                            </div>
+
+                            <!-- Late Grace Time -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-hourglass"></i>
+                                    <div>
+                                        <label>Late Grace Time</label>
+                                        <span>Allowed delay before marking as late.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-inputNumber formControlName="lateGraceTime" [min]="0" [max]="120" suffix=" mins" class="w-full"></p-inputNumber>
+                                </div>
+                            </div>
+
+                            <!-- Office End Time -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-clock"></i>
+                                    <div>
+                                        <label>Office End Time</label>
+                                        <span>The standard time employees may leave.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-datepicker fluid="true" inputId="calendar-end-timeonly" formControlName="officeEndTime" [timeOnly]="true" hourFormat="12"></p-datepicker>
+                                </div>
+                            </div>
+
+                            <!-- Early Exit Grace Time -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-hourglass"></i>
+                                    <div>
+                                        <label>Early Exit Grace Time</label>
+                                        <span>Allowed early departure before marking as early exit.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-inputNumber formControlName="earlyExitGraceTime" [min]="0" [max]="120" suffix=" mins" class="w-full"></p-inputNumber>
+                                </div>
+                            </div>
+
+                            <!-- Late Exit Grace Time -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-hourglass"></i>
+                                    <div>
+                                        <label>Late Exit Grace Time</label>
+                                        <span>Minutes after office end time a punch-out is still "on time" — beyond this, it's flagged as a Late Exit (shown in green — staying late isn't a bad thing).</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-inputNumber formControlName="lateExitGraceTime" [min]="0" [max]="180" suffix=" mins" class="w-full"></p-inputNumber>
+                                </div>
+                            </div>
+
+                            <!-- Off Days -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-calendar-times"></i>
+                                    <div>
+                                        <label>Weekly Off Days</label>
+                                        <span>Select the regular weekend/off days.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-multiSelect [options]="days" optionLabel="name" optionValue="value" formControlName="offDay" placeholder="Select Off Days" class="w-full" display="chip"></p-multiSelect>
+                                </div>
+                            </div>
+                            <!-- Edit attendance on off days / holidays -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-pencil"></i>
+                                    <div>
+                                        <label>Edit Attendance on Off Days &amp; Holidays</label>
+                                        <span>Decide whether HR can correct punch-in / punch-out times on weekly off days and holidays.</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <label class="text-sm font-medium">Allow editing on off days and holidays</label>
+                                        <p class="m-0 mt-1 text-xs text-muted-color">OFF: the Edit button is hidden on weekly off days and holidays and the server refuses such edits (the previous behaviour). ON: HR with edit permission can add or correct punch times on those days in Attendance Detail. Hours recorded this way count as roster duty and can earn Roster leave (see the credit rules below).</p>
+                                    </div>
+                                    <p-toggleswitch formControlName="allowEditOffDayAttendance"></p-toggleswitch>
+                                </div>
+                            </div>
+                            <!-- Roster Leave Credit -->
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-briefcase"></i>
+                                    <div>
+                                        <label>Roster Leave Credit</label>
+                                        <span>An employee who punches in <em>and out</em> on a weekly off day or holiday earns Roster leave. Set how many hours of work earn half a day and a full day. Less than the half-day hours earns nothing.</span>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="input-wrapper">
+                                        <label class="text-sm font-medium">Half day from</label>
+                                        <p-inputNumber formControlName="rosterHalfDayMinHours" [min]="0.5" [max]="24" [minFractionDigits]="0" [maxFractionDigits]="2" suffix=" hours" class="w-full"></p-inputNumber>
+                                        <small class="text-muted-color">Works this many hours or more = 0.5 day</small>
+                                    </div>
+                                    <div class="input-wrapper">
+                                        <label class="text-sm font-medium">Full day from</label>
+                                        <p-inputNumber formControlName="rosterFullDayMinHours" [min]="0.5" [max]="24" [minFractionDigits]="0" [maxFractionDigits]="2" suffix=" hours" class="w-full"></p-inputNumber>
+                                        <small class="text-muted-color">Works this many hours or more = 1 day. Must be at least the half-day hours.</small>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-surface-200 dark:border-surface-700 flex flex-col gap-4">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div>
+                                            <label class="text-sm font-medium">Roster days must be used in the same month</label>
+                                            <p class="m-0 mt-1 text-xs text-muted-color">ON: an employee can only request roster leave for a month that has roster days left. Unused days expire at month end, but the yearly balance is still shown for tracking. OFF: roster days can be requested any time in the leave year.</p>
+                                        </div>
+                                        <p-toggleswitch formControlName="rosterMonthlyLimit"></p-toggleswitch>
+                                    </div>
+                                    @if (form.get("rosterMonthlyLimit")?.value) {
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div>
+                                            <label class="text-sm font-medium">Carry the last week to next month</label>
+                                            <p class="m-0 mt-1 text-xs text-muted-color">ON: roster days earned in the last days of a month (set below) can also be used in the next month. Everything earlier in the month still expires.</p>
+                                        </div>
+                                        <p-toggleswitch formControlName="rosterCarryLastWeek"></p-toggleswitch>
+                                    </div>
+                                    @if (form.get("rosterCarryLastWeek")?.value) {
+                                    <div class="input-wrapper">
+                                        <label class="text-sm font-medium">Carry window (last days of the month)</label>
+                                        <p-inputNumber formControlName="rosterCarryDays" [min]="1" [max]="28" suffix=" days" class="w-full"></p-inputNumber>
+                                        <small class="text-muted-color">7 = the last week of every month.</small>
+                                    </div>
+                                    } }
+                                </div>
+                            </div>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- ============ Attendance Risk Rules ============ -->
+                    <p-tabpanel value="attendanceRisk">
+                        <p class="tab-intro">Drives the Very Good / Good / Warning / Danger badges on the Attendance Report. <strong>Danger</strong> and <strong>Warning</strong> trigger if <em>any</em> condition in that tier is met; <strong>Very Good</strong> requires <em>all</em> of its conditions (no absences and no leave days at all). Approved leave (paid or unpaid) is never counted as absence — it only affects the separate "Leave days" condition below.</p>
+
+                        <div class="grid grid-cols-1 gap-6 lg:gap-8">
+                            <div class="form-group glass-panel risk-panel risk-danger-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-exclamation-circle"></i>
+                                    <div>
+                                        <label>Danger — any of these</label>
+                                        <span>The most severe tier — flags employees who need immediate attention.</span>
+                                    </div>
+                                </div>
+                                <div class="risk-inputs">
+                                    <div class="risk-input">
+                                        <label>Attendance rate below</label>
+                                        <p-inputNumber formControlName="dangerRateThreshold" [min]="0" [max]="100" suffix="%" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Late arrivals at least</label>
+                                        <p-inputNumber formControlName="dangerLateCount" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Absent days at least</label>
+                                        <p-inputNumber formControlName="dangerAbsentDays" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Leave days at least</label>
+                                        <p-inputNumber formControlName="dangerLeaveDays" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group glass-panel risk-panel risk-warning-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-exclamation-triangle"></i>
+                                    <div>
+                                        <label>Warning — any of these</label>
+                                        <span>Worth a closer look, but not yet critical.</span>
+                                    </div>
+                                </div>
+                                <div class="risk-inputs">
+                                    <div class="risk-input">
+                                        <label>Attendance rate below</label>
+                                        <p-inputNumber formControlName="warningRateThreshold" [min]="0" [max]="100" suffix="%" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Late arrivals at least</label>
+                                        <p-inputNumber formControlName="warningLateCount" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Absent days at least</label>
+                                        <p-inputNumber formControlName="warningAbsentDays" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Leave days at least</label>
+                                        <p-inputNumber formControlName="warningLeaveDays" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group glass-panel risk-panel risk-verygood-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-verified"></i>
+                                    <div>
+                                        <label>Very Good — all of these</label>
+                                        <span>Recognizes standout attendance. Anyone who doesn't meet all four (and isn't already Warning/Danger) is simply "Good".</span>
+                                    </div>
+                                </div>
+                                <div class="risk-inputs">
+                                    <div class="risk-input">
+                                        <label>Attendance rate at least</label>
+                                        <p-inputNumber formControlName="veryGoodRateThreshold" [min]="0" [max]="100" suffix="%" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Late arrivals below</label>
+                                        <p-inputNumber formControlName="veryGoodLateCount" [min]="0" [max]="31" class="w-full"></p-inputNumber>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Absent days</label>
+                                        <span class="fixed-val">must be 0</span>
+                                    </div>
+                                    <div class="risk-input">
+                                        <label>Leave days</label>
+                                        <span class="fixed-val">must be 0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- ============ Payroll ============ -->
+                    <p-tabpanel value="payroll">
+                        <p class="tab-intro">How repeated lateness reduces monthly salary — applied automatically when payroll is generated.</p>
+
+                        <div class="grid grid-cols-1 gap-6 lg:gap-8">
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-wallet"></i>
+                                    <div>
+                                        <label>Late Arrivals per Deducted Day</label>
+                                        <span>Every this many late arrivals in a month deducts one day's salary (rounded down). For example, 3 means the 3rd, 6th, 9th... late arrival each cost a day's pay.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-inputNumber formControlName="lateCountPerDeductionDay" [min]="1" [max]="31" suffix=" late arrivals = 1 day deducted" class="w-full"></p-inputNumber>
+                                </div>
+                            </div>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- ============ Lead Follow-up (not HR/Payroll — kept separate) ============ -->
+                    <p-tabpanel value="leadFollowUp">
+                        <p class="tab-intro tab-intro-note"><i class="pi pi-info-circle"></i> This is a Lead Management setting, not Attendance/Payroll — it's kept on this page only because it's stored alongside office hours. It has no effect on attendance, risk badges or payroll.</p>
+
+                        <div class="grid grid-cols-1 gap-6 lg:gap-8">
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-stopwatch"></i>
+                                    <div>
+                                        <label>Lead Follow-up Time Limit</label>
+                                        <span>Office hours a seller has to follow up a newly assigned lead. Counted only between office start/end time on working days; otherwise the lead is removed from their panel.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-inputNumber formControlName="leadFollowUpHours" [min]="0.5" [max]="72" [minFractionDigits]="0" [maxFractionDigits]="2" suffix=" hours" class="w-full"></p-inputNumber>
+                                </div>
+                            </div>
+                            <div class="form-group glass-panel">
+                                <div class="group-header">
+                                    <i class="pi pi-inbox"></i>
+                                    <div>
+                                        <label>Lead-form Query Follow-up Limit</label>
+                                        <span>Office hours the call center has to contact a new Facebook lead-form query. Counted only inside office time on working days; after that the query shows as overdue.</span>
+                                    </div>
+                                </div>
+                                <div class="input-wrapper">
+                                    <p-inputNumber formControlName="queryFollowUpHours" [min]="0.25" [max]="72" [minFractionDigits]="0" [maxFractionDigits]="2" suffix=" hours" class="w-full"></p-inputNumber>
+                                </div>
+                            </div>
+                        </div>
+                    </p-tabpanel>
+                </p-tabpanels>
+            </p-tabs>
+
+            <!-- Action Footer -->
+            <div class="settings-footer">
+                <button pButton type="button" label="Save Configuration" icon="pi pi-check" [loading]="isLoading" (click)="save()" class="p-button-rounded btn-save"></button>
+            </div>
+        </form>
+    </div>
+</div>

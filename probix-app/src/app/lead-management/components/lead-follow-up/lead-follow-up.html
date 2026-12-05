@@ -1,0 +1,121 @@
+<app-lead-sla-summary />
+
+<div class="td">
+    <header class="td-head">
+        <div>
+            <h1>To-do list</h1>
+            <p>Your leads by stage. A lead whose first follow-up was missed stays here as view-only until a manager reassigns it.</p>
+        </div>
+        <p-selectButton [ngModel]="purpose()" (ngModelChange)="setPurpose($event)" [options]="purposeOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" size="small" />
+    </header>
+
+    <section class="td-filters">
+        <!-- Stage -->
+        <div class="td-stages" role="tablist" aria-label="Lead stage">
+            @for (s of stages; track s.value) {
+            <button type="button" role="tab" class="td-stage" [class.on]="status() === s.value || (s.value === leadActivityStatus.Assign && status() === leadActivityStatus.Transfer)" [attr.aria-selected]="status() === s.value" (click)="setStatus(s.value)">
+                <i [class]="s.icon"></i> {{ s.label }}
+            </button>
+            }
+        </div>
+
+        <!-- Missed follow-up -->
+        <div class="td-missed" role="group" aria-label="Missed follow-up">
+            @for (m of missedOptions; track m.value) {
+            <button type="button" class="td-m" [class.on]="missed() === m.value" [class.bad]="m.value !== ''" [pTooltip]="m.hint" tooltipPosition="bottom" (click)="setMissed(m.value)"><i [class]="m.icon"></i> {{ m.label }}</button>
+            }
+        </div>
+
+        <div class="td-row">
+            <p-iconfield class="td-search">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" class="w-full" [ngModel]="search()" (ngModelChange)="search.set($event); first.set(0)" placeholder="Search name, phone, area…" />
+            </p-iconfield>
+            @if (canHandOver()) {
+            <p-select [options]="sellerOptions()" optionLabel="label" optionValue="value" [ngModel]="seller()" (ngModelChange)="seller.set($event); reset()" [showClear]="true" [filter]="true" filterBy="label" placeholder="Seller: everyone" appendTo="body" styleClass="td-sel" />
+            }
+        </div>
+    </section>
+
+    @if (canHandOver() && selected().size) {
+    <section class="td-bulk">
+        <span><b>{{ selected().size }}</b> selected</span>
+        <div class="td-bulk-btns">
+            @if (bulkReassign()) { <p-button label="Reassign" icon="pi pi-refresh" size="small" severity="warn" (onClick)="hand('reassign', selectedIds())" /> }
+            <p-button label="Transfer" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="hand('transfer', selectedIds())" />
+        </div>
+        <p-button label="Clear" [text]="true" size="small" severity="secondary" (onClick)="reset()" />
+    </section>
+    }
+
+    @if (leads.error()) {
+    <p-message severity="error">Couldn't load the leads. <a class="underline cursor-pointer" (click)="reload()">Retry</a></p-message>
+    } @else if (leads.isLoading() && !leads.value()) {
+    <div class="td-list">
+        @for (i of [1, 2, 3]; track i) { <p-skeleton height="8rem" borderRadius="14px" /> }
+    </div>
+    } @else {
+    <div class="td-count">{{ items().length }} {{ items().length === 1 ? 'lead' : 'leads' }}</div>
+    <div class="td-list" [class.is-loading]="leads.isLoading()">
+        @for (lead of pageItems(); track lead.id) {
+        <app-lead-row-card [lead]="lead" [selectable]="canHandOver()" [selected]="selected().has(lead.id)" [canCall]="canWork()" [showStage]="status() === 0" (selectedChange)="toggle(lead.id, $event)" (details)="details(lead)">
+            <ng-container actions>
+                <p-button icon="pi pi-info-circle" label="Details" size="small" severity="secondary" [outlined]="true" (onClick)="details(lead)" />
+
+                @if (canWork() && isAtToken(lead)) {
+                <p-button icon="pi pi-pencil" label="Token details" size="small" severity="success" [outlined]="true" (onClick)="tokenLeadId.set(lead.id)" />
+                }
+
+                @if (canWork() && isRegistered(lead)) {
+                <p-button icon="pi pi-pencil" label="Registration details" size="small" severity="success" [outlined]="true" [loading]="isOpeningRegistration(lead)" (onClick)="editRegistration(lead)" />
+                }
+
+                @if (canWork() && !lead.isReadOnly) {
+                <p-button icon="pi pi-trash" size="small" severity="warn" [text]="true" [rounded]="true" [pTooltip]="isSellerRole() ? 'Request junk' : 'Move to junk'" (onClick)="askJunk(lead)" />
+                @if (canMoveForward(lead)) {
+                <p-button icon="pi pi-arrow-right" [label]="nextStepLabel(lead)" size="small" severity="success" (onClick)="nextStep(lead)" />
+                } }
+
+                @if (canHandOver()) {
+                @if ((lead.missedKind ?? 0) > 0 || lead.readOnlyReason === 'missed') {
+                <p-button icon="pi pi-refresh" label="Reassign" size="small" severity="warn" (onClick)="hand('reassign', [lead.id])" />
+                }
+                @if (lead.readOnlyReason !== 'transferred') {
+                <p-button icon="pi pi-arrow-right-arrow-left" label="Transfer" size="small" severity="secondary" [outlined]="true" (onClick)="hand('transfer', [lead.id])" />
+                } }
+            </ng-container>
+        </app-lead-row-card>
+        } @empty {
+        <div class="td-empty">
+            <i class="pi pi-check-circle"></i>
+            <h3>{{ missed() ? 'No missed follow-ups' : 'Nothing in this stage' }}</h3>
+            <p>{{ missed() ? 'Nobody is late in this stage. Nice.' : 'Leads you get will show up here.' }}</p>
+        </div>
+        }
+    </div>
+    @if (items().length > rows()) {
+    <p-paginator [first]="first()" [rows]="rows()" [totalRecords]="items().length" [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="onPage($event)" />
+    } }
+</div>
+
+<app-token-edit-dialog [leadId]="tokenLeadId()" (saved)="onTokenSaved()" (closed)="tokenLeadId.set(null)" />
+
+<app-registration-edit-dialog [registration]="editingRegistration()" [addForLeadId]="addRegistrationForLead()" (saved)="onRegistrationSaved()" (closed)="closeRegistration()" />
+
+<app-lead-assign-dialog [(visible)]="assignOpen" [mode]="assignMode()" [leadIds]="assignIds()" (done)="reload()" />
+
+<p-dialog [visible]="junkOpen()" (visibleChange)="junkOpen.set($event)" [modal]="true" [draggable]="false" [style]="{ width: '28rem', 'max-width': '96vw' }" [header]="isSellerRole() ? 'Request junk' : 'Move to junk'">
+    <div class="flex items-start gap-3 mb-3">
+        <i class="pi pi-trash text-xl text-orange-600 mt-0.5"></i>
+        @if (isSellerRole()) {
+        <span class="text-sm">Ask to junk lead #{{ junkLeadId }}? The person who assigned it will call the client and then junk it or reassign it. Until then the lead is view-only for you.</span>
+        } @else {
+        <span class="text-sm">Close lead #{{ junkLeadId }} as junk? Tell the team why, so nobody works it again by mistake.</span>
+        }
+    </div>
+    <textarea pTextarea class="w-full" rows="3" [(ngModel)]="junkReason" placeholder="Reason (wrong number, not interested…)"></textarea>
+    <ng-template #footer>
+        <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="junkOpen.set(false)" />
+        <p-button [label]="isSellerRole() ? 'Send request' : 'Move to junk'" icon="pi pi-check" severity="warn" [disabled]="!junkReason.trim()" (onClick)="confirmJunk()" />
+    </ng-template>
+</p-dialog>

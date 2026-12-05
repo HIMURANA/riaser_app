@@ -1,0 +1,313 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    @if (created(); as c) {
+    <!-- ===== Success ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+        <section class="xl:col-span-2 card !mb-0 flex flex-col gap-5">
+            <div class="flex items-start gap-4">
+                <span class="flex items-center justify-center w-14 h-14 rounded-full bg-green-500/10 text-green-600 shrink-0"><i class="pi pi-check text-2xl"></i></span>
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-semibold m-0">{{ c.name }} has been added</h1>
+                    <p class="text-muted-color mt-1 mb-0 text-sm">Their Probix account is ready.@if (candidate()) { The candidate is now marked as joined. }</p>
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-surface-200 dark:border-surface-700 p-4 flex flex-col gap-4 text-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
+                    <span class="text-muted-color"><i class="pi pi-sign-in mr-2"></i>Sign in with</span>
+                    <span class="font-medium break-all sm:text-right">{{ c.email }} <span class="text-muted-color">or</span> {{ c.phone }}</span>
+                </div>
+                @if (c.password) {
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
+                    <span class="text-muted-color"><i class="pi pi-key mr-2"></i>Temporary password</span>
+                    <span class="flex items-center gap-1">
+                        <code class="px-3 py-1.5 rounded bg-surface-100 dark:bg-surface-800 text-base font-semibold">{{ c.password }}</code>
+                        <p-button icon="pi pi-copy" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Copy password" (onClick)="copy(c.password, 'Password')"></p-button>
+                    </span>
+                </div>
+                <p class="m-0 text-xs text-amber-600"><i class="pi pi-info-circle mr-1"></i>This is shown only now. Give it to the employee and ask them to change it after signing in.</p>
+                } @if (c.email_sent === true) {
+                <p class="m-0 text-xs text-green-600"><i class="pi pi-check-circle mr-1"></i>The login details were emailed to {{ c.email }}.</p>
+                } @else if (c.email_sent === false) {
+                <p class="m-0 text-xs text-red-500"><i class="pi pi-times-circle mr-1"></i>The welcome email could not be sent: {{ c.email_error }}</p>
+                } @if (c.leave_balances.length) {
+                <div class="text-xs text-muted-color">
+                    <p class="m-0 mb-1"><i class="pi pi-calendar mr-1"></i>Starting leave (pro-rated for the joining year):</p>
+                    <ul class="m-0 pl-5 flex flex-col gap-0.5">
+                        @for (b of c.leave_balances; track b.leave_type) {
+                        <li>{{ b.leave_type }} — {{ b.days }} {{ b.days === 1 ? 'day' : 'days' }}</li>
+                        }
+                    </ul>
+                </div>
+                }
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+                <p-button label="View profile" icon="pi pi-user" (onClick)="openProfile()" styleClass="w-full sm:w-auto"></p-button>
+                <p-button label="Add another employee" icon="pi pi-user-plus" severity="secondary" [outlined]="true" (onClick)="addAnother()" styleClass="w-full sm:w-auto"></p-button>
+                <p-button label="Back to employees" severity="secondary" [text]="true" (onClick)="backToList()" styleClass="w-full sm:w-auto"></p-button>
+            </div>
+        </section>
+
+        <aside class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-forward text-primary"></i> What to do next</h2>
+            <ol class="m-0 pl-5 text-sm leading-relaxed flex flex-col gap-2">
+                <li>Give the employee their login details (and the temporary password if one was created).</li>
+                <li>Ask them to sign in and <strong>change the password</strong>.</li>
+                <li>Open their profile to complete personal details and documents.</li>
+                <li>Set their salary structure in <strong>Payroll</strong> if you did not enter a salary here.</li>
+            </ol>
+        </aside>
+    </div>
+    } @else {
+    <!-- ===== Header ===== -->
+    <div class="flex items-start gap-3">
+        <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" ariaLabel="Back" (onClick)="backToList()"></p-button>
+        <span class="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary shrink-0"><i class="pi pi-user-plus text-xl"></i></span>
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold m-0">Add employee</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">Creates a Probix account for a new employee, with the roles you choose. They can sign in as soon as you save.</p>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="card !mb-0 flex flex-col gap-3"><p-skeleton height="2.5rem"></p-skeleton><p-skeleton height="2.5rem"></p-skeleton><p-skeleton height="8rem"></p-skeleton></div>
+    } @else { @if (candidate(); as cand) {
+    <div class="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+        <i class="pi pi-user-plus text-primary mt-0.5"></i>
+        <div class="text-sm">
+            <p class="m-0"><strong>Converting candidate:</strong> {{ cand.name }}</p>
+            <p class="m-0 text-muted-color">Their details are filled in below@if (hiredAs()) { — hired as {{ hiredAs() }}. Pick the matching role }. Saving marks the candidate as joined.</p>
+        </div>
+    </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+        <!-- ===== Main column ===== -->
+        <div class="xl:col-span-2 flex flex-col gap-5">
+            <!-- Account -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary shrink-0"><i class="pi pi-user"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Account</h2>
+                        <p class="m-0 text-sm text-muted-color">How they sign in. The email and phone must not belong to another account.</p>
+                    </div>
+                </header>
+
+                <div class="flex flex-col gap-2">
+                    <label for="name" class="font-medium">Full name <span class="text-red-500">*</span></label>
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-user" />
+                        <input pInputText id="name" formControlName="name" class="w-full" placeholder="e.g. Rahim Uddin" />
+                    </p-iconfield>
+                    @if (showError('name')) {
+                    <small class="text-red-500">Name is required.</small>
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="email" class="font-medium">Email <span class="text-red-500">*</span></label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-envelope" />
+                            <input pInputText id="email" type="email" formControlName="email" class="w-full" placeholder="name@company.com" />
+                        </p-iconfield>
+                        @if (showError('email')) {
+                        <small class="text-red-500">Enter a valid email address.</small>
+                        } @else {
+                        <small class="text-muted-color">Can be used to sign in.</small>
+                        }
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="phone" class="font-medium">Phone <span class="text-red-500">*</span></label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-phone" />
+                            <input pInputText id="phone" formControlName="phone" class="w-full" placeholder="01XXXXXXXXX" />
+                        </p-iconfield>
+                        @if (showError('phone')) {
+                        <small class="text-red-500">Phone is required.</small>
+                        } @else {
+                        <small class="text-muted-color">Can also be used to sign in.</small>
+                        }
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="font-medium"><i class="pi pi-key text-muted-color mr-2"></i>Password</label>
+                    <p-selectbutton [options]="passwordModes" optionLabel="label" optionValue="value" [ngModel]="passwordMode()" (ngModelChange)="setPasswordMode($event)" [ngModelOptions]="{ standalone: true }" [allowEmpty]="false"></p-selectbutton>
+                    @if (passwordMode() === 'manual') {
+                    <div class="flex gap-2">
+                        <input pInputText [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="w-full" autocomplete="new-password" placeholder="At least 6 characters" />
+                        <p-button type="button" [icon]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'" severity="secondary" [outlined]="true" (onClick)="showPassword.set(!showPassword())" ariaLabel="Show or hide password"></p-button>
+                    </div>
+                    @if (showError('password')) {
+                    <small class="text-red-500">Enter a password of at least 6 characters.</small>
+                    } } @else {
+                    <small class="text-muted-color">A secure temporary password is created and shown once after saving.</small>
+                    }
+                </div>
+            </section>
+
+            <!-- Employment -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-sky-500/10 text-sky-600 shrink-0"><i class="pi pi-briefcase"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Employment</h2>
+                        <p class="m-0 text-sm text-muted-color">When they join and what they can do in Probix. The role controls which menus and actions they see.</p>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="joining" class="font-medium"><i class="pi pi-calendar text-muted-color mr-2"></i>Joining date <span class="text-red-500">*</span></label>
+                        <p-datepicker inputId="joining" formControlName="joining_date" dateFormat="dd M yy" [showIcon]="true" appendTo="body" class="w-full" styleClass="w-full"></p-datepicker>
+                        @if (showError('joining_date')) {
+                        <small class="text-red-500">Choose the joining date.</small>
+                        } @else {
+                        <small class="text-muted-color">Starting leave is worked out from this date.</small>
+                        }
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="empid" class="font-medium"><i class="pi pi-id-card text-muted-color mr-2"></i>Employee ID <span class="text-xs font-normal text-muted-color">(optional)</span></label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-hashtag" />
+                            <input pInputText id="empid" formControlName="employee_id" class="w-full" placeholder="e.g. EMP-0123" />
+                        </p-iconfield>
+                    </div>
+                </div>
+
+                <!-- Roles -->
+                <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="font-medium"><i class="pi pi-shield text-muted-color mr-2"></i>Roles and branches <span class="text-red-500">*</span></label>
+                        <p-button type="button" label="Add another role" icon="pi pi-plus" size="small" severity="secondary" [text]="true" (onClick)="addRole()"></p-button>
+                    </div>
+                    <div formArrayName="roles" class="flex flex-col gap-3">
+                        @for (r of rolesArray.controls; track $index; let i = $index) {
+                        <div [formGroupName]="i" class="rounded-lg border border-surface-200 dark:border-surface-700 p-3 flex flex-col md:flex-row gap-3 md:items-start">
+                            <div class="flex-1 flex flex-col gap-1">
+                                <p-select formControlName="role_id" [options]="roleOptions()" optionLabel="label" optionValue="id" placeholder="Select a role" [filter]="true" filterBy="label" class="w-full" appendTo="body"></p-select>
+                            </div>
+                            <div class="flex-1 flex flex-col gap-1">
+                                <p-select formControlName="branch_id" [options]="branches()" optionLabel="name" optionValue="id" placeholder="Select a branch" [filter]="true" filterBy="name" class="w-full" appendTo="body"></p-select>
+                            </div>
+                            @if (rolesArray.length > 1) {
+                            <p-button type="button" icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" ariaLabel="Remove role" (onClick)="removeRole(i)"></p-button>
+                            }
+                        </div>
+                        }
+                    </div>
+                    @if (rolesArray.invalid && rolesArray.touched) {
+                    <small class="text-red-500">Choose a role and a branch for every row.</small>
+                    } @if (roles().length === 0) {
+                    <small class="text-amber-600">No roles could be loaded. Check that roles exist under Administrator → Role Management.</small>
+                    }
+                </div>
+            </section>
+
+            <!-- Personal -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-violet-500/10 text-violet-600 shrink-0"><i class="pi pi-id-card"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Personal details</h2>
+                        <p class="m-0 text-sm text-muted-color">Optional — the employee can complete these later from their own profile.</p>
+                    </div>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="dob" class="font-medium"><i class="pi pi-gift text-muted-color mr-2"></i>Date of birth</label>
+                        <p-datepicker inputId="dob" formControlName="dob" [maxDate]="today" dateFormat="dd M yy" [showIcon]="true" [showClear]="true" appendTo="body" class="w-full" styleClass="w-full"></p-datepicker>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="altphone" class="font-medium">Alternative phone</label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-mobile" />
+                            <input pInputText id="altphone" formControlName="alternative_phone" class="w-full" />
+                        </p-iconfield>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="address" class="font-medium"><i class="pi pi-map-marker text-muted-color mr-2"></i>Address</label>
+                    <textarea pTextarea id="address" formControlName="address" rows="2" [autoResize]="true" class="w-full"></textarea>
+                </div>
+            </section>
+
+            <!-- Payroll + options -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/10 text-green-600 shrink-0"><i class="pi pi-wallet"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Payroll &amp; notification</h2>
+                        <p class="m-0 text-sm text-muted-color">Set the starting salary and decide how the employee receives their login.</p>
+                    </div>
+                </header>
+                <div class="flex flex-col gap-2 md:w-1/2">
+                    <label for="salary" class="font-medium">Monthly gross salary <span class="text-xs font-normal text-muted-color">(optional)</span></label>
+                    <p-inputnumber inputId="salary" formControlName="gross_salary" [min]="0" prefix="৳ " class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                    <small class="text-muted-color">Creates the starting salary record for payroll, effective from the joining date.</small>
+                </div>
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <p-checkbox formControlName="send_welcome_email" [binary]="true"></p-checkbox>
+                    <span class="text-sm"><strong>Email the login details</strong> to the employee<br /><span class="text-muted-color">Includes their temporary password. Requires email sending to be set up.</span></span>
+                </label>
+            </section>
+
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" (onClick)="backToList()" [disabled]="saving()" styleClass="w-full sm:w-auto"></p-button>
+                <p-button type="submit" label="Create employee" icon="pi pi-user-plus" [loading]="saving()" styleClass="w-full sm:w-auto"></p-button>
+            </div>
+        </div>
+
+        <!-- ===== Side panel: instructions ===== -->
+        <aside class="flex flex-col gap-5 xl:sticky xl:top-4">
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-1 flex items-center gap-2"><i class="pi pi-list-check text-primary"></i> Before you save</h2>
+                <p class="text-muted-color text-xs mt-0 mb-3">These are required.</p>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3">
+                    @for (item of requirements(); track item.label) {
+                    <li class="flex items-start gap-3 text-sm">
+                        <i [class]="item.done ? 'pi pi-check-circle text-green-600 mt-0.5' : 'pi pi-circle text-amber-500 mt-0.5'"></i>
+                        <span>{{ item.label }}</span>
+                    </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-bolt text-primary"></i> What happens when you save</h2>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3 text-sm">
+                    <li class="flex gap-3">
+                        <i class="pi pi-user text-primary mt-0.5"></i><span>A <strong>Probix account</strong> is created. They sign in with their email or phone.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-shield text-primary mt-0.5"></i><span>The <strong>roles</strong> you chose decide which menus and actions they can use, per branch.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-calendar text-primary mt-0.5"></i><span>They receive <strong>starting leave</strong> for leave types set to "auto assign", pro-rated from the joining date.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-wallet text-primary mt-0.5"></i><span>If you entered a <strong>salary</strong>, it is added for payroll.</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-lock text-primary"></i> About passwords</h2>
+                <p class="m-0 text-sm text-muted-color leading-relaxed">With <strong>Generate for me</strong> a secure temporary password is shown once after saving. Give it to the employee and ask them to change it at their first sign-in.</p>
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-lightbulb text-primary"></i> Tips</h2>
+                <ul class="m-0 pl-5 text-sm text-muted-color leading-relaxed flex flex-col gap-1">
+                    <li>Hiring someone from the candidate list? Open their page and use <strong>Convert to employee</strong> — this form is then filled in for you.</li>
+                    <li>Use <strong>Add another role</strong> if the person works in more than one branch or has more than one responsibility.</li>
+                </ul>
+            </section>
+        </aside>
+    </form>
+    } }
+</div>

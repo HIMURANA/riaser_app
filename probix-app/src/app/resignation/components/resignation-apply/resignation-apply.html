@@ -1,0 +1,135 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="resignation-wrap">
+    @if (loading) {
+        <div class="text-center py-6 text-surface-500">
+            <i class="pi pi-spin pi-spinner mr-2"></i>Loading resignation status…
+        </div>
+    } @else {
+        @if (pending) {
+            <!-- ═══════ Pending request — awaiting HR review ═══════ -->
+            <div class="status-card status-pending">
+                <div class="status-icon"><i class="pi pi-hourglass"></i></div>
+                <div class="status-body">
+                    <div class="status-head">
+                        <h4 class="m-0">Resignation request submitted</h4>
+                        <p-tag value="Pending HR review" severity="warn" />
+                    </div>
+                    <p class="status-meta">
+                        Requested last working day: <strong>{{ pending.last_working_date | date: 'mediumDate' }}</strong>
+                        @if (pending.createdAt) {
+                            <span class="text-surface-400"> · submitted {{ pending.createdAt | date: 'mediumDate' }}</span>
+                        }
+                    </p>
+                    <p class="status-reason">"{{ pending.reason }}"</p>
+                    @if (canEdit) {
+                        <p-button label="Withdraw Request" icon="pi pi-undo" size="small" [outlined]="true" severity="secondary" (onClick)="withdraw(pending)" />
+                    }
+                </div>
+            </div>
+        } @else {
+            <!-- ═══════ No pending request — show last decision (if any) + apply option ═══════ -->
+            @if (lastDecided && lastDecided.status === 'Approved') {
+                <div class="status-card status-approved">
+                    <div class="status-icon"><i class="pi pi-check-circle"></i></div>
+                    <div class="status-body">
+                        <div class="status-head">
+                            <h4 class="m-0">Resignation approved</h4>
+                            <p-tag value="Approved" severity="success" />
+                        </div>
+                        <p class="status-meta">
+                            Last working day: <strong>{{ lastDecided.last_working_date | date: 'mediumDate' }}</strong>
+                        </p>
+                        @if (lastDecided.review_note) {
+                            <p class="status-reason">HR note: "{{ lastDecided.review_note }}"</p>
+                        }
+                    </div>
+                </div>
+            } @else if (lastDecided && lastDecided.status === 'Rejected') {
+                <div class="status-card status-rejected">
+                    <div class="status-icon"><i class="pi pi-times-circle"></i></div>
+                    <div class="status-body">
+                        <div class="status-head">
+                            <h4 class="m-0">Previous resignation request was rejected</h4>
+                            <p-tag value="Rejected" severity="danger" />
+                        </div>
+                        @if (lastDecided.review_note) {
+                            <p class="status-reason">HR note: "{{ lastDecided.review_note }}"</p>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (canEdit && !showForm) {
+                <div class="apply-cta">
+                    <div>
+                        <h4 class="m-0">Planning to leave?</h4>
+                        <p class="m-0 text-sm text-surface-500">Submit a resignation request with your intended last working day. HR will review and approve it before it takes effect.</p>
+                    </div>
+                    <p-button label="Apply for Resignation" icon="pi pi-sign-out" severity="danger" [outlined]="true" (onClick)="openForm()" />
+                </div>
+            }
+
+            @if (canEdit && showForm) {
+                <form [formGroup]="form" class="apply-form" (ngSubmit)="submit()">
+                    <h4 class="m-0 mb-1">Apply for Resignation</h4>
+                    <p class="form-instructions">
+                        <i class="pi pi-info-circle mr-1"></i>
+                        Please pick your intended last working day and briefly explain your reason. Both fields are required. Once submitted, HR will be notified and must approve the request
+                        before your last working day is locked in.
+                    </p>
+
+                    <div class="field">
+                        <label for="lwd">Last Working Day <span class="req">*</span></label>
+                        <p-datepicker
+                            id="lwd"
+                            formControlName="last_working_date"
+                            [minDate]="minLastWorkingDate"
+                            dateFormat="dd/mm/yy"
+                            [showIcon]="true"
+                            placeholder="Select your last working day"
+                            styleClass="w-full"
+                            class="w-full fluid"
+                            appendTo="body"
+                        />
+                        @if (form.get('last_working_date')?.touched && form.get('last_working_date')?.invalid) {
+                            <small class="field-error">Please select your last working day (must be a future date).</small>
+                        }
+                    </div>
+
+                    <div class="field">
+                        <label for="reason">Reason for Resignation <span class="req">*</span></label>
+                        <textarea
+                            pTextarea
+                            id="reason"
+                            formControlName="reason"
+                            rows="4"
+                            class="w-full"
+                            placeholder="e.g. Pursuing a new opportunity, relocating, further studies…"
+                        ></textarea>
+                        <div class="field-footer">
+                            @if (form.get('reason')?.touched && form.get('reason')?.hasError('required')) {
+                                <small class="field-error">A reason is required.</small>
+                            } @else if (form.get('reason')?.touched && form.get('reason')?.hasError('minlength')) {
+                                <small class="field-error">Please provide a bit more detail (at least 10 characters).</small>
+                            } @else {
+                                <small class="text-surface-400">Minimum 10 characters.</small>
+                            }
+                            <small class="text-surface-400">{{ reasonLength }}/1000</small>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 mt-2">
+                        <p-button label="Cancel" icon="pi pi-times" text (onClick)="cancelForm()" [disabled]="submitting" />
+                        <p-button label="Submit Request" icon="pi pi-send" type="submit" [loading]="submitting" severity="danger" />
+                    </div>
+                </form>
+            }
+
+            @if (!canEdit && !lastDecided) {
+                <p class="text-sm text-surface-500 py-4">No resignation request on file for this employee.</p>
+            }
+        }
+    }
+</div>

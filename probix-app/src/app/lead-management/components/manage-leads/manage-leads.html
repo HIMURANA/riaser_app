@@ -1,0 +1,116 @@
+
+<div class="ll">
+    <!-- Title + main actions -->
+    <header class="ll-head">
+        <div>
+            <h1>{{ pageTitle }}</h1>
+            <p>
+                @if (isJunk) { Leads that were closed as junk. } @else { Every lead stays here after it is assigned. New leads get assigned, assigned ones can be transferred, and leads whose seller missed a follow-up can be reassigned. }
+            </p>
+        </div>
+        <div class="ll-head-actions">
+            <a pButton label="New lead" icon="pi pi-plus" [routerLink]="['/lead/add']" size="small"></a>
+            <p-button label="Export" icon="pi pi-download" severity="secondary" [outlined]="true" size="small" (onClick)="exportCsv()" [disabled]="!items().length" />
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <section class="ll-filters">
+        <div class="ll-row">
+            <p-selectButton [ngModel]="purpose()" (ngModelChange)="setPurpose($event)" [options]="purposeOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" size="small" class="ll-purpose" />
+            <p-iconfield class="ll-search">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" class="w-full" [ngModel]="search()" (ngModelChange)="search.set($event); first.set(0)" placeholder="Search name, phone, area, seller…" />
+            </p-iconfield>
+        </div>
+
+        <div class="ll-row">
+            <app-period-filter [modes]="['monthly', 'weekly', 'daily', 'custom', 'all']" [initial]="initialMode" [(range)]="period" (rangeChange)="onFilterChange()" />
+        </div>
+
+        @if (!isJunk) {
+        <div class="ll-tabs" role="tablist" aria-label="Lead state">
+            @for (t of tabs(); track t.value) {
+            <button type="button" role="tab" class="ll-tab" [ngClass]="t.cls" [class.on]="state() === t.value" [attr.aria-selected]="state() === t.value" [pTooltip]="t.hint" tooltipPosition="bottom" (click)="setState(t.value)">
+                <i [class]="t.icon"></i>
+                <span class="ll-tab-label">{{ t.label }}</span>
+                <b class="ll-count">{{ t.count ?? '–' }}</b>
+            </button>
+            }
+        </div>
+        }
+
+        <div class="ll-row ll-selects">
+            <p-select [options]="sellerOptions()" optionLabel="label" optionValue="value" [ngModel]="seller()" (ngModelChange)="seller.set($event); onFilterChange()" [showClear]="true" [filter]="true" filterBy="label" placeholder="Assigned to: everyone" appendTo="body" styleClass="ll-sel" />
+            @if (canFilterCreator()) {
+            <p-select [options]="creatorOptions()" optionLabel="label" optionValue="value" [ngModel]="creator()" (ngModelChange)="creator.set($event); onFilterChange()" [showClear]="true" [filter]="true" filterBy="label" placeholder="Entered by: everyone" appendTo="body" styleClass="ll-sel" />
+            }
+            <p-select [options]="sortOptions" optionLabel="label" optionValue="value" [ngModel]="sort()" (ngModelChange)="sort.set($event)" appendTo="body" styleClass="ll-sel ll-sort" />
+        </div>
+    </section>
+
+    <!-- Bulk bar -->
+    @if (canAssign() && selected().size) {
+    <section class="ll-bulk">
+        <span><b>{{ selected().size }}</b> selected</span>
+        @if (bulk(); as b) {
+        <div class="ll-bulk-btns">
+            @if (b.assign) { <p-button label="Assign" icon="pi pi-user-plus" size="small" (onClick)="hand('assign', selectedIds())" /> }
+            @if (b.reassign) { <p-button label="Reassign" icon="pi pi-refresh" size="small" severity="warn" (onClick)="hand('reassign', selectedIds())" /> }
+            @if (b.transfer) { <p-button label="Transfer" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="hand('transfer', selectedIds())" /> }
+            @if (!b.assign && !b.transfer) { <small class="muted">New and assigned leads need different actions. Select one kind.</small> }
+        </div>
+        }
+        <p-button label="Clear" [text]="true" size="small" severity="secondary" (onClick)="clearSelection()" />
+    </section>
+    }
+
+    <!-- List -->
+    @if (leads.error()) {
+    <p-message severity="error">Couldn't load the leads. <a class="underline cursor-pointer" (click)="reload()">Retry</a></p-message>
+    } @else if (leads.isLoading() && !leads.value()) {
+    <div class="ll-list">
+        @for (i of [1, 2, 3, 4]; track i) {
+        <p-skeleton height="8rem" borderRadius="14px" />
+        }
+    </div>
+    } @else {
+    @if (canAssign() && pageItems().length) {
+    <label class="ll-all"><input type="checkbox" [checked]="allOnPageSelected()" (change)="togglePage($any($event.target).checked)" /> Select everything on this page</label>
+    }
+    <div class="ll-list" [class.is-loading]="leads.isLoading()">
+        @for (lead of pageItems(); track lead.id) {
+        <app-lead-row-card [lead]="lead" [selectable]="canAssign()" [selected]="selected().has(lead.id)" [canCall]="canCall()" [showStage]="state() !== 'new'" (selectedChange)="toggle(lead.id, $event)" (details)="showOverview(lead)">
+            <ng-container actions>
+                <p-button icon="pi pi-info-circle" label="Details" size="small" severity="secondary" [outlined]="true" (onClick)="showOverview(lead)" />
+                @if (!isJunk) {
+                <p-button icon="pi pi-pencil" size="small" severity="secondary" [text]="true" [rounded]="true" pTooltip="Edit lead" (onClick)="edit(lead)" />
+                }
+                @if (canAssign() && !isJunk) {
+                @if (!lead.leadAssign) {
+                <p-button icon="pi pi-user-plus" label="Assign" size="small" (onClick)="hand('assign', [lead.id])" />
+                } @else {
+                @if ((lead.missedKind ?? 0) > 0) {
+                <p-button icon="pi pi-refresh" label="Reassign" size="small" severity="warn" (onClick)="hand('reassign', [lead.id])" />
+                }
+                <p-button icon="pi pi-arrow-right-arrow-left" label="Transfer" size="small" severity="secondary" [outlined]="true" (onClick)="hand('transfer', [lead.id])" />
+                } }
+            </ng-container>
+        </app-lead-row-card>
+        } @empty {
+        <div class="ll-empty">
+            <i class="pi pi-inbox"></i>
+            <h3>No leads here</h3>
+            <p>
+                @switch (state()) { @case ('new') { Every lead in this period has been assigned. } @case ('missed') { No seller has missed a follow-up in this period. } @case ('junk') { Nothing was closed as junk in this period. } @default { Nothing matches these filters. Try a wider period or clear the search. } }
+            </p>
+        </div>
+        }
+    </div>
+
+    @if (items().length > rows()) {
+    <p-paginator [first]="first()" [rows]="rows()" [totalRecords]="items().length" [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="onPage($event)" />
+    } }
+</div>
+
+<app-lead-assign-dialog [(visible)]="assignOpen" [mode]="assignMode()" [leadIds]="assignIds()" (done)="reload()" />

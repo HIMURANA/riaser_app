@@ -1,0 +1,251 @@
+<div class="lr-wrap">
+    <!-- ══════════ HEADER ══════════ -->
+    <div class="lr-hero">
+        <div class="lr-hero-icon">
+            <i class="pi pi-calendar-plus"></i>
+        </div>
+        <div>
+            <h2 class="lr-hero-title">New Leave Request</h2>
+            <p class="lr-hero-sub">Fill in the details below to submit your leave application</p>
+        </div>
+    </div>
+
+    <form [formGroup]="form" class="lr-form" novalidate>
+        <!-- ══════════ STEP 1: Leave Type ══════════ -->
+        <div class="lr-section">
+            <div class="lr-section-label">
+                <span class="lr-step-num">1</span>
+                <span>Choose Leave Type</span>
+            </div>
+
+            <div class="field">
+                <label class="lr-label">
+                    Leave Type <span class="req">*</span>
+                    <i class="pi pi-info-circle tip-icon" pTooltip="Select the category of leave you want to apply for. Each type has different rules." tooltipPosition="right"></i>
+                </label>
+                <p-select
+                    formControlName="leaveTypeId"
+                    [options]="leaveTypeOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    optionDisabled="disabled"
+                    placeholder="Select leave type…"
+                    [filter]="true"
+                    class="w-full"
+                    [invalid]="isInvalid('leaveTypeId')"
+                >
+                </p-select>
+                <small class="err" *ngIf="isInvalid('leaveTypeId')">Please select a leave type.</small>
+            </div>
+
+            <!-- Leave type info card (shows after selection) -->
+            <div class="lt-info-card" *ngIf="selectedLeaveType">
+                <div class="lt-info-row" *ngIf="selectedLeaveType.max_days_allowed">
+                    <i class="pi pi-calendar"></i>
+                    <span>Max <strong>{{selectedLeaveType.max_days_allowed}}</strong> days allowed per cycle</span>
+                </div>
+                <div class="lt-info-row lt-info-advance" *ngIf="selectedLeaveType.is_leave_in_advance_days_enabled">
+                    <i class="pi pi-send"></i>
+                    <span>Must apply <strong>{{selectedLeaveType.leave_in_advance_days}} day(s) in advance</strong></span>
+                </div>
+                <div class="lt-info-row lt-info-roster" *ngIf="selectedLeaveType.isRoaster">
+                    <i class="pi pi-calendar-times"></i>
+                    <span><strong>Roster leave</strong> — weekends &amp; public holidays are counted as leave days</span>
+                </div>
+                <div class="lt-info-row lt-info-unpaid" *ngIf="selectedLeaveType.isUnPaid">
+                    <i class="pi pi-ban"></i>
+                    <span><strong>Unpaid leave</strong> — salary will be deducted for approved days</span>
+                </div>
+                <div class="lt-info-row lt-info-partial" *ngIf="selectedLeaveType.is_partial_day_request_allowed">
+                    <i class="pi pi-clock"></i>
+                    <span>Partial day (half-day) requests are <strong>allowed</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════ STEP 2: Dates ══════════ -->
+        <div class="lr-section">
+            <div class="lr-section-label">
+                <span class="lr-step-num">2</span>
+                <span>{{ isRoster ? 'Roster Leave Date' : 'Select Dates' }}</span>
+            </div>
+
+            <!-- Partial day toggle — available for both roster and normal leave types -->
+            <div class="partial-toggle-row" *ngIf="allowPartial">
+                <div class="partial-info">
+                    <span class="partial-label">Half-Day Leave</span>
+                    <span class="partial-desc">Takes only morning or afternoon instead of a full day</span>
+                </div>
+                <p-toggleSwitch formControlName="isPartialDay" pTooltip="Enable for half-day leave requests" tooltipPosition="left"> </p-toggleSwitch>
+            </div>
+
+            <div class="field" *ngIf="form.get('isPartialDay')?.value">
+                <label class="lr-label">
+                    Which Half? <span class="req">*</span>
+                    <i class="pi pi-info-circle tip-icon" pTooltip="Morning: you'll arrive later in the day — no late flag. Afternoon: you'll leave earlier — no early-exit flag." tooltipPosition="right"></i>
+                </label>
+                <p-select
+                    formControlName="partialDayPeriod"
+                    [options]="partialDayPeriodOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Select morning or afternoon…"
+                    class="w-full"
+                    [invalid]="isInvalid('partialDayPeriod')"
+                >
+                </p-select>
+                <small class="err" *ngIf="isInvalid('partialDayPeriod')">Please select morning or afternoon.</small>
+            </div>
+
+            <!-- ROSTER: single date picker -->
+            <ng-container *ngIf="isRoster; else normalDates">
+                <div class="field">
+                    <label class="lr-label">
+                        Roster leave date <span class="req">*</span>
+                        <i class="pi pi-info-circle tip-icon" pTooltip="The day you want to take off. It uses the roster days you earned by working on off days and holidays." tooltipPosition="right"></i>
+                    </label>
+                    <p-datepicker formControlName="roasterDate" dateFormat="dd/mm/yy" [fluid]="true" [showIcon]="true" appendTo="body" placeholder="Select roster date…" [invalid]="isInvalid('roasterDate')"> </p-datepicker>
+                    <small class="err" *ngIf="isInvalid('roasterDate')">Roster date is required.</small>
+                    <ng-container *ngIf="rosterMonthInfo as ri">
+                        <small class="block mt-1" [style.color]="ri.ended || ri.available <= 0 ? '#b91c1c' : '#15803d'">
+                            <i class="pi" [ngClass]="ri.ended || ri.available <= 0 ? 'pi-exclamation-circle' : 'pi-check-circle'"></i>
+                            {{ ri.ended ? ri.label + ' has ended; its unused roster days expired.' : ri.available + ' roster day(s) available for ' + ri.label }}
+                        </small>
+                    </ng-container>
+                </div>
+                <div class="roster-note">
+                    <i class="pi pi-info-circle"></i>
+                    Pick the day you want off. Roster days are earned by working on weekends and public holidays, and may have to be used within the month they were earned (see <strong>View details</strong> on your Roster balance).
+                </div>
+            </ng-container>
+
+            <!-- NORMAL: date range -->
+            <ng-template #normalDates>
+                <div class="date-range-grid">
+                    <div class="field">
+                        <label class="lr-label"> Start Date <span class="req">*</span> </label>
+                        <p-datepicker
+                            formControlName="startDate"
+                            dateFormat="dd/mm/yy"
+                            [fluid]="true"
+                            [showIcon]="true"
+                            appendTo="body"
+                            [minDate]="selectedLeaveType?.is_past_date_leave_allowed ? null : minDate"
+                            [disabledDays]="disabledDays"
+                            [disabledDates]="holidayDates"
+                            placeholder="From…"
+                            [invalid]="isInvalid('startDate')"
+                        >
+                        </p-datepicker>
+                        <small class="err" *ngIf="isInvalid('startDate')">Start date is required.</small>
+                    </div>
+
+                    <div class="field">
+                        <label class="lr-label"> End Date <span class="req">*</span> </label>
+                        <p-datepicker
+                            formControlName="endDate"
+                            dateFormat="dd/mm/yy"
+                            [fluid]="true"
+                            [showIcon]="true"
+                            appendTo="body"
+                            [minDate]="form.get('startDate')?.value"
+                            [disabledDays]="disabledDays"
+                            [disabledDates]="holidayDates"
+                            [disabled]="form.get('isPartialDay')?.value"
+                            placeholder="Until…"
+                            [invalid]="isInvalid('endDate')"
+                        >
+                        </p-datepicker>
+                        <small class="err" *ngIf="isInvalid('endDate')">End date is required.</small>
+                    </div>
+                </div>
+
+                <!-- Advance days live warning -->
+                <div class="validation-alert alert-warn" *ngIf="advanceDaysWarning()">
+                    <i class="pi pi-exclamation-triangle"></i>
+                    <span>{{ advanceDaysWarning() }}</span>
+                </div>
+
+                <!-- Day count summary -->
+                <div class="days-summary" *ngIf="calculatedDays() > 0">
+                    <div class="days-count-pill">
+                        <span class="days-num">{{ form.get('isPartialDay')?.value ? '½' : calculatedDays() }}</span>
+                        <span class="days-label">{{ form.get('isPartialDay')?.value ? 'half day' : (calculatedDays() === 1 ? 'working day' : 'working days') }}</span>
+                    </div>
+                    <span class="days-note" *ngIf="!isRoster">Weekends excluded</span>
+                    <span class="days-note days-roster" *ngIf="isRoster">All days counted (roster)</span>
+                </div>
+            </ng-template>
+        </div>
+
+        <!-- ══════════ STEP 3: Assign & Reason ══════════ -->
+        <div class="lr-section">
+            <div class="lr-section-label">
+                <span class="lr-step-num">3</span>
+                <span>Additional Details</span>
+            </div>
+
+            <!-- Assign To -->
+            <div class="field">
+                <label class="lr-label">
+                    Assign Responsibilities To
+                    <i class="pi pi-info-circle tip-icon" pTooltip="Your colleague will get a notification and must accept before they're responsible for your work while you're away." tooltipPosition="right"></i>
+                </label>
+                <p-select formControlName="assignTo" [options]="userOptions" optionLabel="label" optionValue="value" placeholder="Select colleague (optional)…" [filter]="true" [showClear]="true" class="w-full"> </p-select>
+                <small class="assign-hint" *ngIf="form.get('assignTo')?.value">
+                    <i class="pi pi-bell"></i>
+                    They'll be notified instantly and can accept or decline from their dashboard.
+                </small>
+            </div>
+
+            <!-- Reason -->
+            <div class="field">
+                <label class="lr-label">
+                    Reason <span class="req">*</span>
+                    <i class="pi pi-info-circle tip-icon" pTooltip="Provide a clear reason for your leave. Minimum 10 characters." tooltipPosition="right"></i>
+                </label>
+                <textarea pTextarea formControlName="reason" [rows]="4" class="w-full" placeholder="Describe why you need this leave…" [class.ng-invalid]="isInvalid('reason')"> </textarea>
+                <div class="field-footer">
+                    <small class="err" *ngIf="isInvalid('reason')">
+                        <ng-container *ngIf="form.get('reason')?.hasError('required')">Reason is required.</ng-container>
+                        <ng-container *ngIf="form.get('reason')?.hasError('minlength')">Minimum 10 characters required.</ng-container>
+                    </small>
+                    <small class="char-count">{{ form.get('reason')?.value?.length ?? 0 }} chars</small>
+                </div>
+            </div>
+
+            <!-- Attachment -->
+            <div class="field">
+                <label class="lr-label">
+                    Attachment <span class="opt">(optional)</span>
+                    <i class="pi pi-info-circle tip-icon" pTooltip="Attach a supporting document — medical certificate, leave approval letter, etc. Images or PDF, up to 10MB." tooltipPosition="right"></i>
+                </label>
+                <div class="flex align-items-center gap-2">
+                    <input #attachmentInput type="file" (change)="onAttachmentSelected($event)" accept=".jpg,.jpeg,.png,.pdf" style="display: none" />
+                    <button
+                        pButton
+                        type="button"
+                        [label]="form.get('attachmentUrl')?.value ? 'Replace' : 'Upload'"
+                        icon="pi pi-upload"
+                        severity="secondary"
+                        [outlined]="true"
+                        [loading]="uploadingAttachment()"
+                        (click)="attachmentInput.click()"
+                    ></button>
+                    <a *ngIf="form.get('attachmentUrl')?.value" [href]="attachmentPreviewUrl" target="_blank" rel="noopener" class="attachment-chip">
+                        <i class="pi pi-file"></i>
+                        {{ form.get('attachmentName')?.value || 'View attachment' }}
+                    </a>
+                    <button *ngIf="form.get('attachmentUrl')?.value" pButton type="button" icon="pi pi-times" severity="danger" [text]="true" pTooltip="Remove attachment" (click)="removeAttachment()"></button>
+                </div>
+                <small class="err" *ngIf="attachmentError()">{{ attachmentError() }}</small>
+            </div>
+        </div>
+    </form>
+
+    <!-- ══════════ FOOTER ══════════ -->
+    <div class="lr-footer">
+        <button pButton label="Cancel" icon="pi pi-times" severity="secondary" [outlined]="true" (click)="onCancel()"></button>
+        <button pButton [label]="isLoading ? 'Submitting…' : 'Submit Request'" icon="pi pi-send" [loading]="isLoading" [disabled]="form.invalid || hasAdvanceError() || isLoading" (click)="onSubmit()"></button>
+    </div>
+</div>

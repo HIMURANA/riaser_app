@@ -1,0 +1,189 @@
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col md:flex-row md:items-end gap-3 justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold m-0">Management Report</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">Sales, cost, marketing against leads, attendance, leave, data collectors, customer care and every employee in one place. Download it as a PDF for a day, a week, a month or any dates.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            @if (canSchedule()) {
+            <p-button label="WhatsApp schedule" icon="pi pi-whatsapp" severity="secondary" [outlined]="true" (onClick)="openSchedule()"></p-button>
+            }
+            <p-button label="Download full PDF" icon="pi pi-file-pdf" [loading]="downloading() === 'all'" [disabled]="!query() || !!downloading()" (onClick)="download()"></p-button>
+        </div>
+    </div>
+
+    <p-dialog header="Send the report on WhatsApp" [(visible)]="scheduleOpen" [modal]="true" [style]="{ width: '34rem', maxWidth: '95vw' }" [draggable]="false">
+        @if (schedule(); as s) {
+        <div class="flex flex-col gap-4">
+            <p class="text-sm text-muted-color m-0">The PDF goes to the numbers below, at the chosen time. These are the same numbers the daily attendance report uses.</p>
+
+            <div class="flex items-center justify-between gap-3">
+                <div><div class="font-medium">Every day</div><div class="text-xs text-muted-color">Yesterday's report</div></div>
+                <p-toggleswitch [ngModel]="s.dailyEnabled" (ngModelChange)="patchSchedule({ dailyEnabled: $event })" aria-label="Send daily report"></p-toggleswitch>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <div><div class="font-medium">Every week</div><div class="text-xs text-muted-color">The 7 days before, on</div></div>
+                <div class="flex items-center gap-3">
+                    <p-select [options]="weekdayOptions" optionLabel="label" optionValue="value" [ngModel]="s.weeklyDay" (ngModelChange)="patchSchedule({ weeklyDay: $event })" appendTo="body" styleClass="w-36" aria-label="Weekday"></p-select>
+                    <p-toggleswitch [ngModel]="s.weeklyEnabled" (ngModelChange)="patchSchedule({ weeklyEnabled: $event })" aria-label="Send weekly report"></p-toggleswitch>
+                </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <div><div class="font-medium">Every month</div><div class="text-xs text-muted-color">The previous month, on the 1st</div></div>
+                <p-toggleswitch [ngModel]="s.monthlyEnabled" (ngModelChange)="patchSchedule({ monthlyEnabled: $event })" aria-label="Send monthly report"></p-toggleswitch>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <div class="font-medium">Send at</div>
+                <p-select [options]="hourOptions" optionLabel="label" optionValue="value" [ngModel]="s.hour" (ngModelChange)="patchSchedule({ hour: $event })" appendTo="body" styleClass="w-36" aria-label="Hour"></p-select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="font-medium" for="mgmt-md">Managing director WhatsApp</label>
+                <input pInputText id="mgmt-md" class="w-full" [ngModel]="s.mdWhatsAppNumber" (ngModelChange)="patchSchedule({ mdWhatsAppNumber: $event })" placeholder="01XXXXXXXXX" />
+                <label class="font-medium" for="mgmt-chair">Chairman WhatsApp</label>
+                <input pInputText id="mgmt-chair" class="w-full" [ngModel]="s.chairmanWhatsAppNumber" (ngModelChange)="patchSchedule({ chairmanWhatsAppNumber: $event })" placeholder="01XXXXXXXXX" />
+                <label class="font-medium" for="mgmt-more">More numbers (comma separated)</label>
+                <input pInputText id="mgmt-more" class="w-full" [ngModel]="s.additionalNumbers" (ngModelChange)="patchSchedule({ additionalNumbers: $event })" placeholder="01XXXXXXXXX, 01YYYYYYYYY" />
+            </div>
+
+            @if (scheduleMessage(); as m) {
+            <p-message [severity]="m.severity" size="small">{{ m.text }}</p-message>
+            }
+        </div>
+        } @else if (scheduleMessage(); as m) {
+        <p-message [severity]="m.severity">{{ m.text }}</p-message>
+        } @else {
+        <p-skeleton height="8rem"></p-skeleton>
+        }
+        <ng-template #footer>
+            <p-button label="Send yesterday's report now" severity="secondary" [outlined]="true" [disabled]="scheduleBusy() || !schedule()" (onClick)="sendTest()"></p-button>
+            <p-button label="Save" icon="pi pi-check" [loading]="scheduleBusy()" [disabled]="!schedule()" (onClick)="saveSchedule()"></p-button>
+        </ng-template>
+    </p-dialog>
+
+    <!-- Period, branch, sections -->
+    <div class="card !mb-0 flex flex-col gap-3">
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center">
+            <div class="flex flex-wrap gap-2">
+                @for (p of periods; track p.key) {
+                <p-button [label]="p.label" size="small" [outlined]="period() !== p.key" [severity]="period() === p.key ? 'primary' : 'secondary'" (onClick)="setPeriod(p.key)"></p-button>
+                }
+            </div>
+
+            @switch (period()) { @case ('custom') {
+            <p-datepicker selectionMode="range" [readonlyInput]="true" [maxDate]="today" dateFormat="d M yy" placeholder="Pick start and end day" [ngModel]="range()" (ngModelChange)="setRange($event)" [showIcon]="true" appendTo="body" styleClass="w-full lg:w-72"></p-datepicker>
+            } @case ('monthly') {
+            <p-datepicker view="month" [readonlyInput]="true" [maxDate]="today" dateFormat="MM yy" [ngModel]="day()" (ngModelChange)="setDay($event)" [showIcon]="true" appendTo="body" styleClass="w-full lg:w-56" aria-label="Month"></p-datepicker>
+            } @default {
+            <p-datepicker [readonlyInput]="true" [maxDate]="today" dateFormat="d M yy" [ngModel]="day()" (ngModelChange)="setDay($event)" [showIcon]="true" appendTo="body" styleClass="w-full lg:w-56" [attr.aria-label]="period() === 'weekly' ? 'Last day of the week' : 'Day'"></p-datepicker>
+            } }
+
+            <p-select class="lg:ml-auto" [options]="branchOptions()" optionLabel="label" optionValue="value" [ngModel]="branchId()" (ngModelChange)="setBranch($event)" appendTo="body" styleClass="w-full lg:w-52" aria-label="Branch"></p-select>
+            <p-multiselect [options]="sectionOptions" optionLabel="label" optionValue="key" [ngModel]="selected()" (ngModelChange)="setSections($event)" [maxSelectedLabels]="2" selectedItemsLabel="{0} sections" appendTo="body" styleClass="w-full lg:w-60" aria-label="Sections in the PDF"></p-multiselect>
+        </div>
+        @if (period() === 'weekly') {
+        <div class="text-xs text-muted-color">Weekly = the 7 days ending on the chosen day. Monthly = the whole chosen month (up to today). Everything is compared with the previous period of the same length.</div>
+        }
+    </div>
+
+    @if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+    }
+
+    @if (loading() && !data()) {
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="card !mb-0"><p-skeleton height="3rem"></p-skeleton></div> }
+    </div>
+    } @else if (data(); as d) {
+    <div class="flex flex-col gap-1">
+        <div class="text-lg font-semibold">{{ d.periodLabel }}</div>
+        <div class="text-sm text-muted-color">{{ d.companyName }} · {{ d.branchName }} · generated {{ d.generatedAt | date: 'dd MMM yyyy, hh:mm a' }}</div>
+    </div>
+
+    <!-- Section switcher -->
+    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Report sections">
+        @for (s of visibleSections(); track s.key) {
+        <p-button [label]="s.title" size="small" [outlined]="current()?.key !== s.key" [severity]="current()?.key === s.key ? 'primary' : 'secondary'" (onClick)="active.set(s.key)" role="tab" [attr.aria-selected]="current()?.key === s.key"></p-button>
+        }
+    </div>
+
+    @if (current(); as s) {
+    <div class="flex flex-col gap-4" [class.opacity-60]="loading()">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-xl font-semibold m-0">{{ s.title }}</h2>
+                @if (s.intro) {<p class="text-sm text-muted-color mt-1 mb-0">{{ s.intro }}</p>}
+            </div>
+            @if (s.key !== 'summary') {
+            <p-button label="PDF of this section" icon="pi pi-download" size="small" severity="secondary" [outlined]="true" [loading]="downloading() === s.key" [disabled]="!!downloading()" (onClick)="download(s.key)"></p-button>
+            }
+        </div>
+
+        @if (s.tiles.length) {
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+            @for (t of s.tiles; track t.label) {
+            <div class="rounded-lg p-4" [ngClass]="toneClasses(t.tone)">
+                <div class="text-xs uppercase tracking-wide opacity-70">{{ t.label }}</div>
+                <div class="text-2xl font-semibold mt-1">{{ t.value }}</div>
+                @if (t.note) {<div class="text-xs opacity-70 mt-1">{{ t.note }}</div>}
+            </div>
+            }
+        </div>
+        }
+
+        @if (s.highlights.length) {
+        <div class="rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/20 p-4">
+            <div class="font-semibold text-amber-700 dark:text-amber-400 mb-1">{{ s.key === 'summary' ? 'Highlights and items needing attention' : 'Key points' }}</div>
+            <ul class="m-0 pl-5 text-sm flex flex-col gap-1">
+                @for (h of s.highlights; track $index) {<li>{{ h }}</li>}
+            </ul>
+        </div>
+        }
+
+        @for (t of s.tables; track $index) {
+        <div class="card !mb-0">
+            <h3 class="text-base font-semibold m-0">{{ t.title }}</h3>
+            @if (t.note) {<p class="text-xs text-muted-color mt-1 mb-0">{{ t.note }}</p>}
+            @if (t.rows.length === 0) {
+            <p class="text-sm text-muted-color mt-2 mb-0">No data for this period.</p>
+            } @else {
+            <div class="overflow-x-auto mt-3">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="text-left bg-surface-100 dark:bg-surface-800">
+                            @for (c of t.columns; track $index; let i = $index) {
+                            <th class="px-3 py-2 font-semibold whitespace-nowrap" [class.text-right]="i >= t.textColumns">{{ c }}</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of t.rows; track $index) {
+                        <tr class="border-b border-surface-200 dark:border-surface-700">
+                            @for (cell of row; track $index; let i = $index) {
+                            <td class="px-3 py-2" [class.text-right]="i >= t.textColumns" [ngClass]="cellClass(cell)">{{ cell }}</td>
+                            }
+                        </tr>
+                        }
+                    </tbody>
+                    @if (t.totals) {
+                    <tfoot>
+                        <tr class="font-semibold bg-surface-100 dark:bg-surface-800">
+                            @for (cell of t.totals; track $index; let i = $index) {
+                            <td class="px-3 py-2" [class.text-right]="i >= t.textColumns">{{ cell }}</td>
+                            }
+                        </tr>
+                    </tfoot>
+                    }
+                </table>
+            </div>
+            }
+        </div>
+        }
+
+        @for (n of s.notes; track $index) {
+        <p class="text-xs text-muted-color italic m-0">Note: {{ n }}</p>
+        }
+    </div>
+    }
+    }
+</div>

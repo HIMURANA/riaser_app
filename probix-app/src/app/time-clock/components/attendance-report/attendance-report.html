@@ -1,0 +1,324 @@
+<div class="sr-wrap">
+    @if (!canView()) {
+    <div class="panel">
+        <div class="empty">
+            <i class="pi pi-lock"></i>
+            <p><strong>You don't have access to the Attendance Report.</strong><br />Ask an administrator to grant Read access on "Attendance Report" from Administrator → Role Permission.</p>
+        </div>
+    </div>
+    } @else {
+    <!-- Hero + filters -->
+    <div class="sr-hero">
+        <div class="hero-top">
+            <div>
+                <h1>Attendance Report</h1>
+                <p class="hero-sub">Attendance performance by employee, branch or department — with trends, and automatic warnings for repeated lateness or absence.</p>
+            </div>
+            <div class="hero-buttons">
+                <button type="button" class="pill-btn" (click)="showHelp.set(!showHelp())"><i class="pi" [class.pi-info-circle]="!showHelp()" [class.pi-times]="showHelp()"></i> {{ showHelp() ? 'Hide help' : 'How to read this' }}</button>
+                <button type="button" class="pill-btn ghost" (click)="goToRiskSettings()" pTooltip="Change the attendance rate/late/absence cutoffs used below, and the late-arrivals-per-day payroll deduction rule."><i class="pi pi-sliders-h"></i> Configure Rules</button>
+                <button type="button" class="pill-btn" (click)="exportCsv()" [disabled]="!filteredDisplayRows().length"><i class="pi pi-file-excel"></i> Export CSV</button>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="mode-toggles" role="group" aria-label="Report period">
+                @for (m of modes; track m.value) {
+                <button type="button" [class.active]="mode() === m.value" (click)="setMode(m.value)">{{ m.label }}</button>
+                }
+            </div>
+
+            @if (mode() !== 'custom') {
+            <div class="stepper">
+                <button type="button" (click)="step(-1)" [pTooltip]="mode() === 'monthly' ? 'Previous month' : mode() === 'weekly' ? 'Previous week' : 'Previous day'" aria-label="Previous period"><i class="pi pi-angle-left"></i></button>
+                <span class="period-label"><i class="pi pi-calendar"></i> {{ periodLabel() }}</span>
+                <button type="button" (click)="step(1)" [disabled]="!canGoNext()" [pTooltip]="mode() === 'monthly' ? 'Next month' : mode() === 'weekly' ? 'Next week' : 'Next day'" aria-label="Next period"><i class="pi pi-angle-right"></i></button>
+            </div>
+            }
+            @if (mode() === 'monthly') {
+            <p-select [options]="monthOptions" optionLabel="label" optionValue="value" [ngModel]="selectedMonth()" (ngModelChange)="selectedMonth.set($event)" class="sel sel-sm" appendTo="body" />
+            <p-select [options]="yearOptions" optionLabel="label" optionValue="value" [ngModel]="selectedYear()" (ngModelChange)="selectedYear.set($event)" class="sel sel-sm" appendTo="body" />
+            } @else if (mode() === 'custom') {
+            <p-datepicker [ngModel]="customRange()" (ngModelChange)="customRange.set($event)" selectionMode="range" [maxDate]="today" [showIcon]="true" [showButtonBar]="true" [readonlyInput]="true" dateFormat="dd M yy" placeholder="Start date – end date" class="range-picker" appendTo="body" />
+            }
+
+            <p-select [options]="branchOptions()" optionLabel="label" optionValue="value" [ngModel]="branchId()" (ngModelChange)="onBranchChange($event)" [showClear]="true" [filter]="true" filterBy="label" placeholder="All branches" class="sel" appendTo="body" />
+            <p-select [options]="departmentOptions()" optionLabel="label" optionValue="value" [ngModel]="departmentId()" (ngModelChange)="onDepartmentChange($event)" [showClear]="true" [filter]="true" filterBy="label" placeholder="All departments" class="sel" appendTo="body" />
+            <p-select [options]="employeeOptions()" optionLabel="label" optionValue="value" [ngModel]="employeeId()" (ngModelChange)="employeeId.set($event)" [showClear]="true" [filter]="true" filterBy="label" placeholder="All employees" class="sel" appendTo="body" />
+
+            <button type="button" class="pill-btn ghost" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
+        </div>
+
+        <div class="filter-row">
+            <span class="group-label">Group table by:</span>
+            <div class="mode-toggles" role="group" aria-label="Group rows by">
+                @for (g of groupings; track g.value) {
+                <button type="button" [class.active]="groupBy() === g.value" (click)="groupBy.set(g.value)">{{ g.label }}</button>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (showHelp()) {
+    <div class="help-card">
+        <h3><i class="pi pi-info-circle"></i> How to read this report</h3>
+        <ul>
+            <li><strong>Daily / Weekly / Custom Range</strong> read the same punch, leave and holiday data shown on the Attendance Sheet — good for spotting what happened on specific days.</li>
+            <li><strong>Monthly Summary</strong> uses the same payroll-grade calculation as salary generation (present, paid/unpaid leave and absent days, late/early-exit counts) — this is the authoritative month-end number.</li>
+            <li><strong>Attendance Rate</strong> = (Present days + Leave days) ÷ Working days, excluding weekly off-days and holidays. Approved leave — paid or unpaid — is never counted as Absent; "Absent" means no punch and no approved leave at all.</li>
+            <li>
+                <strong>Risk</strong> (current rules — click "Configure Rules" above to change them):
+                <span class="risk-chip risk-verygood">Very Good</span> rate ≥ {{ riskThresholds().veryGoodRateThreshold }}%, late &lt; {{ riskThresholds().veryGoodLateCount }}, no absences, no leave days.
+                <span class="risk-chip risk-good">Good</span> meets expectations but not quite Very Good.
+                <span class="risk-chip risk-warn">Warning</span> — rate below {{ riskThresholds().warningRateThreshold }}%, {{ riskThresholds().warningLateCount }}+ late arrivals, {{ riskThresholds().warningAbsentDays }}+ absent days, or {{ riskThresholds().warningLeaveDays }}+ leave days.
+                <span class="risk-chip risk-danger">Danger</span> — rate below {{ riskThresholds().dangerRateThreshold }}%, {{ riskThresholds().dangerLateCount }}+ late arrivals, {{ riskThresholds().dangerAbsentDays }}+ absent days, or {{ riskThresholds().dangerLeaveDays }}+ leave days.
+            </li>
+            <li>Use "Group table by" to see branch/department rows instead of per employee. Late, Absent, Leave and Early Exit are averaged per employee in that group (not summed) — so risk stays comparable across a 5-person and a 50-person branch alike, and a group's Risk badge uses those same averages against the per-employee thresholds above. Click a group row to drill into its employees.</li>
+            <li>Click any employee row to open their full attendance detail page. "Export CSV" downloads exactly what's currently shown in the table below.</li>
+            <li><strong>Attendance Breakdown</strong> (bottom): "Who needs the most attention" ranks by Late + Absent + Leave combined. "Punctuality Overview" shows arrival/departure patterns — Early In and Late Exit (green) are positive signs, Early Exit (amber) is worth a closer look.</li>
+        </ul>
+    </div>
+    }
+
+    @if (monthlySummaryError()) {
+    <div class="help-card" style="border-left-color:#ef4444">
+        <h3 style="color:#ef4444"><i class="pi pi-exclamation-triangle"></i> {{ monthlySummaryError() }}</h3>
+    </div>
+    }
+
+    @if (isLoading()) {
+    <div class="loading"><i class="pi pi-spin pi-spinner"></i> Loading report…</div>
+    } @else {
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi c-indigo">
+            <div class="kpi-icon"><i class="pi pi-users"></i></div>
+            <div>
+                <span class="kpi-label">Employees</span>
+                <span class="kpi-val">{{ kpis().employeeCount }}</span>
+                <span class="kpi-sub">in current filter</span>
+            </div>
+        </div>
+        <div class="kpi c-green">
+            <div class="kpi-icon"><i class="pi pi-check-circle"></i></div>
+            <div>
+                <span class="kpi-label">Present Days</span>
+                <span class="kpi-val">{{ kpis().present }}</span>
+                <span class="kpi-sub">incl. late arrivals</span>
+            </div>
+        </div>
+        <div class="kpi c-amber">
+            <div class="kpi-icon"><i class="pi pi-clock"></i></div>
+            <div>
+                <span class="kpi-label">Late</span>
+                <span class="kpi-val">{{ kpis().late }}</span>
+                <span class="kpi-sub">late arrivals</span>
+            </div>
+        </div>
+        <div class="kpi c-sky">
+            <div class="kpi-icon"><i class="pi pi-calendar-plus"></i></div>
+            <div>
+                <span class="kpi-label">On Leave</span>
+                <span class="kpi-val">{{ kpis().leave }}</span>
+                <span class="kpi-sub">approved leave days</span>
+            </div>
+        </div>
+        <div class="kpi c-rose">
+            <div class="kpi-icon"><i class="pi pi-times-circle"></i></div>
+            <div>
+                <span class="kpi-label">Absent</span>
+                <span class="kpi-val">{{ kpis().absent }}</span>
+                <span class="kpi-sub">unexplained days</span>
+            </div>
+        </div>
+        <div class="kpi c-indigo">
+            <div class="kpi-icon"><i class="pi pi-gauge"></i></div>
+            <div>
+                <span class="kpi-label">Avg. Attendance Rate</span>
+                <span class="kpi-val">{{ kpis().avgRate }}%</span>
+                <span class="kpi-sub">across {{ kpis().employeeCount }} employee(s)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (riskAlerts().length) {
+    <div class="panel alerts-panel">
+        <div class="panel-head">
+            <h3><i class="pi pi-exclamation-triangle" style="color:#dc2626"></i> {{ riskAlerts().length }} {{ groupBy() === 'employee' ? 'employee(s)' : 'group(s)' }} need attention</h3>
+            <span class="note">Sorted by severity — Danger first</span>
+        </div>
+        <div class="alert-chip-row">
+            @for (r of riskAlerts(); track r.key) {
+            <button type="button" class="alert-chip" [class.a-danger]="r.riskLevel === 'Danger'" [class.a-warn]="r.riskLevel === 'Warning'" (click)="onRowClick(r)" [pTooltip]="riskReason(r)">
+                <span class="a-name">{{ r.name }}</span>
+                <span class="a-rate">{{ r.attendanceRatePercent }}%</span>
+            </button>
+            }
+        </div>
+    </div>
+    }
+
+    <!-- Table -->
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h3><i class="pi pi-table"></i> {{ groupBy() === 'employee' ? 'Employee Detail' : groupBy() === 'branch' ? 'By Branch' : 'By Department' }}</h3>
+                <span class="note">{{ filteredDisplayRows().length }} row(s)</span>
+            </div>
+            <p-iconfield class="table-search">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" [placeholder]="searchPlaceholder()" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+                @if (searchTerm()) {
+                <button type="button" class="search-clear" (click)="searchTerm.set('')" aria-label="Clear search"><i class="pi pi-times"></i></button>
+                }
+            </p-iconfield>
+        </div>
+
+        <p-table [value]="filteredDisplayRows()" styleClass="p-datatable-sm att-report-table" [tableStyle]="{ 'min-width': '60rem' }" sortField="attendanceRatePercent" [sortOrder]="1" [scrollable]="true" scrollHeight="480px">
+            <ng-template #header>
+                <tr>
+                    <th>{{ groupBy() === 'employee' ? 'Employee' : groupBy() === 'branch' ? 'Branch' : 'Department' }}</th>
+                    @if (groupBy() !== 'employee') {
+                    <th class="text-center">Employees</th>
+                    }
+                    <th class="text-center" pSortableColumn="workingDays">Working Days{{ groupBy() !== 'employee' ? ' (avg)' : '' }} <p-sortIcon field="workingDays" /></th>
+                    <th class="text-center" pSortableColumn="presentDays">Present{{ groupBy() !== 'employee' ? ' (avg)' : '' }} <p-sortIcon field="presentDays" /></th>
+                    <th class="text-center" pSortableColumn="absentDays" [pTooltip]="groupBy() !== 'employee' ? 'Average absent days per employee in this group' : undefined">Absent{{ groupBy() !== 'employee' ? ' (avg)' : '' }} <p-sortIcon field="absentDays" /></th>
+                    <th class="text-center" pSortableColumn="lateCount" [pTooltip]="groupBy() !== 'employee' ? 'Average late arrivals per employee in this group' : undefined">Late{{ groupBy() !== 'employee' ? ' (avg)' : '' }} <p-sortIcon field="lateCount" /></th>
+                    <th class="text-center" pSortableColumn="earlyExitCount">Early Exit{{ groupBy() !== 'employee' ? ' (avg)' : '' }} <p-sortIcon field="earlyExitCount" /></th>
+                    <th class="text-center" pSortableColumn="leaveDays" [pTooltip]="groupBy() !== 'employee' ? 'Average leave days per employee in this group' : undefined">Leave{{ groupBy() !== 'employee' ? ' (avg)' : '' }} <p-sortIcon field="leaveDays" /></th>
+                    <th class="text-center" pSortableColumn="attendanceRatePercent">Attendance Rate <p-sortIcon field="attendanceRatePercent" /></th>
+                    <th class="text-center">Risk</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-r>
+                <tr class="clickable-row" (click)="onRowClick(r)">
+                    <td>
+                        @if (!r.isGroup) {
+                        <app-employee-cell [userId]="r.userId" />
+                        } @else {
+                        <span class="strong">{{ r.name }}</span>
+                        }
+                    </td>
+                    @if (groupBy() !== 'employee') {
+                    <td class="text-center">{{ r.employeeCount }}</td>
+                    }
+                    <td class="text-center">{{ r.workingDays }}</td>
+                    <td class="text-center">{{ r.presentDays }}</td>
+                    <td class="text-center" [class.bad-t]="r.absentDays > 0">{{ r.absentDays }}</td>
+                    <td class="text-center" [class.bad-t]="r.lateCount >= 3">{{ r.lateCount }}</td>
+                    <td class="text-center">{{ r.earlyExitCount }}</td>
+                    <td class="text-center">{{ r.leaveDays }}</td>
+                    <td class="text-center">
+                        <div class="rate">
+                            <span [class]="rateClass(r.attendanceRatePercent)">{{ r.attendanceRatePercent }}%</span>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="risk-cell-inner">
+                            <p-tag [severity]="riskSeverity(r.riskLevel)" [value]="riskLabel(r.riskLevel)" />
+                            <i class="pi pi-eye risk-eye" (click)="riskPop.toggle($event); $event.stopPropagation()" pTooltip="Why is this the rating?" tooltipPosition="top"></i>
+                        </div>
+                        <p-popover #riskPop>
+                            <div class="risk-popover">
+                                <h6>Why {{ r.name }} is <span class="rl-label" [class]="'rl-' + r.riskLevel.toLowerCase()">{{ riskLabel(r.riskLevel) }}</span></h6>
+                                <p class="risk-rule-note">{{ riskRuleNote(r.riskLevel) }}</p>
+                                <table class="risk-metric-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Value</th>
+                                            <th>Warning</th>
+                                            <th>Danger</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (m of riskMetrics(r); track m.label) {
+                                        <tr [class]="'row-' + m.status">
+                                            <td>{{ m.label }}</td>
+                                            <td class="strong">{{ m.value }}</td>
+                                            <td>{{ m.warningCutoff }}</td>
+                                            <td>{{ m.dangerCutoff }}</td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </p-popover>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td [attr.colspan]="groupBy() === 'employee' ? 9 : 10">
+                        <div class="empty"><i class="pi pi-inbox"></i><p>No attendance data for this selection.</p></div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">Click an employee row to view their full attendance history. Click a branch/department row to drill into its employees.</p>
+    </div>
+
+    <!-- Charts -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="pi pi-chart-pie"></i> Attendance Breakdown</h3>
+            <span class="period-pill"><i class="pi pi-calendar"></i> {{ periodLabel() }}</span>
+        </div>
+        <div class="two-col">
+            <!-- Same design as the dashboard's Daily Breakdown / Attendance Overview widget -->
+            <div class="chart-card">
+                <h4 class="sub-h">Overall Breakdown</h4>
+                @if (hasDoughnutData()) {
+                <div class="chart-box compact"><p-chart type="doughnut" [data]="doughnutData()" [options]="doughnutOptions" height="200px" /></div>
+                <div class="legend-list">
+                    @for (item of doughnutLegend(); track item.label) {
+                    <div class="legend-item">
+                        <span class="legend-dot" [style.background]="item.color"></span>
+                        <span class="legend-label">{{ item.label }}</span>
+                        <span class="legend-count">{{ item.count }} ({{ item.pct }}%)</span>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <div class="empty"><i class="pi pi-users"></i><p>No attendance data for this period.</p></div>
+                }
+            </div>
+
+            <div class="chart-card">
+                <h4 class="sub-h">Who needs the most attention</h4>
+                @if (hasRankingData()) {
+                <div class="chart-box"><p-chart type="bar" [data]="rankingData()" [options]="rankingOptions" height="260px" /></div>
+                } @else {
+                <div class="empty"><i class="pi pi-thumbs-up"></i><p>No late arrivals, absences or leave in this period.</p></div>
+                }
+            </div>
+
+            <div class="chart-card">
+                <h4 class="sub-h">Punctuality Overview</h4>
+                @if (hasPunctualityData()) {
+                <div class="chart-box compact"><p-chart type="bar" [data]="punctualityData()" [options]="punctualityOptions" height="200px" /></div>
+                <div class="legend-list">
+                    @for (item of punctualityLegend(); track item.label) {
+                    <div class="legend-item">
+                        <span class="legend-dot" [style.background]="item.color"></span>
+                        <span class="legend-label">{{ item.label }}</span>
+                        <span class="legend-count">{{ item.count }}</span>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <div class="empty"><i class="pi pi-clock"></i><p>No early or late punches in this period.</p></div>
+                }
+            </div>
+        </div>
+
+        @if (trendData(); as trend) {
+        <h4 class="sub-h">Attendance rate trend</h4>
+        <div class="chart-box"><p-chart type="line" [data]="trend" [options]="trendOptions" height="240px" /></div>
+        }
+    </div>
+    }
+    }
+</div>

@@ -1,0 +1,279 @@
+<p-toast />
+<p-confirmdialog />
+
+<div class="card">
+    <app-page-guide [guideKey]="guideKey" />
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+            <h2 class="text-2xl font-semibold m-0">{{ cfg.title }}</h2>
+            <p class="text-muted-color mt-1 mb-0">{{ cfg.description }}</p>
+            @if (cfg.endpoint === 'site-sections' || cfg.endpoint === 'site-blocks') {
+            <p class="text-xs text-muted-color mt-2 mb-0">Registered keys are enforced. Choose a page, then use one of its supported sections.</p>
+            }
+        </div>
+        @if (cfg.sitePath) {
+        <a [href]="siteUrl()" target="_blank" rel="noopener" class="p-button p-button-outlined p-button-secondary p-button-sm no-underline shrink-0">
+            <i class="pi pi-external-link mr-2"></i><span class="p-button-label">View on site</span>
+        </a>
+        }
+    </div>
+
+    @if (cfg.single) {
+    <!-- one record: the form is the page -->
+    @if (loading) {
+    <p class="text-muted-color">Loading...</p>
+    } @else {
+    <ng-container *ngTemplateOutlet="fieldsTpl" />
+    @if (can('write')) {
+    <div class="sticky bottom-0 -mx-4 mt-6 flex items-center justify-end gap-3 border-t border-surface bg-surface-0 px-4 py-3 dark:bg-surface-900">
+        <span class="text-sm text-muted-color">@if (form.dirty) { Unsaved changes }</span>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" [disabled]="!form.dirty" (onClick)="save()" />
+    </div>
+    } @else {
+    <p class="mt-4 text-sm text-muted-color">You can view these settings but not change them.</p>
+    }
+    }
+    } @else {
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            @if (can('write') && !cfg.noCreate) {
+            <p-button [label]="'New ' + cfg.singular" icon="pi pi-plus" severity="secondary" (onClick)="openNew()" />
+            }
+        </div>
+        <p-iconfield class="w-full sm:w-auto">
+            <p-inputicon styleClass="pi pi-search" />
+            <input pInputText type="text" class="w-full" (input)="onSearch($event)" placeholder="Search..." />
+        </p-iconfield>
+    </div>
+
+    <!-- tablet / desktop: table -->
+    <div class="hidden md:block">
+        <p-table [value]="shown" [rows]="15" [paginator]="shown.length > 15" [loading]="loading" [rowHover]="true" dataKey="id" [scrollable]="true">
+            <ng-template #header>
+                <tr>
+                    @for (c of cfg.columns; track c.key) {
+                    <th [style.width]="c.width" [style.min-width]="c.width ? null : '12rem'">{{ c.header }}</th>
+                    }
+                    <th style="width: 11rem"></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-row>
+                <tr>
+                    @for (c of cfg.columns; track c.key; let first = $first) {
+                    <td>
+                        @switch (c.type) {
+                        @case ('image') { @if (row[c.key]) {
+                        <img [src]="img(row[c.key])" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px" />
+                        } }
+                        @case ('bool') {
+                        <p-tag [severity]="row[c.key] ? 'success' : 'danger'" [value]="row[c.key] ? 'Yes' : 'No'" />
+                        }
+                        @case ('tag') {
+                        <p-tag [severity]="tagSeverity(row[c.key])" [value]="row[c.key]" />
+                        }
+                        @case ('date') { {{ dateText(row[c.key]) }} }
+                        @default {
+                        <span class="line-clamp-2" [style.padding-left.rem]="first && cfg.tree ? (row['_depth'] ?? 0) * 1.5 : 0" [class.font-semibold]="first && cfg.tree && !row['_depth']">
+                            @if (first && cfg.tree && row['_depth']) { <span class="text-muted-color">&#8627; </span> }{{ row[c.key] }}
+                        </span>
+                        }
+                        }
+                    </td>
+                    }
+                    <td>
+                        <div class="flex items-center gap-1">
+                            @if (cfg.tree && can('write') && (row['_depth'] ?? 0) < 2) {
+                            <p-button icon="pi pi-plus" [rounded]="true" [outlined]="true" severity="secondary" aria-label="Add under this item" (onClick)="addChild(row)" />
+                            }
+                            <p-button icon="pi pi-eye" [rounded]="true" [outlined]="true" severity="secondary" (onClick)="view(row)" />
+                            @if (can('write')) {
+                            <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (onClick)="edit(row)" />
+                            } @if (can('delete')) {
+                            <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="remove(row)" />
+                            }
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td [attr.colspan]="colspan()" class="text-center">Nothing here yet.</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- phones: one card per record -->
+    <div class="flex flex-col gap-3 md:hidden">
+        @if (loading) { <p class="text-muted-color">Loading...</p> }
+        @for (row of shown.slice(0, cardLimit); track row['id']) {
+        <div class="rounded-xl border border-surface p-4" [style.margin-left.rem]="cfg.tree ? (row['_depth'] ?? 0) * 1 : 0">
+            <div class="flex items-start justify-between gap-3">
+                <p class="m-0 min-w-0 break-words font-semibold">{{ cardTitle(row) }}</p>
+                @for (c of cfg.columns; track c.key) { @if (c.type === 'bool') {
+                <p-tag class="shrink-0" [severity]="row[c.key] ? 'success' : 'danger'" [value]="row[c.key] ? 'Yes' : 'No'" />
+                } }
+            </div>
+            <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                @for (c of cardColumns(); track c.key) { @if (c.type !== 'bool' && row[c.key] !== null && row[c.key] !== undefined && row[c.key] !== '') {
+                <dt class="text-muted-color">{{ c.header }}</dt>
+                <dd class="m-0 min-w-0 break-words">
+                    @switch (c.type) {
+                    @case ('image') { <img [src]="img(row[c.key])" alt="" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px" /> }
+                    @case ('tag') { <p-tag [severity]="tagSeverity(row[c.key])" [value]="row[c.key]" /> }
+                    @case ('date') { {{ dateText(row[c.key]) }} }
+                    @default { <span class="line-clamp-2">{{ row[c.key] }}</span> }
+                    }
+                </dd>
+                } }
+            </dl>
+            <div class="mt-3 flex flex-wrap gap-2">
+                @if (cfg.tree && can('write') && (row['_depth'] ?? 0) < 2) {
+                <p-button icon="pi pi-plus" label="Add under" size="small" severity="secondary" [outlined]="true" (onClick)="addChild(row)" />
+                }
+                <p-button icon="pi pi-eye" size="small" severity="secondary" [outlined]="true" (onClick)="view(row)" aria-label="View" />
+                @if (can('write')) { <p-button icon="pi pi-pencil" label="Edit" size="small" [outlined]="true" (onClick)="edit(row)" /> }
+                @if (can('delete')) { <p-button icon="pi pi-trash" size="small" severity="danger" [outlined]="true" (onClick)="remove(row)" aria-label="Delete" /> }
+            </div>
+        </div>
+        } @empty { @if (!loading) { <p class="text-center text-muted-color">Nothing here yet.</p> } }
+        @if (shown.length > cardLimit) {
+        <p-button label="Show more" severity="secondary" [outlined]="true" (onClick)="cardLimit = cardLimit + 20" />
+        }
+    </div>
+    }
+</div>
+
+<!-- the fields of one record: used by the dialog and by single-record screens -->
+<ng-template #fieldsTpl>
+    <form [formGroup]="form" class="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2" (ngSubmit)="save()">
+        @for (f of cfg.fields; track f.key) {
+        @if (f.group) {
+        <h4 class="m-0 mt-4 border-b border-surface pb-1 text-lg font-semibold md:col-span-2">{{ f.group }}</h4>
+        }
+        <div class="min-w-0" [class.md:col-span-2]="!f.half">
+            @if (f.type === 'switch') {
+            <div class="flex items-center gap-3 pt-6">
+                <p-toggleSwitch [formControlName]="f.key" [inputId]="'f-' + f.key" />
+                <label class="font-bold" [for]="'f-' + f.key">{{ f.label }}</label>
+            </div>
+            } @else {
+            <label [for]="'f-' + f.key" class="mb-2 block font-bold">{{ f.label }}@if (f.required) { <span class="text-red-500"> *</span> }</label>
+            @switch (f.type) {
+            @case ('textarea') {
+            <textarea pTextarea [id]="'f-' + f.key" [formControlName]="f.key" rows="4" fluid></textarea>
+            }
+            @case ('richtext') {
+            <app-rich-text [formControlName]="f.key" height="14rem" />
+            }
+            @case ('number') {
+            <p-inputNumber [inputId]="'f-' + f.key" [formControlName]="f.key" fluid />
+            }
+            @case ('select') {
+            <p-select [inputId]="'f-' + f.key" [formControlName]="f.key" [options]="optionsOf(f)" optionLabel="label" optionValue="value" [showClear]="!f.required" [filter]="f.source === 'areas' || f.source === 'onboarded'" placeholder="Choose" fluid appendTo="body" />
+            }
+            @case ('date') {
+            <input type="date" class="p-inputtext w-full" [value]="dateValue(f.key)" (change)="setDate(f.key, $event)" />
+            }
+            @case ('image') {
+            <app-image-upload [formControlName]="f.key" [spec]="f.spec ?? ''" [hint]="f.hint ?? 'JPG, PNG or WebP. Max 10 MB.'" />
+            }
+            @case ('list') {
+            <div class="flex flex-col gap-3">
+                @for (row of lists[f.key]; track $index; let i = $index) {
+                <div class="grid grid-cols-1 gap-3 rounded-lg border border-surface p-3 sm:grid-cols-2">
+                    @for (sf of f.itemFields; track sf.key) {
+                    <div class="min-w-0" [class.sm:col-span-2]="sf.type === 'image'">
+                        <label class="mb-1 block text-sm font-medium">{{ sf.label }}</label>
+                        @if (sf.type === 'image') {
+                        <app-image-upload [(ngModel)]="row[sf.key]" [ngModelOptions]="{ standalone: true }" [spec]="sf.spec ?? ''" hint="JPG, PNG or WebP. Max 10 MB." />
+                        } @else if (sf.type === 'select') {
+                        <p-select [(ngModel)]="row[sf.key]" [ngModelOptions]="{ standalone: true }" [options]="sf.options ?? []" optionLabel="label" optionValue="value" placeholder="Choose" fluid appendTo="body" />
+                        } @else {
+                        <input pInputText type="text" [(ngModel)]="row[sf.key]" [ngModelOptions]="{ standalone: true }" fluid />
+                        }
+                        @if (sf.hint) { <small class="text-muted-color">{{ sf.hint }}</small> }
+                    </div>
+                    }
+                    <div class="flex justify-end gap-2 sm:col-span-2">
+                        <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [outlined]="true" [disabled]="i === 0" (onClick)="moveRow(f.key, i, -1)" aria-label="Move up" />
+                        <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [outlined]="true" [disabled]="i === lists[f.key].length - 1" (onClick)="moveRow(f.key, i, 1)" aria-label="Move down" />
+                        <p-button icon="pi pi-trash" size="small" severity="danger" [outlined]="true" (onClick)="removeRow(f.key, i)" aria-label="Remove row" />
+                    </div>
+                </div>
+                }
+                <div><p-button label="Add row" icon="pi pi-plus" size="small" severity="secondary" (onClick)="addRow(f.key); form.markAsDirty()" /></div>
+            </div>
+            }
+            @default {
+            <input pInputText type="text" [id]="'f-' + f.key" [formControlName]="f.key" fluid />
+            }
+            }
+            @if (invalid(f.key)) { <small class="p-error mt-1 block">{{ f.label }} is required.</small> } @else if (f.hint) { <small class="mt-1 block text-muted-color">{{ f.hint }}</small> }
+            }
+        </div>
+        }
+    </form>
+</ng-template>
+
+<p-dialog
+    [(visible)]="dialog"
+    [header]="(editing ? 'Edit ' : 'Add ') + cfg.singular"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [style]="{ width: cfg.wide ? '64rem' : '46rem', maxWidth: '96vw' }"
+    [breakpoints]="{ '640px': '100vw' }"
+    styleClass="p-fluid max-sm:!h-dvh max-sm:!max-h-none max-sm:!rounded-none"
+    (onHide)="form.markAsPristine()"
+>
+    <ng-container *ngTemplateOutlet="fieldsTpl" />
+    <ng-template #footer>
+        <div class="flex w-full justify-end gap-2">
+            <p-button label="Cancel" icon="pi pi-times" text (onClick)="cancel()" />
+            <p-button label="Save" icon="pi pi-check" [loading]="saving" (onClick)="save()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+<p-dialog
+    [visible]="!!viewing"
+    (visibleChange)="!$event && (viewing = null)"
+    [header]="'View ' + cfg.singular"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '52rem', maxWidth: '96vw' }"
+    [breakpoints]="{ '640px': '100vw' }"
+    styleClass="max-sm:!h-dvh max-sm:!max-h-none max-sm:!rounded-none"
+>
+    @if (viewing) {
+    <div class="flex flex-col gap-3">
+        @for (f of cfg.fields; track f.key) {
+        @if (f.group) { <h4 class="m-0 mt-3 border-b border-surface pb-1 font-semibold">{{ f.group }}</h4> }
+        <div class="grid grid-cols-1 gap-1 text-sm sm:grid-cols-[12rem_1fr] sm:gap-3">
+            <span class="text-muted-color">{{ f.label }}</span>
+            <span class="break-words">
+                @switch (f.type) {
+                @case ('switch') { {{ viewing[f.key] ? 'Yes' : 'No' }} }
+                @case ('image') { @if (viewing[f.key]) { <img [src]="img(viewing[f.key])" alt="" style="max-width: 200px; max-height: 120px; object-fit: contain; border-radius: 6px" /> } }
+                @case ('select') { {{ optionLabel(f, viewing[f.key]) }} }
+                @case ('date') { {{ dateText(viewing[f.key]) }} }
+                @case ('richtext') { <span class="line-clamp-6" [innerHTML]="viewing[f.key]"></span> }
+                @case ('list') {
+                @for (r of parseList(viewing[f.key]); track $index) {
+                <div class="mb-1 border-b border-surface pb-1 last:border-0">
+                    @for (sf of f.itemFields; track sf.key) { @if (r[sf.key]) { @if (sf.type === 'image') { <img [src]="img(r[sf.key])" alt="" style="max-height: 60px; border-radius: 4px; margin-right: 6px" /> } @else { <span class="mr-3">{{ r[sf.key] }}</span> } } }
+                </div>
+                } @empty { <span class="text-muted-color">None</span> }
+                }
+                @default { {{ viewing[f.key] }} }
+                }
+            </span>
+        </div>
+        }
+    </div>
+    }
+    <ng-template #footer>
+        <p-button label="Close" icon="pi pi-times" text (onClick)="viewing = null" />
+    </ng-template>
+</p-dialog>

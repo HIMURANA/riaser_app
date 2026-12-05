@@ -1,0 +1,126 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+<app-attachment-preview [(target)]="previewTarget" />
+
+<div class="card">
+    <div class="flex items-center justify-between mb-4">
+        <h5 class="m-0 font-semibold text-lg">Education</h5>
+        @if (canEdit) {
+            <p-button label="Add Education" icon="pi pi-plus" size="small" (onClick)="openNew()" />
+        }
+    </div>
+
+    <p-table [value]="items" [loading]="loading" [paginator]="items.length > 5" [rows]="5" dataKey="id" [breakpoint]="'768px'" styleClass="p-datatable-sm">
+        <ng-template #header>
+            <tr>
+                <th>Level</th>
+                <th>Board</th>
+                <th>Major / Group</th>
+                <th>Institute</th>
+                <th>Year</th>
+                <th>Result</th>
+                <th>Attachments</th>
+                <th style="width: 8rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>{{ levelLabel(item.level) }}</td>
+                <td>{{ boardLabel(item.board) || '-' }}</td>
+                <td>{{ item.major_or_group || '-' }}</td>
+                <td>{{ item.institute_name }}</td>
+                <td>{{ item.year_of_passing || '-' }}</td>
+                <td>{{ item.result || '-' }}</td>
+                <td>
+                    <div class="flex items-center gap-1">
+                        @if (item.certificate_attachment) {
+                            <p-button label="Certificate" icon="pi pi-eye" size="small" [text]="true" (onClick)="preview(item.certificate_attachment, 'Title Certificate')" />
+                        }
+                        @if (item.additional_achievement_attachment) {
+                            <p-button label="Achievement" icon="pi pi-eye" size="small" [text]="true" (onClick)="preview(item.additional_achievement_attachment, 'Additional Achievement')" />
+                        }
+                        @if (!item.certificate_attachment && !item.additional_achievement_attachment) {
+                            <span class="text-sm text-surface-400">-</span>
+                        }
+                    </div>
+                </td>
+                <td>
+                    @if (canEdit) {
+                        <div class="flex items-center gap-1">
+                            <p-button icon="pi pi-pencil" size="small" variant="text" severity="info" (onClick)="editItem(item)" />
+                            <p-button icon="pi pi-trash" size="small" variant="text" severity="danger" (onClick)="deleteItem(item)" />
+                        </div>
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="8" class="text-center py-4 text-surface-500">No education records added yet.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Education' : 'Add Education'" [modal]="true" [style]="{ width: '650px', 'max-width': '95vw' }">
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Level of Education *</label>
+                <p-select class="w-full" formControlName="level" [options]="levelOptions" optionLabel="label" optionValue="value" placeholder="Select level" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Board</label>
+                <p-select class="w-full" formControlName="board" [options]="boardOptions" optionLabel="label" optionValue="value" [showClear]="true" [disabled]="!isBoardApplicable" placeholder="Select board" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Major / Group</label>
+                <input pInputText formControlName="major_or_group" class="w-full" placeholder="e.g. Science, CSE" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Institute Name *</label>
+                <input pInputText formControlName="institute_name" class="w-full" placeholder="Institute name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Year of Passing</label>
+                <p-inputNumber formControlName="year_of_passing" [useGrouping]="false" class="w-full" fluid placeholder="e.g. 2020" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Result</label>
+                <input pInputText formControlName="result" class="w-full" placeholder="e.g. CGPA 4.80" />
+            </div>
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Title Certificate Attachment</label>
+            <div class="flex items-center gap-2">
+                <input #certInput type="file" (change)="onFileSelected($event, 'certificate_attachment')" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="display: none" />
+                <p-button size="small" [label]="form.value.certificate_attachment ? 'Replace' : 'Upload'" icon="pi pi-upload" variant="outlined" severity="secondary" [loading]="uploadingField === 'certificate_attachment'" (onClick)="certInput.click()" />
+                @if (form.value.certificate_attachment) {
+                    <p-button size="small" label="Preview" icon="pi pi-eye" [text]="true" (onClick)="preview(form.value.certificate_attachment, 'Title Certificate')" />
+                }
+            </div>
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Additional Achievement</label>
+            <textarea pTextarea formControlName="additional_achievement" class="w-full" rows="2" placeholder="e.g. Merit scholarship, publications, awards"></textarea>
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Additional Achievement Attachment</label>
+            <div class="flex items-center gap-2">
+                <input #achievementInput type="file" (change)="onFileSelected($event, 'additional_achievement_attachment')" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="display: none" />
+                <p-button size="small" [label]="form.value.additional_achievement_attachment ? 'Replace' : 'Upload'" icon="pi pi-upload" variant="outlined" severity="secondary" [loading]="uploadingField === 'additional_achievement_attachment'" (onClick)="achievementInput.click()" />
+                @if (form.value.additional_achievement_attachment) {
+                    <p-button size="small" label="Preview" icon="pi pi-eye" [text]="true" (onClick)="preview(form.value.additional_achievement_attachment, 'Additional Achievement')" />
+                }
+            </div>
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="form.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

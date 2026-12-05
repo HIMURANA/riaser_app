@@ -1,0 +1,58 @@
+<p-dialog header="Onboard Approve" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    <div class="p-1">
+        <div class="mb-4">
+            <div>
+                <label class="block mb-1 text-md">Property Id</label>
+                <input
+                    pInputText
+                    type="text"
+                    class="w-full"
+                    name="propertyId"
+                    [(ngModel)]="propertyId"
+                    #propertyIdModel="ngModel"
+                    required
+                    minlength="3"
+                    placeholder="Property Id"
+                    [invalid]="propertyIdModel.invalid && (propertyIdModel.dirty || propertyIdModel.touched)"
+                />
+
+                @if (propertyIdModel.invalid && (propertyIdModel.dirty || propertyIdModel.touched)) {
+                <div class="mt-2">
+                    @if (propertyIdModel.errors?.['required']) {
+                    <p-message severity="error" size="small" variant="simple"> Property Id is required </p-message>
+                    } @if (propertyIdModel.errors?.['minlength']) {
+                    <p-message severity="error" size="small" variant="simple">
+                        Must be at least
+                        <strong>{{ propertyIdModel.errors?.['minlength'].requiredLength }}</strong>
+                        characters
+                    </p-message>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+        <div class="flex mb-4">
+            <div>
+                <p-toggleswitch [(ngModel)]="isPublishToWeb">
+                    <ng-template #handle let-checked="checked">
+                        <i [class]="['!text-xs', 'pi', checked ? 'pi-check' : 'pi-times']"></i>
+                    </ng-template>
+                </p-toggleswitch>
+            </div>
+            <label class="ml-2">Publish to Website</label>
+        </div>
+        <div>
+            <div>
+                <label class="block mb-2 text-md">Property Description</label>
+            </div>
+            <textarea id="propertyTitle" class="w-full" pTextarea [(ngModel)]="propertyTitle" pSize="large" rows="6"></textarea>
+        </div>
+    </div>
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onDialogClose()" />
+            <p-button class="mt-4" iconPos="right" [disabled]="propertyIdModel.invalid" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onBoardRequest()" />
+        </div>
+    </ng-template>
+</p-dialog>

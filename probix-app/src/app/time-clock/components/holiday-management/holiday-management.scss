@@ -1,0 +1,462 @@
+/* ═══════════════════════════════════════════════════════════
+   Holiday Management — Premium Styles
+═══════════════════════════════════════════════════════════ */
+
+:host {
+  display: block;
+  font-family: 'Inter', var(--font-family, sans-serif);
+}
+
+/* ── Page Layout ───────────────────────────────────────── */
+.hm-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── Hero Header ───────────────────────────────────────── */
+.hm-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hm-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hm-hero-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+}
+
+.hm-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-color, #0f172a);
+  letter-spacing: -0.3px;
+}
+
+.hm-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-color-secondary, #64748b);
+}
+
+.hm-add-btn {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 20px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3) !important;
+  transition: all 0.2s ease !important;
+
+  &:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4) !important;
+  }
+}
+
+/* ── Year Navigator ─────────────────────────────────────── */
+.hm-year-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px;
+  background: var(--surface-card, #fff);
+  border-radius: 14px;
+  border: 1px solid var(--surface-border, #e2e8f0);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.hm-year-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.hm-year-number {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-color, #0f172a);
+  letter-spacing: -0.5px;
+}
+
+/* ── Stats Chips ────────────────────────────────────────── */
+.hm-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hm-stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  border: 1.5px solid transparent;
+  flex: 1;
+  min-width: 120px;
+  transition: transform 0.15s;
+
+  &:hover { transform: translateY(-2px); }
+
+  i { font-size: 16px; }
+
+  &.total {
+    background: rgba(99, 102, 241, 0.08);
+    border-color: rgba(99, 102, 241, 0.2);
+    color: #6366f1;
+  }
+  &.public {
+    background: rgba(34, 197, 94, 0.08);
+    border-color: rgba(34, 197, 94, 0.2);
+    color: #16a34a;
+  }
+  &.custom {
+    background: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.2);
+    color: #2563eb;
+  }
+}
+
+.hm-stat-label {
+  font-weight: 500;
+  flex: 1;
+}
+
+.hm-stat-value {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* ── Month Groups ───────────────────────────────────────── */
+.hm-month-list,
+.hm-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.hm-month-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hm-month-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-color, #0f172a);
+  letter-spacing: -0.2px;
+}
+
+.hm-month-count {
+  font-size: 12px;
+  color: var(--text-color-secondary, #64748b);
+  background: var(--surface-100, #f1f5f9);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-weight: 600;
+}
+
+/* ── Holiday Cards Grid ─────────────────────────────────── */
+.hm-holiday-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.hm-holiday-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface-card, #fff);
+  border: 1.5px solid var(--surface-border, #e2e8f0);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    border-radius: 4px 0 0 4px;
+  }
+
+  &.is-public::before { background: linear-gradient(180deg, #22c55e, #16a34a); }
+  &.is-custom::before { background: linear-gradient(180deg, #3b82f6, #2563eb); }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  &.is-recurring {
+    background: linear-gradient(135deg, var(--surface-card, #fff) 0%, rgba(245, 158, 11, 0.04) 100%);
+  }
+}
+
+/* Date Badge */
+.hm-date-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+}
+
+.hm-date-day {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hm-date-month {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* Card Info */
+.hm-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.hm-card-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-color, #0f172a);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hm-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.hm-day-name {
+  font-size: 12px;
+  color: var(--text-color-secondary, #64748b);
+  font-weight: 500;
+}
+
+.hm-type-tag {
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+  border-radius: 6px !important;
+}
+
+.hm-card-desc {
+  font-size: 12px;
+  color: var(--text-color-secondary, #64748b);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+/* Actions */
+.hm-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.hm-holiday-card:hover .hm-card-actions {
+  opacity: 1;
+}
+
+/* ── Empty State ────────────────────────────────────────── */
+.hm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 20px;
+  text-align: center;
+  background: var(--surface-card, #fff);
+  border-radius: 16px;
+  border: 2px dashed var(--surface-border, #e2e8f0);
+}
+
+.hm-empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: rgba(99, 102, 241, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6366f1;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.hm-empty h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-color, #0f172a);
+}
+
+.hm-empty p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-color-secondary, #64748b);
+}
+
+/* ── Dialog ─────────────────────────────────────────────── */
+.hm-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hm-dialog-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.hm-dialog-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-color, #0f172a);
+}
+
+.hm-dialog-sub {
+  font-size: 12px;
+  color: var(--text-color-secondary, #64748b);
+  margin-top: 1px;
+}
+
+/* ── Form ────────────────────────────────────────────────── */
+.hm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.hm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hm-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-color, #0f172a);
+}
+
+.hm-optional {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-color-secondary, #94a3b8);
+  margin-left: 4px;
+}
+
+.req {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.err {
+  color: #ef4444;
+  font-size: 12px;
+}
+
+/* Recurring Toggle Row */
+.hm-recurring-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface-50, #f8fafc);
+  border-radius: 10px;
+  border: 1px solid var(--surface-border, #e2e8f0);
+  gap: 12px;
+}
+
+.hm-recurring-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-color, #0f172a);
+  display: block;
+}
+
+.hm-recurring-sub {
+  font-size: 12px;
+  color: var(--text-color-secondary, #64748b);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Dialog Footer */
+.hm-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ── Skeleton ────────────────────────────────────────────── */
+.hm-month-group {
+  display: flex;
+  flex-direction: column;
+}

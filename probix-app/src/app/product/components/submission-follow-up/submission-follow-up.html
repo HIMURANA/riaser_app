@@ -1,0 +1,129 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <div>
+        <h1 class="text-2xl font-semibold m-0">Owner Follow-up</h1>
+        <p class="text-muted-color mt-1 mb-0 text-sm">Owners who want to list a property through the website. Call them before the deadline, write what they said, and set the next call. When the owner is genuine, send them to a product person to add the property.</p>
+    </div>
+
+    <!-- Queue tabs -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        @for (t of tiles(); track t.key) {
+        <button type="button" (click)="setView(t.key)" [attr.aria-pressed]="view() === t.key" [title]="t.hint"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="view() === t.key" [class.border-transparent]="view() !== t.key">
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-100 dark:bg-surface-800 shrink-0"><i [class]="t.icon + ' text-lg ' + t.tone"></i></span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ t.count }}</span>
+                <span class="block text-xs text-muted-color mt-1">{{ t.label }}</span>
+            </span>
+        </button>
+        }
+    </div>
+
+    <!-- Filters -->
+    <div class="card !mb-0 flex flex-col sm:flex-row gap-3 sm:items-center">
+        <p-iconfield class="flex-1">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText type="text" class="w-full" placeholder="Search name, phone or code" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search owners" />
+        </p-iconfield>
+        <p-select [options]="sourceOptions" optionLabel="name" optionValue="id" [ngModel]="source()" (ngModelChange)="source.set($event); reload()" appendTo="body" styleClass="w-full sm:w-44" aria-label="Source"></p-select>
+        @if (canSeeAll()) {
+        <p-select [options]="personOptions()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name" [ngModel]="person()" (ngModelChange)="person.set($event); reload()" appendTo="body" styleClass="w-full sm:w-56"></p-select>
+        <label class="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+            <p-toggleswitch [ngModel]="mine()" (ngModelChange)="mine.set($event); reload()"></p-toggleswitch> Only mine
+        </label>
+        }
+    </div>
+
+    <!-- List -->
+    <div class="flex flex-col gap-3">
+        @if (loading()) {
+        @for (i of [1, 2, 3, 4]; track i) {
+        <div class="card !mb-0"><p-skeleton height="3.5rem"></p-skeleton></div>
+        }
+        } @else if (loadFailed()) {
+        <div class="card !mb-0 flex flex-col items-center gap-3 py-8 text-center">
+            <i class="pi pi-exclamation-triangle text-3xl text-muted-color"></i>
+            <div>We could not load the follow-ups.</div>
+            <p-button label="Try again" icon="pi pi-refresh" severity="secondary" [outlined]="true" (onClick)="load()"></p-button>
+        </div>
+        } @else if (items().length === 0) {
+        <div class="card !mb-0 flex flex-col items-center gap-2 py-10 text-center">
+            <i class="pi pi-check-circle text-4xl text-emerald-500"></i>
+            <div class="font-medium">Nothing here</div>
+            <div class="text-sm text-muted-color">
+                @switch (view()) {
+                @case ('overdue') { No overdue calls. Good work. }
+                @case ('today') { No calls are promised for today. }
+                @case ('new') { Every new owner has been called. }
+                @case ('qualified') { No confirmed owner is waiting for onboarding. }
+                @default { No owners to follow up right now. }
+                }
+            </div>
+        </div>
+        } @else {
+        @for (s of items(); track s.id) {
+        @let d = due(s);
+        <article class="card !mb-0 !p-4 flex flex-col lg:flex-row lg:items-center gap-3 cursor-pointer border border-transparent hover:!border-primary transition-colors"
+            (click)="open(s)" tabindex="0" (keydown.enter)="open(s)">
+            <!-- Owner -->
+            <div class="lg:w-64 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-semibold truncate">{{ s.name }}</span>
+                    @if (s.priority === 1) { <p-tag value="High" severity="danger" /> }
+                    @if (s.preferred_contact === 'whatsapp') { <p-tag value="WhatsApp" severity="success" icon="pi pi-whatsapp" /> }
+                    @if (s.is_possible_duplicate) { <p-tag value="Possible duplicate" severity="warn" /> }
+                </div>
+                <div class="text-sm text-muted-color font-mono">{{ s.phone }}</div>
+                <div class="text-xs text-muted-color mt-0.5">{{ s.code }} · {{ s.created_at | date: 'd MMM, h:mm a' }}</div>
+                <div class="text-xs mt-0.5" [class.text-sky-600]="s.source === 'MetaAd'" [class.text-muted-color]="s.source !== 'MetaAd'"><i [class]="s.source === 'MetaAd' ? 'pi pi-megaphone mr-1' : 'pi pi-globe mr-1'"></i>{{ sourceLabel(s) }}</div>
+            </div>
+
+            <!-- Property -->
+            <div class="flex-1 min-w-0 text-sm">
+                <div class="truncate">
+                    {{ s.purpose || 'Property' }}@if (s.property_type) { · {{ s.property_type }} }@if (s.area || s.location_text) { · {{ s.area || s.location_text }} }
+                </div>
+                <div class="text-xs text-muted-color">
+                    @if (s.size) { {{ s.size }} {{ s.size_unit }} }
+                    @if (s.price) { · {{ s.price | bdtAmount }} }
+                    @if (!s.size && !s.price) { Details not given yet }
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                    <p-progressbar [value]="s.completion_score" [showValue]="false" styleClass="w-24" [style]="{ height: '6px' }"></p-progressbar>
+                    <span class="text-xs text-muted-color">{{ s.completion_score }}% filled</span>
+                </div>
+            </div>
+
+            <!-- Deadline / status -->
+            <div class="lg:w-52 text-sm">
+                <div [class]="d.tone === 'danger' ? 'text-red-500 font-semibold' : d.tone === 'warn' ? 'text-amber-600 font-medium' : 'text-muted-color'">
+                    <i class="pi pi-clock mr-1 text-xs"></i>{{ d.text }}
+                </div>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                    <p-tag [value]="statusLabel(s.status)" [severity]="statusSeverity(s.status)" />
+                    <span class="text-xs text-muted-color">{{ s.contact_count }} call{{ s.contact_count === 1 ? '' : 's' }}</span>
+                </div>
+                @if (canSeeAll() || mine()) { <div class="text-xs text-muted-color mt-1">{{ s.assigned_name || 'Unassigned' }}</div> }
+                @if (s.onboarding_assignee_name) { <div class="text-xs text-emerald-600 mt-1"><i class="pi pi-send mr-1"></i>{{ s.onboarding_assignee_name }}</div> }
+            </div>
+
+            <!-- Actions (stop the row click) -->
+            <div class="flex items-center gap-2 lg:justify-end" (click)="$event.stopPropagation()">
+                <a [href]="'tel:' + tel(s.phone)" class="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary text-primary-contrast no-underline text-sm font-medium" [attr.aria-label]="'Call ' + s.name"><i class="pi pi-phone"></i> Call</a>
+                @if (whatsapp(s); as w) {
+                <a [href]="w" target="_blank" rel="noopener" class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-surface-300 dark:border-surface-600 text-emerald-600" aria-label="WhatsApp"><i class="pi pi-whatsapp"></i></a>
+                }
+                <p-button icon="pi pi-angle-right" severity="secondary" [outlined]="true" ariaLabel="Open" (onClick)="open(s)"></p-button>
+            </div>
+        </article>
+        }
+        <p-paginator [rows]="pageSize()" [first]="(page() - 1) * pageSize()" [totalRecords]="total()" [rowsPerPageOptions]="[10, 20, 50]" (onPageChange)="onPage($event)" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} of {totalRecords}"></p-paginator>
+        }
+    </div>
+</div>
+
+@if (openId() !== null) {
+<app-submission-detail [id]="openId()!" (closed)="closeDrawer()" (changed)="load()"></app-submission-detail>
+}

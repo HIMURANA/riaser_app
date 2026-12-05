@@ -1,0 +1,178 @@
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="hm-page">
+    <!-- ══════════ HERO HEADER ══════════ -->
+    <div class="hm-hero">
+        <div class="hm-hero-left">
+            <div class="hm-hero-icon">
+                <i class="pi pi-calendar"></i>
+            </div>
+            <div>
+                <h1 class="hm-title">Holiday Management</h1>
+                <p class="hm-subtitle">Configure public holidays and custom days off for your organisation</p>
+            </div>
+        </div>
+        <button pButton label="Add Holiday" icon="pi pi-plus" class="hm-add-btn" (click)="openAddDialog()"></button>
+    </div>
+
+    <!-- ══════════ YEAR NAVIGATOR ══════════ -->
+    <div class="hm-year-nav">
+        <button pButton icon="pi pi-chevron-left" [text]="true" [rounded]="true" (click)="prevYear()" pTooltip="Previous Year"></button>
+        <div class="hm-year-display">
+            <span class="hm-year-number">{{ selectedYear() }}</span>
+            <button pButton label="Today" [text]="true" size="small" (click)="goToCurrentYear()" *ngIf="selectedYear() !== today"></button>
+        </div>
+        <button pButton icon="pi pi-chevron-right" [text]="true" [rounded]="true" (click)="nextYear()" pTooltip="Next Year"></button>
+    </div>
+
+    <!-- ══════════ STATS CHIPS ══════════ -->
+    <div class="hm-stats">
+        <div class="hm-stat-chip total">
+            <i class="pi pi-calendar-clock"></i>
+            <span class="hm-stat-label">Total</span>
+            <span class="hm-stat-value">{{ totalCount() }}</span>
+        </div>
+        <div class="hm-stat-chip public">
+            <i class="pi pi-building"></i>
+            <span class="hm-stat-label">Public</span>
+            <span class="hm-stat-value">{{ publicCount() }}</span>
+        </div>
+        <div class="hm-stat-chip custom">
+            <i class="pi pi-star"></i>
+            <span class="hm-stat-label">Custom</span>
+            <span class="hm-stat-value">{{ customCount() }}</span>
+        </div>
+    </div>
+
+    <!-- ══════════ LOADING ══════════ -->
+    <div class="hm-skeleton-list" *ngIf="isLoading()">
+        <div class="hm-month-group" *ngFor="let i of [1,2,3]">
+            <p-skeleton height="2rem" width="12rem" styleClass="mb-3" />
+            <div class="hm-holiday-grid">
+                <p-skeleton height="5rem" *ngFor="let j of [1,2,3]" />
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ EMPTY STATE ══════════ -->
+    <div class="hm-empty" *ngIf="!isLoading() && monthGroups().length === 0">
+        <div class="hm-empty-icon">
+            <i class="pi pi-calendar-plus"></i>
+        </div>
+        <h3>No holidays for {{ selectedYear() }}</h3>
+        <p>Click <strong>Add Holiday</strong> to configure holidays for this year.</p>
+        <button pButton label="Add First Holiday" icon="pi pi-plus" (click)="openAddDialog()"></button>
+    </div>
+
+    <!-- ══════════ HOLIDAY LIST BY MONTH ══════════ -->
+    <div class="hm-month-list" *ngIf="!isLoading() && monthGroups().length > 0">
+        <div class="hm-month-group" *ngFor="let group of monthGroups()">
+            <!-- Month Header -->
+            <div class="hm-month-header">
+                <span class="hm-month-name">{{ group.monthName }}</span>
+                <span class="hm-month-count">{{ group.holidays.length }} day{{ group.holidays.length > 1 ? 's' : '' }}</span>
+            </div>
+
+            <!-- Holiday Cards Grid -->
+            <div class="hm-holiday-grid">
+                <div
+                    class="hm-holiday-card"
+                    *ngFor="let holiday of group.holidays"
+                    [class.is-recurring]="holiday.isRecurringYearly"
+                    [class.is-public]="holiday.holidayType === 'PublicHoliday'"
+                    [class.is-custom]="holiday.holidayType === 'CustomHoliday'"
+                >
+                    <!-- Date Badge -->
+                    <div class="hm-date-badge">
+                        <span class="hm-date-day">{{ getDateNum(holiday.date) }}</span>
+                        <span class="hm-date-month">{{ getShortMonth(holiday.date) }}</span>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="hm-card-info">
+                        <div class="hm-card-name">{{ holiday.name }}</div>
+                        <div class="hm-card-meta">
+                            <span class="hm-day-name">{{ getDayName(holiday.date) }}</span>
+                            <p-tag [value]="getTypeLabel(holiday.holidayType)" [severity]="getTypeTag(holiday.holidayType)" styleClass="hm-type-tag"> </p-tag>
+                            <p-tag *ngIf="holiday.isRecurringYearly" value="Recurring" severity="warn" icon="pi pi-sync" styleClass="hm-type-tag"> </p-tag>
+                        </div>
+                        <div class="hm-card-desc" *ngIf="holiday.description">{{ holiday.description }}</div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="hm-card-actions">
+                        <button pButton icon="pi pi-pencil" [text]="true" [rounded]="true" severity="secondary" pTooltip="Edit" (click)="openEditDialog(holiday)"></button>
+                        <button pButton icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" pTooltip="Delete" (click)="confirmDelete(holiday, $event)"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════ ADD / EDIT DIALOG ══════════ -->
+<p-dialog [(visible)]="dialogVisible" [modal]="true" [draggable]="false" [resizable]="false" styleClass="hm-dialog" [style]="{ width: '520px' }" (onHide)="closeDialog()">
+    <ng-template pTemplate="header">
+        <div class="hm-dialog-header">
+            <div class="hm-dialog-icon">
+                <i [class]="editingHoliday ? 'pi pi-pencil' : 'pi pi-plus'"></i>
+            </div>
+            <div>
+                <span class="hm-dialog-title">{{ editingHoliday ? 'Edit Holiday' : 'Add New Holiday' }}</span>
+                <div class="hm-dialog-sub">{{ editingHoliday ? 'Update holiday details' : 'Configure a new holiday or day off' }}</div>
+            </div>
+        </div>
+    </ng-template>
+
+    <form [formGroup]="form" class="hm-form" novalidate>
+        <!-- Name -->
+        <div class="hm-field">
+            <label class="hm-label">Holiday Name <span class="req">*</span></label>
+            <input pInputText formControlName="name" placeholder="e.g. Independence Day, Eid Al-Fitr…" class="w-full" [class.ng-invalid]="isInvalid('name')" />
+            <small class="err" *ngIf="isInvalid('name')">Name is required (min 2 chars).</small>
+        </div>
+
+        <!-- Date -->
+        <div class="hm-field">
+            <label class="hm-label">Date <span class="req">*</span></label>
+            <ng-container *ngIf="!editingHoliday">
+                <p-datepicker formControlName="date" dateFormat="dd/mm/yy" [fluid]="true" [showIcon]="true" selectionMode="range" appendTo="body" placeholder="Pick a date or date range…" [invalid]="isInvalid('date')"> </p-datepicker>
+            </ng-container>
+
+            <ng-container *ngIf="editingHoliday">
+                <p-datepicker formControlName="date" dateFormat="dd/mm/yy" [fluid]="true" [showIcon]="true" selectionMode="single" appendTo="body" placeholder="Pick the holiday date…" [invalid]="isInvalid('date')"> </p-datepicker>
+            </ng-container>
+
+            <small class="err" *ngIf="isInvalid('date')">Date is required.</small>
+        </div>
+
+        <!-- Type -->
+        <div class="hm-field">
+            <label class="hm-label">Holiday Type <span class="req">*</span></label>
+            <p-select formControlName="holidayType" [options]="holidayTypeOptions" optionLabel="label" optionValue="value" placeholder="Select type…" class="w-full"> </p-select>
+        </div>
+
+        <!-- Recurring Toggle -->
+        <div class="hm-recurring-row">
+            <div class="hm-recurring-info">
+                <span class="hm-recurring-label">Repeats Every Year</span>
+                <span class="hm-recurring-sub">e.g. Independence Day — same date annually</span>
+            </div>
+            <p-toggleSwitch formControlName="isRecurringYearly"></p-toggleSwitch>
+        </div>
+
+        <!-- Description -->
+        <div class="hm-field">
+            <label class="hm-label">Description <span class="hm-optional">(optional)</span></label>
+            <textarea pTextarea formControlName="description" [rows]="2" class="w-full" placeholder="Add a short note…"> </textarea>
+        </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+        <div class="hm-dialog-footer">
+            <button pButton label="Cancel" icon="pi pi-times" severity="secondary" [outlined]="true" (click)="closeDialog()"></button>
+            <button pButton [label]="isSubmitting ? 'Saving…' : (editingHoliday ? 'Update Holiday' : 'Add Holiday')" icon="pi pi-check" [loading]="isSubmitting" [disabled]="form.invalid || isSubmitting" (click)="onSubmit()"></button>
+        </div>
+    </ng-template>
+</p-dialog>

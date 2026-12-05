@@ -1,0 +1,171 @@
+<p-toast></p-toast>
+<app-attachment-preview [(target)]="previewTarget" />
+
+<form [formGroup]="form" class="flex flex-col gap-4">
+    <!-- Personal Overview -->
+    <p-card header="Personal Overview">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">First Name *</label>
+                <input pInputText formControlName="first_name" class="w-full" placeholder="First name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Last Name</label>
+                <input pInputText formControlName="last_name" class="w-full" placeholder="Last name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Date of Birth</label>
+                <p-datepicker appendTo="body" fluid formControlName="dob" dateFormat="dd/mm/yy" placeholder="Select date" showIcon iconDisplay="input" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Gender</label>
+                <p-select class="w-full" formControlName="gender" [options]="genderOptions" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Select" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Religion</label>
+                <p-select class="w-full" formControlName="religion" [options]="religionOptions" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Select" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Marital Status</label>
+                <p-select class="w-full" formControlName="marital_status" [options]="maritalStatusOptions" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Select" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Blood Group</label>
+                <p-select class="w-full" formControlName="blood_group" [options]="bloodGroupOptions" optionLabel="label" optionValue="value" [showClear]="true" placeholder="Select" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">National ID Number</label>
+                <input pInputText formControlName="national_id" class="w-full" placeholder="NID number" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">NID Attachment</label>
+                <div class="flex items-center gap-2">
+                    <input #nidInput type="file" (change)="onFileSelected($event, 'nid_attachment')" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="display: none" />
+                    <p-button size="small" [label]="form.value.nid_attachment ? 'Replace' : 'Upload'" icon="pi pi-upload" variant="outlined" severity="secondary" [loading]="uploadingField === 'nid_attachment'" [disabled]="!canEdit" (onClick)="nidInput.click()" />
+                    @if (form.value.nid_attachment) {
+                        <p-button size="small" label="Preview" icon="pi pi-eye" [text]="true" (onClick)="preview(form.value.nid_attachment, 'NID Attachment')" />
+                    }
+                </div>
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Primary Mobile</label>
+                <input pInputText formControlName="primary_mobile" class="w-full" placeholder="Primary mobile" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Secondary Mobile</label>
+                <input pInputText formControlName="secondary_mobile" class="w-full" placeholder="Secondary mobile" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Emergency Contact</label>
+                <input pInputText formControlName="emergency_contact" class="w-full" placeholder="Emergency contact number" />
+            </div>
+        </div>
+    </p-card>
+
+    <!-- CV -->
+    <p-card header="CV / Resume">
+        <div class="flex items-center gap-2">
+            <input #cvInput type="file" (change)="onCvSelected($event)" accept="application/pdf,.pdf" style="display: none" />
+            <p-button size="small" [label]="form.value.cv_attachment ? 'Replace CV (PDF)' : 'Upload CV (PDF)'" icon="pi pi-upload" variant="outlined" severity="secondary" [loading]="uploadingField === 'cv_attachment'" [disabled]="!canEdit" (onClick)="cvInput.click()" />
+            @if (form.value.cv_attachment) {
+                <p-button size="small" label="Preview CV" icon="pi pi-eye" [text]="true" (onClick)="preview(form.value.cv_attachment, 'CV')" />
+            }
+        </div>
+    </p-card>
+
+    <!-- Father's Info -->
+    <p-card header="Father's Information">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Father's Name</label>
+                <input pInputText formControlName="father_name" class="w-full" placeholder="Father's name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Father's Phone</label>
+                <input pInputText formControlName="father_phone" class="w-full" placeholder="Father's phone" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Father's NID</label>
+                <input pInputText formControlName="father_nid" class="w-full" placeholder="Father's NID number" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Father's NID Attachment</label>
+                <div class="flex items-center gap-2">
+                    <input #fatherNidInput type="file" (change)="onFileSelected($event, 'father_nid_attachment')" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="display: none" />
+                    <p-button size="small" [label]="form.value.father_nid_attachment ? 'Replace' : 'Upload'" icon="pi pi-upload" variant="outlined" severity="secondary" [loading]="uploadingField === 'father_nid_attachment'" [disabled]="!canEdit" (onClick)="fatherNidInput.click()" />
+                    @if (form.value.father_nid_attachment) {
+                        <p-button size="small" label="Preview" icon="pi pi-eye" [text]="true" (onClick)="preview(form.value.father_nid_attachment, fatherNidLabel)" />
+                    }
+                </div>
+            </div>
+        </div>
+    </p-card>
+
+    <!-- Mother's Info -->
+    <p-card header="Mother's Information">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Mother's Name</label>
+                <input pInputText formControlName="mother_name" class="w-full" placeholder="Mother's name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Mother's Phone</label>
+                <input pInputText formControlName="mother_phone" class="w-full" placeholder="Mother's phone" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Mother's NID</label>
+                <input pInputText formControlName="mother_nid" class="w-full" placeholder="Mother's NID number" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Mother's NID Attachment</label>
+                <div class="flex items-center gap-2">
+                    <input #motherNidInput type="file" (change)="onFileSelected($event, 'mother_nid_attachment')" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" style="display: none" />
+                    <p-button size="small" [label]="form.value.mother_nid_attachment ? 'Replace' : 'Upload'" icon="pi pi-upload" variant="outlined" severity="secondary" [loading]="uploadingField === 'mother_nid_attachment'" [disabled]="!canEdit" (onClick)="motherNidInput.click()" />
+                    @if (form.value.mother_nid_attachment) {
+                        <p-button size="small" label="Preview" icon="pi pi-eye" [text]="true" (onClick)="preview(form.value.mother_nid_attachment, motherNidLabel)" />
+                    }
+                </div>
+            </div>
+        </div>
+    </p-card>
+
+    <!-- Local Guardian -->
+    <p-card header="Local Guardian">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Local Guardian Name</label>
+                <input pInputText formControlName="local_guardian_name" class="w-full" placeholder="Local guardian's name" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Local Guardian Phone</label>
+                <input pInputText formControlName="local_guardian_phone" class="w-full" placeholder="Local guardian's phone" />
+            </div>
+        </div>
+    </p-card>
+
+    <!-- Address -->
+    <p-card header="Address">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block mb-1 text-sm font-medium">Present Address</label>
+                <textarea pTextarea formControlName="present_address" class="w-full" rows="3" placeholder="Present address" (input)="onPresentAddressInput()"></textarea>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="text-sm font-medium">Permanent Address</label>
+                    <label class="flex items-center gap-2 text-sm">
+                        <p-checkbox [binary]="true" [(ngModel)]="sameAsPresentAddress" [ngModelOptions]="{ standalone: true }" (onChange)="onSameAsPresentChange(sameAsPresentAddress)" [disabled]="!canEdit" />
+                        Same as present address
+                    </label>
+                </div>
+                <textarea pTextarea formControlName="permanent_address" class="w-full" rows="3" placeholder="Permanent address" [readonly]="sameAsPresentAddress"></textarea>
+            </div>
+        </div>
+    </p-card>
+
+    @if (canEdit) {
+        <div class="flex justify-end">
+            <p-button label="Save Personal Info" icon="pi pi-check" [loading]="isSaving" (onClick)="save()" />
+        </div>
+    }
+</form>

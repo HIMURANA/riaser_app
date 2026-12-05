@@ -1,0 +1,24 @@
+<p-dialog header="Onboard Request" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    <div class="p-2">
+        <div class="mb-4">
+            <textarea id="remarks" class="w-full" pTextarea [(ngModel)]="remarks" pSize="large" placeholder="Add remarks (optional)" rows="6"></textarea>
+        </div>
+        <div class="flex">
+            <div>
+                <p-toggleswitch [(ngModel)]="dataChecked">
+                    <ng-template #handle let-checked="checked">
+                        <i [class]="['!text-xs', 'pi', checked ? 'pi-check' : 'pi-times']"></i>
+                    </ng-template>
+                </p-toggleswitch>
+            </div>
+            <label class="ml-2"> By checking this box, confirm that all the information provided is correct</label>
+        </div>
+    </div>
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onDialogClose()" />
+            <p-button class="mt-4" iconPos="right" [disabled]="!dataChecked" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onBoardRequest()" />
+        </div>
+    </ng-template>
+</p-dialog>

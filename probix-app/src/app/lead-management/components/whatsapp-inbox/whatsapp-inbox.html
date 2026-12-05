@@ -1,0 +1,170 @@
+<div class="card !p-0 overflow-hidden flex h-[calc(100dvh-12rem)] min-h-[28rem]">
+    <!-- conversation list -->
+    <aside class="md:flex flex-col w-full md:w-96 md:shrink-0 border-r border-surface" [class.flex]="selectedId() === null" [class.hidden]="selectedId() !== null">
+        <div class="p-4 border-b border-surface">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="m-0 text-xl font-semibold flex items-center gap-2">
+                    <i class="pi pi-whatsapp text-green-500"></i> WhatsApp Inbox
+                    @if (unreadTotal() > 0) {
+                        <span class="text-xs font-semibold bg-green-500 text-white rounded-full px-2 py-0.5">{{ unreadTotal() }}</span>
+                    }
+                </h2>
+                <p-button [icon]="'pi pi-refresh'" [text]="true" [rounded]="true" severity="secondary" (onClick)="loadConversations()" aria-label="Refresh" />
+            </div>
+            <p-iconfield class="w-full">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" class="w-full" placeholder="Search name, number or message" [ngModel]="search()" (ngModelChange)="onSearch($event)" />
+            </p-iconfield>
+            <div class="flex gap-2 mt-3">
+                <button type="button" class="px-3 py-1 rounded-full text-sm border border-surface cursor-pointer" [class.bg-green-500]="!unreadOnly()" [class.text-white]="!unreadOnly()" (click)="unreadOnly() && toggleUnread()">All</button>
+                <button type="button" class="px-3 py-1 rounded-full text-sm border border-surface cursor-pointer" [class.bg-green-500]="unreadOnly()" [class.text-white]="unreadOnly()" (click)="!unreadOnly() && toggleUnread()">Unread</button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto">
+            @if (loadingList() && conversations().length === 0) {
+                <div class="p-6 text-center text-muted-color"><i class="pi pi-spin pi-spinner"></i> Loading…</div>
+            } @else if (conversations().length === 0) {
+                <div class="p-8 text-center text-muted-color">
+                    <i class="pi pi-comments text-4xl mb-3 block"></i>
+                    {{ search() || unreadOnly() ? 'No chats match.' : 'No WhatsApp chats yet. New customer messages appear here live.' }}
+                </div>
+            }
+            @for (c of conversations(); track c.id) {
+                <button type="button" class="w-full text-left flex gap-3 px-4 py-3 border-b border-surface hover:bg-emphasis cursor-pointer" [class.bg-emphasis]="c.id === selectedId()" (click)="open(c)">
+                    <div class="w-11 h-11 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-semibold shrink-0">{{ initial(c) }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="font-semibold truncate flex items-center gap-1.5" [class.font-bold]="c.unreadCount > 0">
+                                @if (c.channel === 'web') {
+                                    <i class="pi pi-globe text-xs text-sky-500" title="Website chat"></i>
+                                } @else if (c.channel === 'ai') {
+                                    <i class="pi pi-sparkles text-xs text-violet-500" title="AI assistant chat"></i>
+                                }
+                                {{ title(c) }}
+                            </span>
+                            <span class="text-xs text-muted-color shrink-0">{{ c.lastMessageAt | date: (isToday(c.lastMessageAt) ? 'shortTime' : 'MMM d') }}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm text-muted-color truncate">{{ c.lastMessagePreview }}</span>
+                            <span class="flex items-center gap-1 shrink-0">
+                                @if (c.botPaused) {
+                                    <i class="pi pi-user text-xs text-orange-500" title="Staff handling: bot paused"></i>
+                                }
+                                @if (c.unreadCount > 0) {
+                                    <span class="text-xs font-semibold bg-green-500 text-white rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">{{ c.unreadCount }}</span>
+                                }
+                            </span>
+                        </div>
+                    </div>
+                </button>
+            }
+        </div>
+    </aside>
+
+    <!-- chat -->
+    <section class="md:flex flex-1 flex-col min-w-0" [class.hidden]="selectedId() === null" [class.flex]="selectedId() !== null">
+        @if (selected(); as c) {
+            <header class="flex items-center gap-3 px-4 py-3 border-b border-surface">
+                <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" styleClass="md:!hidden" (onClick)="back()" aria-label="Back" />
+                <div class="w-10 h-10 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-semibold shrink-0">{{ initial(c) }}</div>
+                <div class="min-w-0 flex-1">
+                    <div class="font-semibold truncate">{{ title(c) }}</div>
+                    @if (c.channel === 'web') {
+                        <div class="text-xs text-muted-color flex items-center gap-1"><i class="pi pi-globe text-[11px]"></i> Website chat · {{ c.visitorPhone }}</div>
+                    } @else if (c.channel === 'ai') {
+                        <div class="text-xs text-muted-color flex items-center gap-1"><i class="pi pi-sparkles text-[11px]"></i> AI assistant chat{{ c.visitorPhone ? ' · ' + c.visitorPhone : ' · no number yet' }}</div>
+                    } @else {
+                        <div class="text-xs text-muted-color">+{{ c.waId }}</div>
+                    }
+                </div>
+                @if (canWrite() && c.channel !== 'web') {
+                    <p-button
+                        [label]="c.botPaused ? (c.channel === 'ai' ? 'Resume AI' : 'Resume bot') : (c.channel === 'ai' ? 'Pause AI' : 'Pause bot')"
+                        [icon]="c.botPaused ? 'pi pi-play' : 'pi pi-pause'"
+                        size="small"
+                        [outlined]="true"
+                        [severity]="c.botPaused ? 'success' : 'secondary'"
+                        (onClick)="toggleBot()"
+                    />
+                }
+            </header>
+
+            @if (c.botPaused) {
+                <div class="px-4 py-2 text-sm bg-orange-50 text-orange-700 border-b border-orange-100">A staff member is handling this chat. The auto-reply bot is paused for this customer.</div>
+            }
+
+            <div #thread class="flex-1 overflow-y-auto px-4 py-4 bg-surface-50 dark:bg-surface-900 space-y-1" (scroll)="onScroll(thread)">
+                @if (loadingThread()) {
+                    <div class="text-center text-muted-color py-6"><i class="pi pi-spin pi-spinner"></i> Loading…</div>
+                }
+                @if (hasMore()) {
+                    <div class="text-center pb-2"><p-button label="Load earlier messages" [text]="true" size="small" (onClick)="loadEarlier()" /></div>
+                }
+                @for (day of days(); track day.key) {
+                    <div class="text-center my-3"><span class="text-xs bg-surface-200 dark:bg-surface-700 rounded-full px-3 py-1">{{ day.label | date: 'EEE, MMM d, y' }}</span></div>
+                    @for (m of day.messages; track m.id) {
+                        <div class="flex" [class.justify-end]="m.direction === 'outbound'">
+                            <div
+                                class="max-w-[85%] md:max-w-[70%] rounded-2xl px-3 py-2 shadow-sm"
+                                [class.bg-white]="m.direction === 'inbound'"
+                                [class.dark:bg-surface-800]="m.direction === 'inbound'"
+                                [class.rounded-tl-sm]="m.direction === 'inbound'"
+                                [class.bg-green-100]="m.sender === 'staff'"
+                                [class.text-green-950]="m.sender === 'staff'"
+                                [class.bg-sky-100]="m.sender === 'bot'"
+                                [class.text-sky-950]="m.sender === 'bot'"
+                                [class.rounded-tr-sm]="m.direction === 'outbound'"
+                            >
+                                @if (senderLabel(m)) {
+                                    <div class="text-[11px] font-semibold opacity-70 mb-0.5">{{ senderLabel(m) }}</div>
+                                }
+                                <div class="whitespace-pre-wrap break-words">{{ m.body }}</div>
+                                <div class="text-[11px] opacity-60 text-right mt-0.5 flex items-center justify-end gap-1">
+                                    {{ m.sentAt | date: 'shortTime' }}
+                                    @if (m.status === 'failed') {
+                                        <i class="pi pi-exclamation-circle text-red-500" [title]="m.errorText ?? 'Not sent'"></i>
+                                    }
+                                </div>
+                                @if (m.status === 'failed') {
+                                    <div class="text-xs text-red-600">Not sent: {{ m.errorText }}</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <footer class="border-t border-surface p-3">
+                @if (error()) {
+                    <p-message severity="error" styleClass="mb-2" [text]="error()!" />
+                }
+                @if (!canWrite()) {
+                    <div class="text-sm text-muted-color text-center py-2">You can read this chat but not reply.</div>
+                } @else if (!c.canReply) {
+                    <div class="text-sm text-orange-700 bg-orange-50 rounded-lg px-3 py-2 text-center">The 24-hour WhatsApp reply window has closed. You can reply again after the customer messages.</div>
+                } @else {
+                    <div class="flex items-end gap-2">
+                        <textarea
+                            pInputText
+                            rows="1"
+                            class="flex-1 !rounded-2xl max-h-40 resize-none"
+                            placeholder="Type a reply… (Enter to send, Shift+Enter for a new line)"
+                            maxlength="4096"
+                            [ngModel]="draft()"
+                            (ngModelChange)="draft.set($event)"
+                            (keydown)="onKey($event)"
+                            [disabled]="sending()"
+                        ></textarea>
+                        <p-button icon="pi pi-send" [rounded]="true" [loading]="sending()" [disabled]="!draft().trim()" (onClick)="send()" aria-label="Send" />
+                    </div>
+                }
+            </footer>
+        } @else {
+            <div class="flex-1 hidden md:flex flex-col items-center justify-center text-muted-color gap-2">
+                <i class="pi pi-whatsapp text-6xl text-green-500"></i>
+                <div>Select a chat to read and reply</div>
+            </div>
+        }
+    </section>
+</div>

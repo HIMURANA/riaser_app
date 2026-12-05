@@ -1,0 +1,59 @@
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="card">
+    <app-page-guide guideKey="blog-comment" />
+    <p-table
+        #dt
+        [value]="items"
+        [rows]="10"
+        [paginator]="true"
+        [loading]="loading"
+        [globalFilterFields]="['name', 'email', 'comment', 'blog_title_en']"
+        dataKey="id"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [rowsPerPageOptions]="[10, 20, 30]"
+    >
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Blog Comments</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th pSortableColumn="name" style="min-width: 12rem">Name <p-sortIcon field="name" /></th>
+                <th style="min-width: 14rem">Email</th>
+                <th style="min-width: 14rem">Blog Post</th>
+                <th style="min-width: 20rem">Comment</th>
+                <th style="width: 10rem">Visible</th>
+                <th style="width: 8rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.email }}</td>
+                <td>{{ item.blog_title_en }}</td>
+                <td class="truncate max-w-xs">{{ item.comment }}</td>
+                <td>
+                    <p-toggleSwitch [ngModel]="item.status" (ngModelChange)="toggleStatus(item)" [disabled]="!menuStore.hasPermission(contentKeyEnum.WebsiteBlogComment, permissionEnum.Write)" />
+                </td>
+                <td>
+                    @if (menuStore.hasPermission(contentKeyEnum.WebsiteBlogComment, permissionEnum.Delete)) {
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="deleteItem(item)" />
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="6" class="text-center">No comments found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

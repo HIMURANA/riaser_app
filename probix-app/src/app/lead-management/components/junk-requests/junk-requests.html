@@ -1,0 +1,162 @@
+<div class="card jr">
+    <header class="jr-head">
+        <div>
+            <h2 class="m-0 text-xl md:text-2xl font-semibold flex items-center gap-2">
+                <i class="pi pi-trash text-orange-600"></i> Junk Requests
+                @if (pendingCount()) {
+                <span class="jr-count" [pTooltip]="pendingCount() + ' waiting for a decision'">{{ pendingCount() }}</span>
+                }
+            </h2>
+            <p class="m-0 mt-1 text-sm text-muted-color">
+                Sales advisors cannot junk a lead. They ask here, and you get a call follow-up for the next working day. Call the client, then approve the junk or give the lead to a seller.
+            </p>
+        </div>
+    </header>
+
+    <div class="jr-bar">
+        <p-selectbutton [options]="tabOptions" [ngModel]="tab()" (ngModelChange)="tab.set($event)" optionLabel="label" optionValue="value" [allowEmpty]="false" styleClass="jr-seg" />
+        @if (scopeOptions().length > 1) {
+        <p-selectbutton [options]="scopeOptions()" [ngModel]="serverScope()" (ngModelChange)="scope.set($event)" optionLabel="label" optionValue="value" [allowEmpty]="false" styleClass="jr-seg" />
+        }
+        <p-iconfield class="jr-search">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText type="search" class="w-full" placeholder="Lead id, client name or phone" (input)="onSearch($any($event.target).value)" />
+        </p-iconfield>
+        <p-button icon="pi pi-refresh" [text]="true" [rounded]="true" pTooltip="Refresh" [loading]="loading()" (onClick)="load()" />
+    </div>
+
+    @if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+    } @else if (!loading() && !rows().length) {
+    <div class="jr-empty">
+        <i class="pi pi-check-circle"></i>
+        <h3>{{ tab() === 'pending' ? 'Nothing waiting' : 'No decisions yet' }}</h3>
+        @if (serverScope() === 'requested') {
+        <p>{{ tab() === 'pending' ? 'Junk requests you send from your To Do list wait here until the call center decides.' : 'Your requests that were approved or reassigned are listed here.' }}</p>
+        } @else {
+        <p>{{ tab() === 'pending' ? 'When a sales advisor asks to junk a lead you assigned, it shows up here.' : 'Approved and reassigned requests will be listed here.' }}</p>
+        }
+    </div>
+    } @else {
+    <div class="jr-list" [class.opacity-60]="loading()">
+        @for (r of rows(); track r.id) {
+        <article class="jr-card" [class.jr-due]="callDue(r)">
+            <div class="jr-top">
+                <button type="button" class="jr-lead" (click)="view(r)" pTooltip="Open the lead">
+                    <span class="font-semibold">#{{ r.leadId }}</span>
+                    <span class="truncate">{{ r.clientName || 'Unknown client' }}</span>
+                </button>
+                @if (r.status === statusEnum.Pending) {
+                <p-tag [value]="'Waiting ' + waited(r.requestedAt)" severity="warn" />
+                } @else if (r.status === statusEnum.Approved) {
+                <p-tag value="Junked" severity="danger" />
+                } @else {
+                <p-tag value="Reassigned" severity="success" />
+                }
+            </div>
+
+            <div class="jr-meta">
+                @if (r.clientPhone) {
+                <a class="text-primary font-semibold" [href]="'tel:' + r.clientPhone" pTooltip="Call the client"><i class="pi pi-phone"></i> {{ r.clientPhone }}</a>
+                } @else {
+                <span><i class="pi pi-phone"></i> No phone on file</span>
+                }
+                @if (purposeLabel(r.purpose)) {<span><i class="pi pi-tag"></i> {{ purposeLabel(r.purpose) }}</span>}
+                @if (r.areaName) {<span><i class="pi pi-map-marker"></i> {{ r.areaName }}</span>}
+                <span><i class="pi pi-flag"></i> {{ r.lastStep === 9 ? 'Hold' : stepLabel(r.lastStep) }}</span>
+                <span><i class="pi pi-user"></i> {{ r.requestedByName || 'Seller' }}</span>
+                @if (serverScope() === 'all') {<span><i class="pi pi-headphones"></i> {{ r.reviewerName }}</span>}
+            </div>
+
+            <blockquote class="jr-reason">
+                <span class="text-xs text-muted-color block mb-1">Why the seller wants to junk it · {{ r.requestedAt | date: 'dd MMM, h:mm a' }}</span>
+                {{ r.reason }}
+            </blockquote>
+
+            @if (r.status === statusEnum.Pending) {
+            <div class="jr-call" [class.late]="callDue(r)">
+                <i class="pi pi-phone"></i>
+                @if (r.followUpDone) {
+                <span>Call follow-up done</span>
+                } @else if (r.followUpDate) {
+                <span>Call the client {{ callDue(r) ? 'now (was due' : 'by' }} {{ r.followUpDate | date: 'EEE dd MMM, h:mm a' }}{{ callDue(r) ? ')' : '' }}</span>
+                }
+            </div>
+            } @else {
+            <div class="jr-decided">
+                <div class="text-xs text-muted-color mb-1">
+                    {{ r.status === statusEnum.Approved ? 'Junked' : 'Reassigned to ' + (r.reassignedToName || 'a seller') }} by {{ r.decidedByName || 'call center' }} · {{ r.decidedAt | date: 'dd MMM, h:mm a' }}
+                </div>
+                @if (r.decisionNote) {<div class="text-sm">{{ r.decisionNote }}</div>}
+            </div>
+            }
+
+            @if (r.status === statusEnum.Pending && canDecide()) {
+            <div class="jr-actions">
+                @if (r.clientPhone) {
+                <p-button label="Call" icon="pi pi-phone" severity="secondary" [outlined]="true" size="small" (onClick)="call(r.clientPhone)" styleClass="w-full" />
+                }
+                <p-button label="Reassign" icon="pi pi-user-edit" severity="success" [outlined]="true" size="small" (onClick)="openDecision(r, 'reassign')" styleClass="w-full" />
+                <p-button label="Approve junk" icon="pi pi-trash" severity="danger" size="small" (onClick)="openDecision(r, 'approve')" styleClass="w-full" />
+            </div>
+            }
+        </article>
+        }
+    </div>
+    }
+</div>
+
+<p-dialog
+    [visible]="!!target()"
+    (visibleChange)="!$event && closeDecision()"
+    [modal]="true"
+    [draggable]="false"
+    header="Decide the junk request"
+    [style]="{ width: '32rem', 'max-width': '96vw' }"
+    [breakpoints]="{ '640px': '100vw' }"
+>
+    @if (target(); as r) {
+    <div class="flex flex-col gap-4">
+        <div class="p-3 rounded-lg bg-surface-50 dark:bg-surface-800">
+            <div class="font-semibold">#{{ r.leadId }} · {{ r.clientName || 'Unknown client' }}</div>
+            <div class="text-sm text-muted-color mt-1">{{ r.requestedByName || 'The seller' }}: “{{ r.reason }}”</div>
+            @if (r.clientPhone) {
+            <a class="inline-flex items-center gap-2 mt-2 text-primary font-medium" [href]="'tel:' + r.clientPhone"><i class="pi pi-phone"></i>{{ r.clientPhone }}</a>
+            }
+        </div>
+
+        <div>
+            <label for="jrNote" class="block mb-1 font-medium">What did the client say? <span class="text-red-500">*</span></label>
+            <textarea id="jrNote" pTextarea class="w-full" rows="3" maxlength="1000" [(ngModel)]="note" placeholder="This completes your call follow-up" [invalid]="submitted && noteMissing"></textarea>
+            @if (submitted && noteMissing) {
+            <p-message severity="error" size="small" variant="simple">Write what was said on the call.</p-message>
+            }
+        </div>
+
+        <div>
+            <div class="block mb-2 font-medium">Decision</div>
+            <p-selectbutton [options]="decisionOptions" [(ngModel)]="decision" optionLabel="label" optionValue="value" [allowEmpty]="false" styleClass="jr-seg w-full" />
+        </div>
+
+        @if (decision === 'reassign') {
+        <div>
+            <label class="block mb-1 font-medium">Give the lead to <span class="text-red-500">*</span></label>
+            <p-select fluid [options]="sellerOptions()" optionLabel="label" optionValue="value" [(ngModel)]="assignTo" [filter]="true" filterPlaceholder="Search name" appendTo="body" placeholder="Choose a sales advisor" [invalid]="submitted && !assignTo" />
+            <small class="text-muted-color">They get it like a normal assignment: a first follow-up deadline and a notification.</small>
+        </div>
+        } @else {
+        <p-message severity="warn" size="small">The lead moves to Junk and all its open follow-ups are closed.</p-message>
+        }
+    </div>
+    }
+    <ng-template #footer>
+        <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="closeDecision()" />
+        <p-button
+            [label]="decision === 'approve' ? 'Approve junk' : 'Reassign'"
+            [icon]="decision === 'approve' ? 'pi pi-trash' : 'pi pi-user-edit'"
+            [severity]="decision === 'approve' ? 'danger' : 'success'"
+            [loading]="busy()"
+            (onClick)="submitDecision()"
+        />
+    </ng-template>
+</p-dialog>

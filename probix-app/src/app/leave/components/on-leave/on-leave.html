@@ -1,0 +1,42 @@
+<div class="widget-card leave-card">
+    <div class="widget-header">
+        <div class="title">
+            <i class="pi pi-calendar-minus"></i>
+            On Leave
+        </div>
+        <!-- Optional total count badge -->
+        @if (onLeaveEmployees$ | async; as onLeaveEmployees) { @if (onLeaveEmployees.length > 0) {
+        <span class="count-badge">{{ onLeaveEmployees.length }}</span>
+        } }
+    </div>
+
+    @if (onLeaveEmployees$ | async; as onLeaveEmployees) { @if (onLeaveEmployees.length === 0) {
+    <div class="empty-state">
+        <i class="pi pi-calendar"></i>
+        <p>No one is on leave today.</p>
+    </div>
+    } @else {
+    <div class="list-container custom-scrollbar">
+        @for (emp of onLeaveEmployees; track emp.userId) {
+        <div class="list-item">
+            <div class="item-info">
+                <img [src]="emp.avatar" [alt]="emp.name" class="w-10 h-10 rounded-full object-cover" />
+                <div class="item-text">
+                    <span class="name">{{ emp.name }}</span>
+                    <span class="time">
+                        <i class="pi pi-calendar-times" style="font-size: 0.7rem"></i>
+                        {{ emp.leaveTypeName }}
+                    </span>
+                </div>
+            </div>
+            <div class="status-badge">{{ emp.status }}</div>
+        </div>
+        }
+    </div>
+    } } @else {
+    <div class="empty-state">
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>Loading...</p>
+    </div>
+    }
+</div>

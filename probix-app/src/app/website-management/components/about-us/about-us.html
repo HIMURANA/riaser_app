@@ -1,0 +1,262 @@
+<p-toast position="top-right" />
+
+<div class="card">
+    <app-page-guide guideKey="about-us" />
+    <div class="flex items-center justify-between mb-4">
+        <h5 class="m-0">About Us Page</h5>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" [disabled]="form.invalid" (onClick)="save()" />
+    </div>
+
+    <form [formGroup]="form">
+        <p-accordion value="0">
+            <p-accordion-panel value="0">
+                <p-accordion-header>Page &amp; Banner</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Page Title (English)</label>
+                            <input type="text" pInputText formControlName="page_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Page Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="page_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Banner Image</label>
+                            <app-image-upload formControlName="page_banner_image" spec="about-banner" />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="1">
+                <p-accordion-header>Our Story</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Section Title (English)</label>
+                            <input type="text" pInputText formControlName="our_story_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Section Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="our_story_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Our Story (English)</label>
+                            <app-rich-text formControlName="our_story_en" height="14rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Our Story (Bengali)</label>
+                            <app-rich-text formControlName="our_story_bn" height="14rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Image</label>
+                            <app-image-upload formControlName="our_story_image" spec="about-story" />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="2">
+                <p-accordion-header>Mission</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Mission Title (English)</label>
+                            <input type="text" pInputText formControlName="mission_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Mission Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="mission_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Mission (English)</label>
+                            <app-rich-text formControlName="mission_en" height="12rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Mission (Bengali)</label>
+                            <app-rich-text formControlName="mission_bn" height="12rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Image</label>
+                            <app-image-upload formControlName="mission_image" spec="about-mv" />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="3">
+                <p-accordion-header>Vision</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Vision Title (English)</label>
+                            <input type="text" pInputText formControlName="vision_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Vision Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="vision_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Vision (English)</label>
+                            <app-rich-text formControlName="vision_en" height="12rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Vision (Bengali)</label>
+                            <app-rich-text formControlName="vision_bn" height="12rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Image</label>
+                            <app-image-upload formControlName="vision_image" spec="about-mv" />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="4">
+                <p-accordion-header>Stats &amp; Video</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Video Link</label>
+                            <input type="text" pInputText formControlName="video_link" fluid />
+                        </div>
+                        @for (n of [1, 2, 3, 4]; track n) {
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t pt-4">
+                            <div>
+                                <label class="block font-bold mb-2">Stat {{ n }} Title (En)</label>
+                                <input type="text" pInputText [formControlName]="'data_title' + n + '_en'" fluid />
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-2">Stat {{ n }} Title (Bn)</label>
+                                <input type="text" pInputText [formControlName]="'data_title' + n + '_bn'" fluid />
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-2">Stat {{ n }} Value (En)</label>
+                                <input type="text" pInputText [formControlName]="'data' + n + '_en'" fluid />
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-2">Stat {{ n }} Value (Bn)</label>
+                                <input type="text" pInputText [formControlName]="'data' + n + '_bn'" fluid />
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="5">
+                <p-accordion-header>Leadership — Master Mind</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Image</label>
+                            <app-image-upload formControlName="master_mind_image" spec="about-leader" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Section Title (English)</label>
+                            <input type="text" pInputText formControlName="master_mind_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Section Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="master_mind_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Name (English)</label>
+                            <input type="text" pInputText formControlName="master_mind_name_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Name (Bengali)</label>
+                            <input type="text" pInputText formControlName="master_mind_name_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Designation (English)</label>
+                            <input type="text" pInputText formControlName="master_mind_designation_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Designation (Bengali)</label>
+                            <input type="text" pInputText formControlName="master_mind_designation_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Bio (English)</label>
+                            <app-rich-text formControlName="master_mind_text_en" height="14rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Bio (Bengali)</label>
+                            <app-rich-text formControlName="master_mind_text_bn" height="14rem" />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="6">
+                <p-accordion-header>Leadership — Second Master Mind</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <div>
+                            <label class="block font-bold mb-2">Image</label>
+                            <app-image-upload formControlName="second_master_mind_image" spec="about-leader" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Section Title (English)</label>
+                            <input type="text" pInputText formControlName="second_master_mind_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Section Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="second_master_mind_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Name (English)</label>
+                            <input type="text" pInputText formControlName="second_master_mind_name_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Name (Bengali)</label>
+                            <input type="text" pInputText formControlName="second_master_mind_name_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Designation (English)</label>
+                            <input type="text" pInputText formControlName="second_master_mind_designation_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Designation (Bengali)</label>
+                            <input type="text" pInputText formControlName="second_master_mind_designation_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Bio (English)</label>
+                            <app-rich-text formControlName="second_master_mind_text_en" height="14rem" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Bio (Bengali)</label>
+                            <app-rich-text formControlName="second_master_mind_text_bn" height="14rem" />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <p-accordion-panel value="7">
+                <p-accordion-header>Section Headings — Why Us &amp; Gallery</p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-col gap-4 pt-2">
+                        <small class="text-color-secondary">These are just the heading labels shown above the Why Us and Gallery sections on the public page — edit their actual content under Why Us / Gallery &amp; Albums.</small>
+                        <div>
+                            <label class="block font-bold mb-2">Why Us Section Title (English)</label>
+                            <input type="text" pInputText formControlName="why_us_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Why Us Section Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="why_us_title_bn" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Gallery Section Title (English)</label>
+                            <input type="text" pInputText formControlName="gallery_title_en" fluid />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-2">Gallery Section Title (Bengali)</label>
+                            <input type="text" pInputText formControlName="gallery_title_bn" fluid />
+                        </div>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+        </p-accordion>
+    </form>
+</div>

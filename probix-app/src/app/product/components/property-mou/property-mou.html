@@ -1,0 +1,63 @@
+<p-dialog header="Mou & Document Collect" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    @if (isUploading) {
+    <div class="absolute inset-0 z-50 flex items-center justify-center bg-black/40">
+        <p-progress-spinner strokeWidth="8" fill="transparent" animationDuration=".5s" [style]="{ width: '60px', height: '60px' }"></p-progress-spinner>
+    </div>
+    }
+    <div class="grid grid-cols-1 gap-4 mb-4">
+        <div>
+            <p-card header="">
+                <div class="flex items-start flex-wrap gap-4 p-3 m-1">
+                    @if(mouFiles.length) { @for (file of mouFiles; track $index) { @if(isImage(file)){
+                    <div class="border-1 border-gray-200 rounded p-2">
+                        <div class="flex flex-col items-center">
+                            <p-image class="rounded" src="{{file}}" alt="Image" width="150" [preview]="true" />
+                            <p-button class="mt-2" icon="pi pi-times" size="small" label="Remove" (onClick)="removeImage($index)" severity="danger" />
+                        </div>
+                    </div>
+                    } @else {
+                    <div class="text-center">
+                        <div class="flex flex-col items-center">
+                            <a [href]="file" target="_blank" class="p-button p-button-outlined p-button-sm" download> <i class="pi pi-download mr-2"></i> View MOU </a>
+                            <p-button class="mt-2" icon="pi pi-times" size="small" label="Remove" (onClick)="removeImage($index)" severity="danger" />
+                        </div>
+                    </div>
+                    } } } @else {
+                    <div class="mx-auto">
+                        <p-image class="rounded" src="{{defaultImg}}" alt="Image" width="300" [preview]="false" />
+                    </div>
+                    }
+                </div>
+                @if(submit && !mouFiles.length) {
+                <div class="flex justify-center mb-2">
+                    <p-message severity="error" size="small" variant="simple">At least one image is required</p-message>
+                </div>
+                }
+                <div class="flex justify-center mb-4">
+                    <p-fileupload
+                        mode="basic"
+                        chooseIcon="pi pi-upload"
+                        accept="image/*,.pdf,.doc,.docx"
+                        name="mouFiles"
+                        (onError)="onError($event)"
+                        (onBeforeUpload)="onBeforeUpload()"
+                        multiple="true"
+                        (onUpload)="onUploadAuto($event)"
+                        [url]="fakeUploadUrl"
+                        [auto]="true"
+                        [maxFileSize]="maxFileSize"
+                        chooseLabel="Click to upload file"
+                    />
+                </div>
+            </p-card>
+        </div>
+    </div>
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onCancel()" />
+            <p-button class="mt-4" iconPos="right" severity="secondary" [disabled]="" label="Next" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSkip()" />
+            <p-button class="mt-4" iconPos="right" [disabled]="" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSave()" />
+        </div>
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,108 @@
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="card">
+    <app-page-guide guideKey="area-guide-detail" />
+    <p-toolbar styleClass="mb-6">
+        <ng-template #start>
+            @if (menuStore.hasPermission(contentKeyEnum.WebsiteAreaGuideDetail, permissionEnum.Write)) {
+            <p-button label="New Detail" icon="pi pi-plus" severity="secondary" (onClick)="openNew()" />
+            }
+        </ng-template>
+    </p-toolbar>
+
+    <p-table #dt [value]="items" [rows]="10" [paginator]="true" [loading]="loading" dataKey="id" [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [rowsPerPageOptions]="[10, 20, 30]">
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Area Details</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th style="width: 6rem">Image</th>
+                <th style="min-width: 14rem">Area</th>
+                <th style="min-width: 14rem">Option</th>
+                <th style="width: 8rem">Status</th>
+                <th style="width: 10rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>
+                    @if (item.image) {
+                    <img [src]="imageUrl(item.image)" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px" />
+                    }
+                </td>
+                <td>{{ areaListName(item.area_id) }}</td>
+                <td>{{ optionName(item.option_id) }}</td>
+                <td>
+                    <p-tag [severity]="item.status ? 'success' : 'danger'" [value]="item.status ? 'Active' : 'Inactive'" />
+                </td>
+                <td>
+                    @if (menuStore.hasPermission(contentKeyEnum.WebsiteAreaGuideDetail, permissionEnum.Write)) {
+                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (onClick)="editItem(item)" />
+                    } @if (menuStore.hasPermission(contentKeyEnum.WebsiteAreaGuideDetail, permissionEnum.Delete)) {
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="deleteItem(item)" />
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="5" class="text-center">No area details found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Area Detail' : 'Add Area Detail'" [modal]="true" [style]="{ width: '700px' }" styleClass="p-fluid max-sm:!h-dvh max-sm:!max-h-none max-sm:!w-screen max-sm:!max-w-none max-sm:!rounded-none">
+    <form [formGroup]="itemForm" class="grid grid-cols-1 items-start gap-4 pt-2 md:grid-cols-2 [&>div:has(app-rich-text)]:md:col-span-2 [&>div:has(app-image-upload)]:md:col-span-2 [&>div:has(p-multiselect)]:md:col-span-2 [&>div:has(label.flex)]:md:col-span-1">
+        <div>
+            <label for="area_id" class="block font-bold mb-2">Area</label>
+            <p-select id="area_id" formControlName="area_id" [options]="areaLists" optionLabel="title_en" optionValue="id" placeholder="Select an area" fluid />
+            <small class="p-error block mt-1" *ngIf="itemForm.controls['area_id'].invalid && itemForm.controls['area_id'].touched"> Area is required. </small>
+        </div>
+        <div>
+            <label for="option_id" class="block font-bold mb-2">Option</label>
+            <p-select id="option_id" formControlName="option_id" [options]="dialogOptions" optionLabel="title_en" optionValue="id" placeholder="Select an option" fluid />
+            <small class="p-error block mt-1" *ngIf="itemForm.controls['option_id'].invalid && itemForm.controls['option_id'].touched"> Option is required. </small>
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Image</label>
+            <app-image-upload formControlName="image" spec="area-wide" />
+        </div>
+        <div>
+            <label for="first_video_url" class="block font-bold mb-2">First Video URL</label>
+            <input id="first_video_url" type="text" pInputText formControlName="first_video_url" fluid />
+        </div>
+        <div>
+            <label for="second_video_url" class="block font-bold mb-2">Second Video URL</label>
+            <input id="second_video_url" type="text" pInputText formControlName="second_video_url" fluid />
+        </div>
+        <div>
+            <label for="description_en" class="block font-bold mb-2">Description (English)</label>
+            <app-rich-text formControlName="description_en" height="14rem" />
+        </div>
+        <div>
+            <label for="description_bn" class="block font-bold mb-2">Description (Bengali)</label>
+            <app-rich-text formControlName="description_bn" height="14rem" />
+        </div>
+        <div>
+            <label for="meta_description" class="block font-bold mb-2">Meta Description</label>
+            <textarea id="meta_description" pTextarea rows="2" formControlName="meta_description" fluid></textarea>
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="font-bold">Status</label>
+            <p-toggleSwitch formControlName="status" />
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="itemForm.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

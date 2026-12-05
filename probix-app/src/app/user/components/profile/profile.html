@@ -1,0 +1,333 @@
+<p-toast></p-toast>
+
+<div class="flex flex-col gap-5">
+    <!-- ═════════ Page header ═════════ -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            @if (!isOwnProfile) {
+            <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" ariaLabel="Back to Employee Overview" (onClick)="backToList()"></p-button>
+            }
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold m-0">{{ isOwnProfile ? 'My profile' : 'Employee profile' }}</h1>
+                <p class="text-muted-color mt-1 mb-0 text-sm">
+                    {{ isOwnProfile ? 'Keep your details up to date. HR uses them for payroll, documents and contact.' : 'You are viewing this profile as HR / Admin. Changes you save are recorded on their account.' }}
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            @if (!isOwnProfile && canVerifyProfile) {
+            <p-button label="Verify profile" icon="pi pi-verified" [loading]="isVerifyingProfile" severity="info" (onClick)="verifyProfile()" styleClass="w-full sm:w-auto"></p-button>
+            }
+            <p-button
+                [label]="isOwnProfile ? 'Download my CV' : 'Download CV'"
+                icon="pi pi-file-pdf"
+                [loading]="isDownloadingCv"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="downloadCv()"
+                pTooltip="Builds a PDF CV from the profile, education and experience"
+                tooltipPosition="bottom"
+                styleClass="w-full sm:w-auto"
+            ></p-button>
+            @if (isOwnProfile) {
+            <p-button label="Change password" icon="pi pi-lock" severity="warn" [outlined]="true" (onClick)="showPasswordDialog = true" styleClass="w-full sm:w-auto"></p-button>
+            }
+        </div>
+    </div>
+
+    <!-- ═════════ Hero ═════════ -->
+    <section class="card !mb-0 !p-0 overflow-hidden">
+        <div class="h-24 md:h-32 bg-gradient-to-r from-teal-500 to-emerald-500"></div>
+        <div class="px-5 md:px-8 pb-6">
+            <div class="flex flex-col md:flex-row md:items-end gap-4 -mt-12 md:-mt-14">
+                <!-- Avatar -->
+                <div
+                    class="avatar-wrapper shrink-0 shadow-lg border-4 border-surface-0 dark:border-surface-900 rounded-full bg-surface-0 relative group"
+                    (click)="onAvatarClick()"
+                    style="width: 112px; height: 112px"
+                    [style.cursor]="isOwnProfile ? 'pointer' : 'default'"
+                >
+                    <img [src]="fullImgUrl" alt="Profile photo" class="w-full h-full rounded-full object-cover" />
+                    @if (isOwnProfile) {
+                    <div class="absolute inset-0 bg-black/50 rounded-full flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-white">
+                        @if (isUploading) {
+                        <i class="pi pi-spin pi-spinner text-2xl"></i>
+                        } @else {
+                        <i class="pi pi-camera text-2xl"></i>
+                        <span class="text-[10px] mt-1">Change photo</span>
+                        }
+                    </div>
+                    } @if (profileData.isProfileVerified) {
+                    <div class="absolute bottom-0 right-0 bg-blue-500 border-2 border-white rounded-full w-8 h-8 flex items-center justify-center shadow-md" pTooltip="Verified profile" tooltipPosition="top">
+                        <i class="pi pi-verified text-white"></i>
+                    </div>
+                    }
+                </div>
+
+                <!-- Name + facts -->
+                <div class="min-w-0 flex-1 md:pb-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-2xl md:text-3xl font-bold m-0 break-words">{{ profileData.name || 'Employee' }}</h2>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" [ngClass]="profileData.isActive ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-red-600'">
+                            <span class="w-1.5 h-1.5 rounded-full" [ngClass]="profileData.isActive ? 'bg-green-500' : 'bg-red-500'"></span>{{ profileData.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                        @if (profileData.isProfileVerified) {
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400"><i class="pi pi-verified"></i>Verified</span>
+                        }
+                    </div>
+                    <p class="m-0 mt-2 text-sm text-muted-color flex flex-wrap items-center gap-x-5 gap-y-1">
+                        @if (profileData.employeeId) {
+                        <span class="inline-flex items-center gap-1.5"><i class="pi pi-id-card text-emerald-500"></i>{{ profileData.employeeId }}</span>
+                        } @if (profileData.email) {
+                        <span class="inline-flex items-center gap-1.5 break-all"><i class="pi pi-envelope text-emerald-500"></i>{{ profileData.email }}</span>
+                        } @if (profileData.phone) {
+                        <span class="inline-flex items-center gap-1.5"><i class="pi pi-phone text-emerald-500"></i>{{ profileData.phone }}</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            <!-- Roles -->
+            @if (userRoles && userRoles.length > 0) {
+            <div class="flex flex-wrap items-center gap-2 mt-5">
+                @for (r of userRoles; track $index) {
+                <div class="inline-flex flex-wrap items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-full px-4 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                    <span class="inline-flex items-center gap-1.5" title="Designation"><i class="pi pi-briefcase"></i>{{ r.role?.name }}</span>
+                    @if (r.role?.department) {
+                    <span class="opacity-40">·</span><span class="inline-flex items-center gap-1.5" title="Department"><i class="pi pi-sitemap"></i>{{ r.role?.department?.name }}</span>
+                    } @if (r.branch) {
+                    <span class="opacity-40">·</span><span class="inline-flex items-center gap-1.5" title="Branch"><i class="pi pi-building"></i>{{ r.branch?.name }}</span>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <!-- Hidden file input for the photo -->
+            <input type="file" #fileInput class="hidden" accept="image/png, image/jpeg, image/jpg, image/webp" (change)="onFileSelected($event)" />
+        </div>
+    </section>
+
+    <!-- ═════════ Body ═════════ -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+        <!-- Main: tabs -->
+        <section class="xl:col-span-2 card !mb-0 !px-3 md:!px-5">
+            <p-tabs value="0" [scrollable]="true">
+                <p-tablist>
+                    <p-tab value="0"><i class="pi pi-user mr-2"></i>Basic info</p-tab>
+                    <p-tab value="1"><i class="pi pi-id-card mr-2"></i>Personal info</p-tab>
+                    <p-tab value="2"><i class="pi pi-graduation-cap mr-2"></i>Education</p-tab>
+                    <p-tab value="3"><i class="pi pi-briefcase mr-2"></i>Job experience</p-tab>
+                    <p-tab value="4"><i class="pi pi-wallet mr-2"></i>Payslips</p-tab>
+                    <p-tab value="5"><i class="pi pi-sign-out mr-2"></i>Resignation</p-tab>
+                </p-tablist>
+                <p-tabpanels>
+                    <!-- Basic info -->
+                    <p-tabpanel value="0">
+                        <div class="py-4 flex flex-col gap-5">
+                            <p class="m-0 text-sm text-muted-color">
+                                <i class="pi pi-info-circle mr-2 text-primary"></i>The core details on the account. @if (canEdit) { Change what is needed and press <strong>Save changes</strong>. } @else { You can view these but not edit them. }
+                            </p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="flex flex-col gap-2 md:col-span-2">
+                                    <label for="name" class="font-medium">Full name</label>
+                                    <p-iconfield>
+                                        <p-inputicon class="pi pi-user" />
+                                        <input pInputText id="name" type="text" [(ngModel)]="profileData.name" [disabled]="!canEdit" class="w-full" />
+                                    </p-iconfield>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <label for="dob" class="font-medium"><i class="pi pi-gift text-muted-color mr-2"></i>Date of birth</label>
+                                    <p-datepicker id="dob" [(ngModel)]="profileData.dob" [disabled]="!canEdit" dateFormat="dd/mm/yy" [showIcon]="true" placeholder="Select date" styleClass="w-full" class="w-full fluid"></p-datepicker>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <label for="joiningDate" class="font-medium"><i class="pi pi-calendar text-muted-color mr-2"></i>Joining date</label>
+                                    <p-datepicker id="joiningDate" [(ngModel)]="profileData.joiningDate" [disabled]="!canEdit" dateFormat="dd/mm/yy" [showIcon]="true" placeholder="Select date" styleClass="w-full" class="w-full fluid"></p-datepicker>
+                                    <small class="text-muted-color">Leave and service length are worked out from this date.</small>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <label for="altPhone" class="font-medium">Alternative phone</label>
+                                    <p-iconfield>
+                                        <p-inputicon class="pi pi-mobile" />
+                                        <input pInputText id="altPhone" type="text" [(ngModel)]="profileData.alternativePhone" [disabled]="!canEdit" placeholder="+880…" class="w-full" />
+                                    </p-iconfield>
+                                    <small class="text-muted-color">Someone to reach if the main phone is off.</small>
+                                </div>
+
+                                <div class="flex flex-col gap-2">
+                                    <label for="address" class="font-medium">Address</label>
+                                    <p-iconfield>
+                                        <p-inputicon class="pi pi-map-marker" />
+                                        <input pInputText id="address" type="text" [(ngModel)]="profileData.address" [disabled]="!canEdit" placeholder="House, road, area, city" class="w-full" />
+                                    </p-iconfield>
+                                </div>
+                            </div>
+
+                            @if (canEdit) {
+                            <div class="flex justify-end">
+                                <p-button label="Save changes" icon="pi pi-check" [loading]="isLoading" (onClick)="saveProfile()" severity="success" styleClass="w-full sm:w-auto"></p-button>
+                            </div>
+                            }
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- Personal info -->
+                    <p-tabpanel value="1">
+                        <div class="py-4 flex flex-col gap-4">
+                            <p class="m-0 text-sm text-muted-color"><i class="pi pi-info-circle mr-2 text-primary"></i>Identity, family and emergency contacts. These are kept private and used by HR only.</p>
+                            <app-personal-info-form [userId]="targetUserId" [canEdit]="canEdit"></app-personal-info-form>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- Education -->
+                    <p-tabpanel value="2">
+                        <div class="py-4 flex flex-col gap-4">
+                            <p class="m-0 text-sm text-muted-color"><i class="pi pi-info-circle mr-2 text-primary"></i>Schools, colleges and universities attended, newest first. Add a certificate where you have one.</p>
+                            <app-education-list [userId]="targetUserId" [canEdit]="canEdit"></app-education-list>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- Job experience -->
+                    <p-tabpanel value="3">
+                        <div class="py-4 flex flex-col gap-4">
+                            <p class="m-0 text-sm text-muted-color"><i class="pi pi-info-circle mr-2 text-primary"></i>Previous jobs. HR can mark an entry as verified once the details have been checked.</p>
+                            <app-job-experience-list [userId]="targetUserId" [canEdit]="canEdit" [canVerify]="isAdminOrHR"></app-job-experience-list>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- Payslips -->
+                    <p-tabpanel value="4">
+                        <div class="py-4 flex flex-col gap-4">
+                            <p class="m-0 text-sm text-muted-color"><i class="pi pi-info-circle mr-2 text-primary"></i>Monthly payslips. Open one to see the breakdown or download the PDF.</p>
+                            <app-my-payslip-list [userId]="targetUserId"></app-my-payslip-list>
+                        </div>
+                    </p-tabpanel>
+
+                    <!-- Resignation -->
+                    <p-tabpanel value="5">
+                        <div class="py-4 flex flex-col gap-4">
+                            <p class="m-0 text-sm text-muted-color"><i class="pi pi-info-circle mr-2 text-primary"></i>Submit or track a resignation. It goes to HR for approval, and the last working day is set when it is approved.</p>
+                            <app-resignation-apply [userId]="targetUserId" [canEdit]="canEdit"></app-resignation-apply>
+                        </div>
+                    </p-tabpanel>
+                </p-tabpanels>
+            </p-tabs>
+        </section>
+
+        <!-- Side panel -->
+        <aside class="flex flex-col gap-5 xl:sticky xl:top-4">
+            <!-- Quick facts -->
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-id-card text-primary"></i> At a glance</h2>
+                <dl class="m-0 flex flex-col gap-3 text-sm">
+                    @if (profileData.employeeId) {
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-hashtag mr-2"></i>Employee ID</dt>
+                        <dd class="m-0 font-medium text-right">{{ profileData.employeeId }}</dd>
+                    </div>
+                    }
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-calendar mr-2"></i>Joined</dt>
+                        <dd class="m-0 font-medium text-right">
+                            @if (profileData.joiningDate) { {{ profileData.joiningDate | date: 'd MMM y' }}
+                            <span class="block text-xs font-normal text-muted-color">{{ tenureText }}</span>
+                            } @else {
+                            <span class="text-muted-color">Not set</span>
+                            }
+                        </dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-gift mr-2"></i>Date of birth</dt>
+                        <dd class="m-0 font-medium text-right">
+                            @if (profileData.dob) { {{ profileData.dob | date: 'd MMM y' }}
+                            <span class="block text-xs font-normal text-muted-color">{{ ageText }}</span>
+                            } @else {
+                            <span class="text-muted-color">Not set</span>
+                            }
+                        </dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-envelope mr-2"></i>Email</dt>
+                        <dd class="m-0 font-medium text-right break-all">{{ profileData.email || '—' }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-phone mr-2"></i>Phone</dt>
+                        <dd class="m-0 font-medium text-right">{{ profileData.phone || '—' }}</dd>
+                    </div>
+                    @if (profileData.alternativePhone) {
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-mobile mr-2"></i>Alt. phone</dt>
+                        <dd class="m-0 font-medium text-right">{{ profileData.alternativePhone }}</dd>
+                    </div>
+                    } @if (profileData.address) {
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-muted-color"><i class="pi pi-map-marker mr-2"></i>Address</dt>
+                        <dd class="m-0 font-medium text-right">{{ profileData.address }}</dd>
+                    </div>
+                    }
+                </dl>
+            </section>
+
+            <!-- Roles -->
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-shield text-primary"></i> Roles &amp; branches</h2>
+                @if (userRoles && userRoles.length > 0) {
+                <ul class="list-none m-0 p-0 flex flex-col gap-3">
+                    @for (r of userRoles; track $index) {
+                    <li class="rounded-lg border border-surface-200 dark:border-surface-700 px-3 py-2">
+                        <p class="m-0 font-medium text-sm">{{ r.role?.name }}</p>
+                        <p class="m-0 mt-0.5 text-xs text-muted-color flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                            @if (r.role?.department) {
+                            <span class="inline-flex items-center gap-1"><i class="pi pi-sitemap"></i>{{ r.role?.department?.name }}</span>
+                            } @if (r.branch) {
+                            <span class="inline-flex items-center gap-1"><i class="pi pi-building"></i>{{ r.branch?.name }}</span>
+                            }
+                        </p>
+                    </li>
+                    }
+                </ul>
+                } @else {
+                <p class="m-0 text-sm text-muted-color">No role assigned yet.</p>
+                }
+                <p class="m-0 mt-3 text-xs text-muted-color">Roles decide which menus and actions the employee can use. {{ isAdminOrHR ? 'Change them from Employee Overview → ⋮ → Add role.' : 'Ask HR if something looks wrong.' }}</p>
+            </section>
+
+            <!-- Instructions -->
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-lightbulb text-primary"></i> How to use this page</h2>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3 text-sm">
+                    <li class="flex gap-3">
+                        <i class="pi pi-user text-primary mt-0.5"></i><span><strong>Basic info</strong> and <strong>Personal info</strong> hold the details HR needs. Save each tab separately.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-graduation-cap text-primary mt-0.5"></i><span><strong>Education</strong> and <strong>Job experience</strong> build the employee's CV.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-file-pdf text-primary mt-0.5"></i><span><strong>Download CV</strong> at the top makes a ready PDF from everything on this page.</span>
+                    </li>
+                    @if (isOwnProfile) {
+                    <li class="flex gap-3">
+                        <i class="pi pi-camera text-primary mt-0.5"></i><span>Hover your photo and click it to <strong>change your picture</strong>.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-lock text-primary mt-0.5"></i><span>Use <strong>Change password</strong> at the top to update your password.</span>
+                    </li>
+                    } @else {
+                    <li class="flex gap-3">
+                        <i class="pi pi-verified text-primary mt-0.5"></i><span>Press <strong>Verify profile</strong> once you have checked the details; a verified badge then shows on their photo.</span>
+                    </li>
+                    }
+                </ul>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<!-- Password Change Dialog -->
+<p-dialog header="Change Password" [(visible)]="showPasswordDialog" [modal]="true" [dismissableMask]="true" [style]="{ width: '90vw', maxWidth: '900px' }" [breakpoints]="{ '768px': '95vw' }">
+    <app-change-password></app-change-password>
+</p-dialog>

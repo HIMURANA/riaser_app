@@ -1,0 +1,11 @@
+{
+  "/media-proxy": {
+    "target": "https://propertyindexbd.com:8088",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/media-proxy": ""
+    },
+    "logLevel": "warn"
+  }
+}

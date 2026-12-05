@@ -1,0 +1,279 @@
+// Employee cell — mirrors the "Daily Attendance" widget's employee-cell styling
+// (attendance-sheet-widget.scss) so both screens read as one system.
+
+.employee-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.emp-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--surface-border, #e8eaf0);
+  display: block;
+}
+
+.emp-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.emp-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-color, #1e293b);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emp-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+
+  i { font-size: 9px; }
+
+  &.id-chip   { background: rgba(99,102,241,0.1); color: #6366f1; }
+  &.role-chip { background: rgba(148,163,184,0.15); color: #475569; }
+}
+
+.emp-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-color-secondary, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  i { font-size: 10px; color: #a5b4fc; flex-shrink: 0; }
+  .loc-sep { opacity: 0.5; }
+}
+
+// Stat pills & search — mirrors the "Daily Attendance" widget (attendance-sheet-widget.scss)
+// so both screens read as one system.
+
+.stat-pills {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  flex: 1;
+  min-width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--surface-border, #e8eaf0);
+  background: var(--surface-section, #f8fafc);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  outline: none;
+
+  &:hover {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.05);
+    transform: translateY(-1px);
+  }
+
+  &.active {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.1);
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.18);
+
+    .pill-val { color: #6366f1; }
+  }
+}
+
+.pill-icon {
+  font-size: 14px;
+  &.all-icon       i { color: #6366f1; }
+  &.draft-icon     i { color: #f59e0b; }
+  &.finalized-icon i { color: #22c55e; }
+}
+
+.pill-val {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-color, #1e293b);
+  line-height: 1;
+}
+
+.pill-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-color-secondary, #94a3b8);
+  letter-spacing: 0.03em;
+}
+
+/* ── Search ── */
+.att-search-bar {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.search-icon-wrap {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-color-secondary, #94a3b8);
+  pointer-events: none;
+  font-size: 13px;
+}
+
+.att-search-input {
+  width: 100%;
+  padding: 9px 14px 9px 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--surface-border, #e8eaf0);
+  background: var(--surface-ground, #f8fafc);
+  font-size: 13px;
+  color: var(--text-color, #1e293b);
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  box-sizing: border-box;
+
+  &::placeholder { color: var(--text-color-secondary, #b0bac7); }
+  &:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    background: var(--surface-card, #fff);
+  }
+}
+
+/* ── Data card wrapping the table (search bar sits above it) ── */
+.payroll-data-card {
+  background: var(--surface-card, #fff);
+  border: 1px solid var(--surface-border, #e8eaf0);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Fixed totals footer — p-table's [scrollable] keeps this pinned while the body scrolls. */
+.payroll-totals-row td {
+  background: var(--surface-section, #f8fafc);
+  border-top: 2px solid var(--surface-border, #e2e8f0);
+}
+
+/* ── Filter bar ── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Period (Month/Year) — visually highlighted since it's the primary driver of what gets generated. */
+.period-group {
+  padding: 6px 12px 6px 10px;
+  border-radius: 12px;
+  background: rgba(99, 102, 241, 0.07);
+  border: 1.5px solid rgba(99, 102, 241, 0.25);
+  transition: border-color 0.18s, background 0.18s;
+
+  &.period-invalid {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.35);
+
+    .period-icon { color: #f59e0b; }
+  }
+}
+
+.period-icon {
+  font-size: 15px;
+  color: #6366f1;
+  flex-shrink: 0;
+}
+
+.filter-month {
+  width: 150px;
+}
+
+.filter-year {
+  width: 100px;
+  
+  ::ng-deep .p-inputnumber,
+  ::ng-deep .p-inputnumber-input {
+    width: 100%;
+  }
+}
+
+.scope-group {
+  gap: 10px;
+}
+
+.filter-scope {
+  width: 224px;
+}
+
+.generate-btn {
+  margin-left: auto;
+}
+
+@media (max-width: 767px) {
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-group,
+  .period-group,
+  .scope-group {
+    width: 100%;
+  }
+
+  .filter-month,
+  .filter-year,
+  .filter-scope {
+    width: 0;
+    flex: 1 1 0;
+  }
+
+  .generate-btn {
+    margin-left: 0;
+    width: 100%;
+
+    ::ng-deep .p-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

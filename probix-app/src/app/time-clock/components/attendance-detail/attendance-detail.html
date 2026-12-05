@@ -1,0 +1,444 @@
+<p-toast position="top-right" />
+
+<div class="att-detail-page">
+    <!-- ═══════════════════ TOP BAR ═══════════════════ -->
+    <div class="top-bar">
+        <button class="back-btn" (click)="goBack()">
+            <i class="pi pi-arrow-left"></i>
+            <span>Dashboard</span>
+        </button>
+
+        <div class="year-picker">
+            <label class="year-label"><i class="pi pi-calendar"></i> Year</label>
+            <p-select [options]="yearOptions" [ngModel]="selectedYear()" (ngModelChange)="onYearChange($event)" optionLabel="label" optionValue="value" styleClass="year-select" [style]="{'min-width':'110px'}" />
+        </div>
+    </div>
+
+    <!-- ═══════════════════ EMPLOYEE HERO ═══════════════════ -->
+    <div class="employee-hero">
+        <div class="hero-glow"></div>
+        <div class="hero-content">
+            <div class="hero-avatar-wrap">
+                <img [src]="avatar" [alt]="user?.name" class="hero-avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&background=6366f1&color=fff'" />
+                <span
+                    class="hero-status-dot"
+                    [class.dot-present]="currentStatus() === 'present'"
+                    [class.dot-late]="currentStatus() === 'late'"
+                    [class.dot-absent]="currentStatus() === 'absent'"
+                    [class.dot-on-way]="currentStatus() === 'on-the-way'"
+                ></span>
+                <div class="hero-avatar-ring"></div>
+            </div>
+            <div class="hero-info">
+                <h1 class="hero-name">{{ user?.name ?? 'Employee' }}</h1>
+                <div class="hero-meta">
+                    @if (user?.employeeId) {
+                    <span class="hero-chip id-chip"> <i class="pi pi-id-card"></i> {{ user.employeeId }} </span>
+                    }
+                    <span class="hero-chip role-chip"> <i class="pi pi-briefcase"></i> {{ designation }} </span>
+                    <span class="hero-chip dept-chip"> <i class="pi pi-sitemap"></i> {{ department }} </span>
+                    <span class="hero-chip branch-chip"> <i class="pi pi-building"></i> {{ branch }} </span>
+                </div>
+            </div>
+
+            <!-- Year summary pills -->
+            <div class="hero-year-stats">
+                <div class="ys-pill green">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'present' }}</span>
+                    <span class="ys-lbl">On Time</span>
+                </div>
+                <div class="ys-pill amber">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'late' }}</span>
+                    <span class="ys-lbl">Late</span>
+                </div>
+                <div class="ys-pill blue">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'earlyIn' }}</span>
+                    <span class="ys-lbl">Early In</span>
+                </div>
+                <div class="ys-pill amber">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'earlyExit' }}</span>
+                    <span class="ys-lbl">Early Exit</span>
+                </div>
+                <div class="ys-pill green">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'lateExit' }}</span>
+                    <span class="ys-lbl">Late Exit</span>
+                </div>
+                <div class="ys-pill red">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'absent' }}</span>
+                    <span class="ys-lbl">Absent</span>
+                </div>
+                <div class="ys-pill indigo">
+                    <span class="ys-num">{{ monthlySummaries() | yearTotal: 'leave' }}</span>
+                    <span class="ys-lbl">On Leave</span>
+                </div>
+                <div class="ys-pill blue">
+                    <span class="ys-num">{{ formatHours(monthlySummaries() | yearTotalMin) }}</span>
+                    <span class="ys-lbl">Total hrs</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ MONTH TABS ═══════════════════ -->
+    <div class="month-tabs-wrap">
+        <div class="month-tabs">
+            @for (m of months; track $index) { @if (selectedYear() !== appLiveYear || $index >= appLiveMonthIndex) {
+            <button class="month-tab" [class.active]="activeMonthIdx() === $index" [class.has-data]="monthlySummaries()[$index].present + monthlySummaries()[$index].late > 0" (click)="setMonth($index)">
+                <span class="tab-name">{{ m.slice(0, 3) }}</span>
+                @if (monthlySummaries()[$index].present + monthlySummaries()[$index].late > 0) {
+                <span class="tab-dot"></span>
+                }
+            </button>
+            } }
+        </div>
+    </div>
+
+    <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+    <div class="main-content">
+        <!-- ── LEFT: Calendar ── -->
+        <div class="calendar-panel">
+            <!-- Month header -->
+            <div class="cal-header">
+                <div class="cal-month-title">{{ months[activeMonthIdx()] }} {{ selectedYear() }}</div>
+                <div class="cal-legend">
+                    <span class="leg-item"><span class="leg-dot l-present"></span>On Time</span>
+                    <span class="leg-item"><span class="leg-dot l-late"></span>Late</span>
+                    <span class="leg-item"><span class="leg-dot l-absent"></span>Absent</span>
+                    <span class="leg-item"><span class="leg-dot l-leave"></span>On Leave</span>
+                    <span class="leg-item"><span class="leg-dot l-holiday"></span>Holiday</span>
+                    <span class="leg-item"><span class="leg-dot l-off"></span>Off</span>
+                </div>
+            </div>
+
+            <!-- Loading skeleton -->
+            @if (isLoading()) {
+            <div class="cal-skeleton">
+                @for (i of [1,2,3,4,5,6,7]; track i) {
+                <p-skeleton height="72px" borderRadius="12px" />
+                }
+            </div>
+            }
+
+            <!-- Calendar grid -->
+            @if (!isLoading()) {
+            <!-- Weekday labels -->
+            <div class="day-labels">
+                @for (lbl of weekDayLabels; track lbl) {
+                <div class="day-lbl">{{ lbl }}</div>
+                }
+            </div>
+
+            <div class="cal-grid">
+                @for (cell of calendarGrid(); track trackByDay($index, cell)) { @if (cell === null) {
+                <div class="cal-cell blank"></div>
+                } @else {
+                <div class="cal-cell {{ dayClass(cell) }}" [class.today]="cell.isToday" [pTooltip]="tooltipFor(cell)" tooltipPosition="top">
+                    <span class="cell-day-num">{{ cell.dayNum }}</span>
+
+                    @if (cell.status === 'present' || cell.status === 'late' || isWorkedOff(cell)) {
+                    <div class="cell-time-stack">
+                        @for (entry of getTimeEntries(cell); track entry.label) {
+                        <div class="cell-time-item" [class]="entry.type">
+                            <i class="pi" [class]="entry.icon"></i>
+                            <span>{{ entry.label }}</span>
+                        </div>
+                        }
+                        @if (cell.inLat != null && cell.inLng != null) {
+                        <a class="cell-map-link" [href]="mapsLink(cell.inLat, cell.inLng)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" pTooltip="Punch-in location"><i class="pi pi-map-marker"></i> In</a>
+                        }
+                        @if (cell.outLat != null && cell.outLng != null) {
+                        <a class="cell-map-link" [href]="mapsLink(cell.outLat, cell.outLng)" target="_blank" rel="noopener" (click)="$event.stopPropagation()" pTooltip="Punch-out location"><i class="pi pi-map-marker"></i> Out</a>
+                        }
+                    </div>
+                    } @if (cell.isOnBreak) {
+                    <span class="cell-break-badge" title="On Break">
+                        <i class="pi pi-pause"></i>
+                    </span>
+                    } @if (cell.status === 'leave') {
+                    <div class="cell-leave-badge">
+                        <i class="pi pi-calendar-minus"></i>
+                    </div>
+                    } @if (cell.isToday) {
+                    <span class="today-ring"></span>
+                    }
+                </div>
+                } }
+            </div>
+            }
+        </div>
+
+        <!-- ── RIGHT: Summary Panel ── -->
+        <div class="summary-panel">
+            <!-- Monthly summary title -->
+            <div class="summary-title">
+                <i class="pi pi-chart-bar"></i>
+                {{ months[activeMonthIdx()] }} Summary
+            </div>
+
+            @if (isLoading()) { @for (i of [1,2,3,4,5]; track i) {
+            <div class="summary-card-skeleton">
+                <p-skeleton height="80px" borderRadius="14px" />
+            </div>
+            } } @if (!isLoading()) {
+            <!-- Stat cards -->
+            <div class="stat-cards">
+                <div class="stat-card sc-green">
+                    <div class="sc-icon"><i class="pi pi-check-circle"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().present }}</div>
+                        <div class="sc-lbl">On Time Days</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-amber">
+                    <div class="sc-icon"><i class="pi pi-clock"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().late }}</div>
+                        <div class="sc-lbl">Late Days</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-blue">
+                    <div class="sc-icon"><i class="pi pi-arrow-down-left"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().earlyIn }}</div>
+                        <div class="sc-lbl">Early In</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-amber">
+                    <div class="sc-icon"><i class="pi pi-sign-out"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().earlyExit }}</div>
+                        <div class="sc-lbl">Early Exit</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-green">
+                    <div class="sc-icon"><i class="pi pi-arrow-up-right"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().lateExit }}</div>
+                        <div class="sc-lbl">Late Exit</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-red">
+                    <div class="sc-icon"><i class="pi pi-times-circle"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().absent }}</div>
+                        <div class="sc-lbl">Absent Days</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-indigo">
+                    <div class="sc-icon"><i class="pi pi-calendar-minus"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().leave }}</div>
+                        <div class="sc-lbl">On Leave</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-blue">
+                    <div class="sc-icon"><i class="pi pi-calendar-times"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().offDays }}</div>
+                        <div class="sc-lbl">Off Days</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-orange" pTooltip="Roster duty: off days and holidays worked (punched in)" tooltipPosition="top">
+                    <div class="sc-icon"><i class="pi pi-briefcase"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().dayOffWork }}</div>
+                        <div class="sc-lbl">Roster Duty@if (activeMonthSummary().dayOffMinutes > 0) {<span> · {{ formatHours(activeMonthSummary().dayOffMinutes) }}</span>}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-purple">
+                    <div class="sc-icon"><i class="pi pi-sun"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ activeMonthSummary().holiday }}</div>
+                        <div class="sc-lbl">Holidays</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-violet">
+                    <div class="sc-icon"><i class="pi pi-stopwatch"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ formatHours(activeMonthSummary().totalMinutes) }}</div>
+                        <div class="sc-lbl">Total Hours</div>
+                    </div>
+                </div>
+
+                <div class="stat-card sc-indigo">
+                    <div class="sc-icon"><i class="pi pi-sign-in"></i></div>
+                    <div class="sc-body">
+                        <div class="sc-num">{{ formatMinToTime(activeMonthSummary().avgPunchInMinutes) }}</div>
+                        <div class="sc-lbl">Avg Punch-in</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance rate bar -->
+            <div class="rate-section">
+                <div class="rate-header">
+                    <span>Attendance Rate</span>
+                    <span class="rate-pct">
+                        {{ activeMonthSummary().present + activeMonthSummary().late > 0 ? ((activeMonthSummary().present + activeMonthSummary().late) / (activeMonthSummary().present + activeMonthSummary().late + activeMonthSummary().absent) * 100 |
+                        number:'1.0-0') : 0 }}%
+                    </span>
+                </div>
+                <div class="rate-bar-wrap">
+                    <div
+                        class="rate-bar present-bar"
+                        [style.width.%]="activeMonthSummary().present + activeMonthSummary().late + activeMonthSummary().absent > 0
+                   ? (activeMonthSummary().present /
+                      (activeMonthSummary().present + activeMonthSummary().late + activeMonthSummary().absent) * 100)
+                   : 0"
+                    ></div>
+                    <div
+                        class="rate-bar late-bar"
+                        [style.width.%]="activeMonthSummary().present + activeMonthSummary().late + activeMonthSummary().absent > 0
+                   ? (activeMonthSummary().late /
+                      (activeMonthSummary().present + activeMonthSummary().late + activeMonthSummary().absent) * 100)
+                   : 0"
+                    ></div>
+                </div>
+                <div class="rate-legend">
+                    <span><span class="rl-dot green"></span>On Time</span>
+                    <span><span class="rl-dot amber"></span>Late</span>
+                    <span><span class="rl-dot red"></span>Absent</span>
+                </div>
+            </div>
+
+            <!-- Daily log list -->
+            <div class="daily-log">
+                <div class="log-title"><i class="pi pi-list"></i> Daily Log</div>
+                <div class="log-list">
+                    @for (day of activeDays(); track day.dayNum) { @if (!day.isFuture && !day.isBeforeLive && (!day.isOffDay || day.punchIn || canEditDay(day))) {
+                    <div class="log-row" [class.log-worked]="isWorkedOff(day)" [class.log-absent]="day.status === 'absent'" [class.log-edited]="day.isEdited">
+                        <div class="log-date">
+                            <span class="log-day-num">{{ day.dayNum }}</span>
+                            <span class="log-day-name">{{ weekDayLabels[day.dayOfWeek] }}</span>
+                        </div>
+                        <div class="log-times">
+                            @if (day.punchIn) {
+                            <span class="log-in"><i class="pi pi-sign-in"></i> {{ formatTime(day.punchIn) }}
+                                @if (day.inLat != null && day.inLng != null) {
+                                <a class="log-map-link" [href]="mapsLink(day.inLat, day.inLng)" target="_blank" rel="noopener" pTooltip="Punch-in location — open in Google Maps"><i class="pi pi-map-marker"></i></a>
+                                }
+                            </span>
+                            @if (day.punchOut) {
+                            <span class="log-out"><i class="pi pi-sign-out"></i> {{ formatTime(day.punchOut) }}
+                                @if (day.outLat != null && day.outLng != null) {
+                                <a class="log-map-link" [href]="mapsLink(day.outLat, day.outLng)" target="_blank" rel="noopener" pTooltip="Punch-out location — open in Google Maps"><i class="pi pi-map-marker"></i></a>
+                                }
+                            </span>
+                            } } @else if (day.status === 'leave') {
+                            <span class="log-leave-lbl">On Leave</span>
+                            } @else if (day.status === 'holiday') {
+                            <span class="log-holiday-lbl">{{ day.holidayName || 'Holiday' }}</span>
+                            } @else if (day.isOffDay) {
+                            <span class="log-offday-lbl">Off day</span>
+                            } @else {
+                            <span class="log-absent-lbl">Absent</span>
+                            }
+                        </div>
+                        <div class="log-status">
+                            @if (day.isEdited) {
+                            <span class="ls-edited-flag" pTooltip="Edited by {{ usersStore.users() | userName: day.editedBy }} — click to view history" tabindex="0" (click)="viewHistory(day)" (keyup.enter)="viewHistory(day)">
+                                <i class="pi pi-exclamation-triangle"></i>
+                            </span>
+                            } @if (day.punchIn && (day.isOffDay || day.status === 'holiday')) {
+                            <span class="ls-badge ls-holiday" pTooltip="Roster duty"><i class="pi pi-briefcase"></i></span>
+                            } @else if (day.status === 'present') {
+                            <span class="ls-badge ls-present"><i class="pi pi-check"></i></span>
+                            } @else if (day.status === 'late') {
+                            <span class="ls-badge ls-late"><i class="pi pi-exclamation-triangle"></i></span>
+                            } @else if (day.status === 'leave') {
+                            <span class="ls-badge ls-leave"><i class="pi pi-calendar-minus"></i></span>
+                            } @else if (day.status === 'holiday') {
+                            <span class="ls-badge ls-holiday"><i class="pi pi-sun"></i></span>
+                            } @else if (day.isOffDay) {
+                            <span class="ls-badge ls-offday"><i class="pi pi-moon"></i></span>
+                            } @else {
+                            <span class="ls-badge ls-absent"><i class="pi pi-minus"></i></span>
+                            } @if (day.isEarlyIn) {
+                            <span class="ls-badge ls-early-in" pTooltip="Early In — arrived before office start time"><i class="pi pi-arrow-down-left"></i></span>
+                            } @if (day.isEarlyExit) {
+                            <span class="ls-badge ls-early-exit" pTooltip="Early Exit — left before office end time"><i class="pi pi-sign-out"></i></span>
+                            } @if (day.isLateExit) {
+                            <span class="ls-badge ls-late-exit" pTooltip="Late Exit — stayed past office end time"><i class="pi pi-arrow-up-right"></i></span>
+                            } @if (canEditDay(day)) {
+                            <button type="button" class="log-edit-btn" pTooltip="Edit punch times" (click)="openEditDialog(day)">
+                                <i class="pi pi-pencil"></i>
+                            </button>
+                            }
+                        </div>
+                    </div>
+                    } }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════ EDIT ATTENDANCE DIALOG ═══════════════════ -->
+<p-dialog [visible]="editDialogVisible()" (visibleChange)="editDialogVisible.set($event)" [modal]="true" [draggable]="false" [resizable]="false" styleClass="att-edit-dialog" [style]="{ width: '420px' }">
+    <ng-template pTemplate="header">
+        <div class="ed-dialog-header">
+            <i class="pi pi-pencil"></i>
+            <span>Edit Attendance — {{ editingDay()?.date | date: 'EEE, d MMM y' }}</span>
+        </div>
+    </ng-template>
+
+    <div class="ed-form">
+        @if (editingOffDay()) {
+        <p class="ed-offday-note"><i class="pi pi-briefcase"></i> {{ editingDay()?.holidayName || 'Weekly off day' }}: hours recorded here count as roster duty and can earn Roster leave.</p>
+        }
+        <div class="ed-field">
+            <label class="ed-label">Punch In</label>
+            <p-datepicker [ngModel]="editClockIn()" (ngModelChange)="editClockIn.set($event)" [timeOnly]="true" hourFormat="12" [fluid]="true" placeholder="No punch-in" appendTo="body"></p-datepicker>
+        </div>
+        <div class="ed-field">
+            <label class="ed-label">Punch Out</label>
+            <p-datepicker [ngModel]="editClockOut()" (ngModelChange)="editClockOut.set($event)" [timeOnly]="true" hourFormat="12" [fluid]="true" placeholder="No punch-out" appendTo="body"></p-datepicker>
+        </div>
+        <div class="ed-field">
+            <label class="ed-label">Reason <span class="ed-required">*</span></label>
+            <textarea pTextarea [ngModel]="editReason()" (ngModelChange)="editReason.set($event)" [rows]="2" class="w-full" placeholder="Why is this being corrected?"></textarea>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="ed-dialog-footer">
+            <button pButton label="Cancel" icon="pi pi-times" severity="secondary" [outlined]="true" (click)="editDialogVisible.set(false)"></button>
+            <button pButton [label]="isSavingEdit() ? 'Saving…' : 'Save'" icon="pi pi-check" [loading]="isSavingEdit()" [disabled]="!editReason().trim()" (click)="saveEdit()"></button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- ═══════════════════ EDIT HISTORY DIALOG ═══════════════════ -->
+<p-dialog [visible]="historyDialogVisible()" (visibleChange)="historyDialogVisible.set($event)" [modal]="true" [draggable]="false" [resizable]="false" styleClass="att-history-dialog" [style]="{ width: '460px' }" header="Edit History">
+    @if (isLoadingHistory()) {
+    <p-skeleton height="4rem" styleClass="mb-2"></p-skeleton>
+    <p-skeleton height="4rem"></p-skeleton>
+    } @else if (editHistory().length === 0) {
+    <p class="eh-empty">No edits recorded.</p>
+    } @else { @for (entry of editHistory(); track entry.id) {
+    <div class="eh-entry">
+        <div class="eh-meta">
+            <span class="eh-editor"><i class="pi pi-user"></i> {{ usersStore.users() | userName: entry.createdBy }}</span>
+            <span class="eh-time">{{ entry.createdAt | date: 'd MMM y, h:mm a' }}</span>
+        </div>
+        <div class="eh-diff">
+            <span>In: {{ entry.oldClockStartTime ? (entry.oldClockStartTime | date: 'shortTime') : '—' }} → {{ entry.newClockStartTime ? (entry.newClockStartTime | date: 'shortTime') : '—' }}</span>
+            <span>Out: {{ entry.oldClockEndTime ? (entry.oldClockEndTime | date: 'shortTime') : '—' }} → {{ entry.newClockEndTime ? (entry.newClockEndTime | date: 'shortTime') : '—' }}</span>
+        </div>
+        @if (entry.reason) {
+        <div class="eh-reason">"{{ entry.reason }}"</div>
+        }
+    </div>
+    } }
+</p-dialog>

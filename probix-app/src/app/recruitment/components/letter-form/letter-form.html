@@ -1,0 +1,91 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5 max-w-4xl mx-auto">
+    <div class="flex items-start gap-3">
+        <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" ariaLabel="Back" (onClick)="cancel()"></p-button>
+        <div class="min-w-0">
+            <h1 class="text-2xl font-semibold m-0">{{ isEdit() ? 'Edit' : 'New' }} {{ typeLabel[type()].toLowerCase() }}</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">For <strong>{{ candidateName() || '…' }}</strong>. It is saved as a draft — nothing is sent until you choose to.</p>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="card !mb-0 flex flex-col gap-3"><p-skeleton height="2.5rem"></p-skeleton><p-skeleton height="2.5rem"></p-skeleton><p-skeleton height="10rem"></p-skeleton></div>
+    } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-5">
+        <section class="card !mb-0 flex flex-col gap-4">
+            <h2 class="text-lg font-semibold m-0 flex items-center gap-2"><i class="pi pi-briefcase text-primary"></i> Terms</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="designation" class="font-medium">Designation <span class="text-red-500">*</span></label>
+                    <input pInputText id="designation" formControlName="designation" class="w-full" />
+                    @if (showError('designation')) {
+                    <small class="text-red-500">Designation is required.</small>
+                    }
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="department" class="font-medium">Department</label>
+                    <input pInputText id="department" formControlName="department" class="w-full" />
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="salary" class="font-medium">Monthly gross salary (BDT) <span class="text-red-500">*</span></label>
+                    <p-inputnumber inputId="salary" formControlName="salary" [min]="0" class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                    @if (showError('salary')) {
+                    <small class="text-red-500">Enter the monthly salary.</small>
+                    }
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="joining" class="font-medium">{{ type() === 'Offer' ? 'Expected joining date' : 'Joining date' }} @if (type() === 'Appointment') { <span class="text-red-500">*</span> }</label>
+                    <p-datepicker inputId="joining" formControlName="joining_date" dateFormat="dd M yy" [showIcon]="true" [showClear]="true" appendTo="body" class="w-full" styleClass="w-full"></p-datepicker>
+                    @if (showError('joining_date')) {
+                    <small class="text-red-500">Choose the joining date.</small>
+                    }
+                </div>
+                @if (type() === 'Offer') {
+                <div class="flex flex-col gap-2">
+                    <label for="valid" class="font-medium">Offer valid until <span class="text-red-500">*</span></label>
+                    <p-datepicker inputId="valid" formControlName="valid_until" [minDate]="today" dateFormat="dd M yy" [showIcon]="true" appendTo="body" class="w-full" styleClass="w-full"></p-datepicker>
+                    @if (showError('valid_until')) {
+                    <small class="text-red-500">Choose how long the offer is valid.</small>
+                    }
+                </div>
+                }
+            </div>
+        </section>
+
+        <section class="card !mb-0 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold m-0 flex items-center gap-2"><i class="pi pi-align-left text-primary"></i> Letter text</h2>
+                <p-button type="button" label="Reset to default wording" icon="pi pi-refresh" size="small" severity="secondary" [text]="true" [loading]="rendering()" (onClick)="renderBody()"></p-button>
+            </div>
+            <textarea pTextarea formControlName="body" rows="16" [autoResize]="true" class="w-full"></textarea>
+            @if (showError('body')) {
+            <small class="text-red-500">The letter text can't be empty.</small>
+            }
+            <small class="text-muted-color"
+                >Edit freely. Lines starting with "- " become bullet points in the PDF. Have your legal adviser review the standard wording. Changing the terms above doesn't change this text — use "Reset to default wording" to refresh it.</small
+            >
+        </section>
+
+        <section class="card !mb-0 flex flex-col gap-4">
+            <h2 class="text-lg font-semibold m-0 flex items-center gap-2"><i class="pi pi-pencil text-primary"></i> Signed by</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="sig-name" class="font-medium">Name</label>
+                    <input pInputText id="sig-name" formControlName="signatory_name" class="w-full" placeholder="Defaults to you" />
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="sig-title" class="font-medium">Title</label>
+                    <input pInputText id="sig-title" formControlName="signatory_title" class="w-full" placeholder="e.g. HR Manager" />
+                </div>
+            </div>
+        </section>
+
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+            <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" (onClick)="cancel()" [disabled]="saving()" styleClass="w-full sm:w-auto"></p-button>
+            <p-button type="submit" [label]="isEdit() ? 'Save changes' : 'Save draft'" icon="pi pi-save" [loading]="saving()" styleClass="w-full sm:w-auto"></p-button>
+        </div>
+    </form>
+    }
+</div>

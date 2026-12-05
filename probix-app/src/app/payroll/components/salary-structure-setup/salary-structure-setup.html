@@ -1,0 +1,112 @@
+<p-toast></p-toast>
+
+<div class="card">
+    <div class="mb-4">
+        <h5 class="m-0 font-semibold text-lg">Salary Structure</h5>
+        <p class="m-0 text-sm text-surface-500">Define how Gross Salary splits into allowance heads — once for the whole company, or customized per employee.</p>
+    </div>
+
+    <p-tabs value="default" [scrollable]="true">
+        <p-tablist>
+            <p-tab value="default"><i class="pi pi-sitemap mr-2"></i>Company Default</p-tab>
+            <p-tab value="employee"><i class="pi pi-user mr-2"></i>Employee Assignment</p-tab>
+        </p-tablist>
+        <p-tabpanels>
+            <!-- ══════════ Company Default ══════════ -->
+            <p-tabpanel value="default">
+                <div class="py-4 flex flex-col gap-4">
+                    <div class="text-sm text-surface-500">
+                        Percentages must sum to exactly 100%. This is the structure used for any employee whose salary isn't individually customized.
+                    </div>
+
+                    <form [formGroup]="defaultForm" class="flex flex-col gap-3">
+                        <div formArrayName="items" class="flex flex-col gap-3">
+                            @for (row of defaultItems.controls; track row; let i = $index) {
+                                <div [formGroupName]="i" class="grid grid-cols-1 md:grid-cols-[1fr_10rem_3rem] gap-3 items-center">
+                                    <p-select formControlName="pay_head_type_id" [options]="allowanceTypes" optionLabel="name" optionValue="id" placeholder="Allowance head" class="w-full" appendTo="body" />
+                                    <p-inputNumber formControlName="percentage" suffix="%" [min]="0" [max]="100" class="w-full" fluid />
+                                    <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeDefaultRow(i)" [disabled]="defaultItems.length <= 1" />
+                                </div>
+                            }
+                        </div>
+
+                        @if (menuStore.hasPermission(contentKeyEnum.PayrollSalaryStructure, permissionEnum.Write)) {
+                            <p-button label="Add Head" icon="pi pi-plus" [text]="true" size="small" class="self-start" (onClick)="addDefaultRow()" />
+                        }
+
+                        <div class="flex items-center justify-between border-t border-surface-200 pt-3 mt-2">
+                            <span class="font-medium" [ngClass]="getDefaultTotal() === 100 ? 'text-green-600' : 'text-red-500'"> Total: {{ getDefaultTotal() }}% </span>
+                            @if (menuStore.hasPermission(contentKeyEnum.PayrollSalaryStructure, permissionEnum.Write)) {
+                                <p-button label="Save Default Structure" icon="pi pi-check" [loading]="isSavingDefault" [disabled]="getDefaultTotal() !== 100 || defaultForm.invalid" (onClick)="saveDefaultStructure()" />
+                            }
+                        </div>
+                    </form>
+                </div>
+            </p-tabpanel>
+
+            <!-- ══════════ Employee Assignment ══════════ -->
+            <p-tabpanel value="employee">
+                <div class="py-4 flex flex-col gap-4">
+                    <div>
+                        <label class="block mb-1 text-sm font-medium">Employee</label>
+                        <p-select
+                            class="w-full md:w-96"
+                            [(ngModel)]="selectedEmployeeId"
+                            [ngModelOptions]="{ standalone: true }"
+                            [options]="userOptions()"
+                            optionLabel="label"
+                            optionValue="value"
+                            [filter]="true"
+                            appendTo="body"
+                            placeholder="Search employee…"
+                            (onChange)="onEmployeeSelected()"
+                        />
+                    </div>
+
+                    @if (selectedEmployeeId && !isLoadingEmployee) {
+                        <form [formGroup]="employeeForm" class="flex flex-col gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block mb-1 text-sm font-medium">Gross Salary *</label>
+                                    <p-inputNumber formControlName="gross_salary" mode="decimal" [minFractionDigits]="2" [min]="1" class="w-full" fluid placeholder="Enter monthly gross salary" />
+                                </div>
+                                <div>
+                                    <label class="block mb-1 text-sm font-medium">Note</label>
+                                    <input pInputText formControlName="note" class="w-full" placeholder="e.g. Annual increment" />
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-3 bg-surface-50 rounded-lg p-3">
+                                <p-toggleswitch [(ngModel)]="customizeStructure" [ngModelOptions]="{ standalone: true }" (onChange)="onCustomizeToggle($event.checked)" />
+                                <div>
+                                    <div class="text-sm font-medium">Customize structure for this employee</div>
+                                    <div class="text-xs text-surface-500">Off = uses the Company Default structure above. On = define a unique split for just this employee.</div>
+                                </div>
+                            </div>
+
+                            @if (customizeStructure) {
+                                <div class="flex flex-col gap-3">
+                                    @for (row of employeeItems.controls; track row; let i = $index) {
+                                        <div [formGroup]="$any(row)" class="grid grid-cols-1 md:grid-cols-[1fr_10rem_3rem] gap-3 items-center">
+                                            <p-select formControlName="pay_head_type_id" [options]="allowanceTypes" optionLabel="name" optionValue="id" placeholder="Allowance head" class="w-full" appendTo="body" />
+                                            <p-inputNumber formControlName="percentage" suffix="%" [min]="0" [max]="100" class="w-full" fluid />
+                                            <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeEmployeeRow(i)" [disabled]="employeeItems.length <= 1" />
+                                        </div>
+                                    }
+                                    <p-button label="Add Head" icon="pi pi-plus" [text]="true" size="small" class="self-start" (onClick)="addEmployeeRow()" />
+                                    <span class="font-medium" [ngClass]="getEmployeeTotal() === 100 ? 'text-green-600' : 'text-red-500'"> Total: {{ getEmployeeTotal() }}% </span>
+                                </div>
+                            }
+
+                            @if (menuStore.hasPermission(contentKeyEnum.PayrollSalaryStructure, permissionEnum.Write)) {
+                                <div class="flex justify-end border-t border-surface-200 pt-3">
+                                    <p-button label="Save Employee Salary" icon="pi pi-check" [loading]="isSavingEmployee" [disabled]="employeeForm.invalid || (customizeStructure && getEmployeeTotal() !== 100)" (onClick)="saveEmployeeSalary()" />
+                                </div>
+                            }
+                        </form>
+                    }
+                </div>
+            </p-tabpanel>
+        </p-tabpanels>
+    </p-tabs>
+</div>

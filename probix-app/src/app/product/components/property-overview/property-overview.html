@@ -1,0 +1,486 @@
+@if ((schedules.isLoading() && !schedules.error()) || (propertyDetails.isLoading() && propertyDetails.error())) {
+<div class="absolute inset-0 z-50 flex items-center justify-center bg-black/40">
+    <p-progress-spinner strokeWidth="8" fill="transparent" animationDuration=".5s" [style]="{ width: '60px', height: '60px' }"></p-progress-spinner>
+</div>
+} @else if ((!schedules.error() && schedules.value()?.success) || (!propertyDetails.error() && propertyDetails.value()?.success)) {
+<p-dialog [modal]="true" [closable]="false" [resizable]="false" [draggable]="false" [style]="{ 'min-width': '80vw', 'max-width': '98vw', 'max-height': '90vh' }" [(visible)]="visible">
+    <ng-template pTemplate="header">
+        <div class="flex items-center justify-between w-full">
+            <span class="font-bold text-xl">Property Overview</span>
+            @if(property.lastStatus.status == productOnboardStatus.ApproveOnboard) {
+            <p-button label="Download Brochure" icon="pi pi-file-pdf" severity="danger" size="small" [loading]="isGeneratingPdf()" (onClick)="downloadBrochure()"></p-button>
+            }
+        </div>
+    </ng-template>
+
+    <p-tabs [(value)]="activeTab">
+        <p-tablist>
+            @for (tab of tabs; track tab) {
+            <p-tab [value]="tab">{{ tab }}</p-tab>
+            }
+        </p-tablist>
+        <p-tabpanels>
+            <p-tabpanel [value]="propertyOverviewTab.ActivitiesSchedule">
+                <div class="mt-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <div class="font-semibold text-lg">Follow-ups &amp; activity</div>
+                            <div class="text-sm text-muted-color">Who planned what, what came of it, and every step the property went through.</div>
+                        </div>
+                        @if (menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                        <p-button size="small" label="Add follow-up" icon="pi pi-calendar-plus" (onClick)="onAdd()" />
+                        }
+                    </div>
+                    <app-activity-thread [followUps]="schedules.value()?.data ?? []" [activities]="threadActivities" [steps]="stepMap" [canComplete]="menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)" height="52vh" (complete)="onCompleteSchedule($event)" />
+                </div>
+            </p-tabpanel>
+
+            <p-tabpanel [value]="propertyOverviewTab.BasicInfo">
+                <div class="p-4 md:p-6 lg:p-8">
+                    <p-card class="shadow-md rounded-2xl overflow-hidden">
+                        <ng-template pTemplate="header">
+                            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                                <div class="px-7 pt-4">
+                                    <h2 class="text-2xl text-start font-semibold text-gray-800">{{ property.propertyTypeName }}</h2>
+                                    <span class="ml-1 block text-sm text-start text-emerald-600"> {{ property.cityName }}, {{ property.areaName }}, {{ property.zoneName }} </span>
+                                </div>
+                                <div class="px-7 pt-1 md:pt-4">
+                                    <p-tag [value]="purposeLabel(property.purpose.toString())" [severity]="purposeColor(property.purpose.toString())" class="text-lg"></p-tag>
+                                </div>
+                            </div>
+                        </ng-template>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 py-4">
+                            <!-- Left Column -->
+                            <div class="space-y-5">
+                                <!-- Seller & Referrer Info -->
+                                <p-card class="shadow-sm border border-gray-100">
+                                    <h3 class="text-lg font-semibold mb-3 text-gray-700">Seller Information</h3>
+                                    <div class="flex flex-col gap-1">
+                                        <p><strong>Name:</strong> {{ property.sellerName }}</p>
+                                        @if(menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                                        <p>
+                                            <strong>Phone: </strong>
+                                            <button type="button" class="text-green-600 hover:text-green-700 transition-colors" pTooltip="{{ property.sellerPhone }}" tooltipPosition="top" (click)="onCall(property.sellerPhone)">
+                                                <i class="pi pi-phone text-sm"></i>
+                                            </button>
+                                        </p>
+                                        }
+                                        <p *ngIf="property.referrerName">
+                                            <strong>Referrer:</strong> {{ property.referrerName }} {{`(${property.referrer! | optionLabel : referrerTypeOptions})`}} @if(menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                                            <button type="button" class="text-green-600 hover:text-green-700 transition-colors" pTooltip="{{ property.referrerPhone }}" tooltipPosition="top" (click)="onCall(property.referrerPhone)">
+                                                <i class="pi pi-phone text-sm"></i>
+                                            </button>
+                                            }
+                                        </p>
+                                    </div>
+                                </p-card>
+
+                                <!-- Property Overview -->
+                                <p-card class="shadow-sm border border-gray-100">
+                                    <h3 class="text-lg font-semibold mb-3 text-gray-700">Property Overview</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        <p><strong>Type:</strong> {{ property.propertyTypeName }}</p>
+                                        @if(property.purpose.toString() != purposeEnum.Land) {
+                                        <p><strong>Size:</strong> {{ property.size }} {{ property.measurementUnitId! | mouShortName}}</p>
+                                        }
+                                        <p><strong>Land Size:</strong> {{ property.landSize }} {{ property.landMouUnitId | mouShortName }}</p>
+                                        <p><strong>Facing:</strong> {{ property.facing }}</p>
+                                        <p><strong>Road Size:</strong> {{ property.roadSize }} Feet</p>
+                                        @if(property.purpose.toString() != purposeEnum.Land){
+                                        <p><strong>Address:</strong> {{ property.zoneName }}, Rd: {{ property.road }}, H: {{ property.houseNo }}</p>
+                                        } @else {
+                                        <p><strong>Address:</strong> {{ property.zoneName }}, Rd: {{ property.road }}, Plot: {{ property.houseNo }}</p>
+                                        }
+                                    </div>
+                                </p-card>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="space-y-5">
+                                <!-- Pricing Info -->
+                                <p-card class="shadow-sm border border-gray-100">
+                                    <h3 class="text-lg font-semibold mb-3 text-gray-700">Price Information</h3>
+                                    <div class="text-xl font-semibold text-green-700 mb-2">{{ property.askingPrice | currency:'BDT':'symbol-narrow':'1.0-0':'en-BD' }}</div>
+                                    <p *ngIf="property.serviceCharge" class="text-sm text-gray-600">
+                                        + Service Charge:
+                                        <span class="font-medium text-gray-800"> {{ property.serviceCharge | currency:'BDT':'symbol-narrow':'1.0-0':'en-BD' }} </span>
+                                    </p>
+                                </p-card>
+
+                                <!-- Building Info -->
+                                @if(property.purpose.toString() != purposeEnum.Land) {
+                                <p-card class="shadow-sm border border-gray-100">
+                                    <h3 class="text-lg font-semibold mb-3 text-gray-700">Building Details</h3>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        <p><strong>Storied:</strong> {{ property.buildingStoried }}</p>
+                                        <p><strong>Unit per Floor:</strong> {{ property.unitPerFloor }}</p>
+                                        <p><strong>Available Floor:</strong> {{ property.availableFloor }}</p>
+                                        <p><strong>Available Unit:</strong> {{ property.availableUnit }}</p>
+                                        <p><strong>Developer:</strong> {{ property.developerName }}</p>
+                                        <p><strong>Handover Year:</strong> {{ property.handoverYear | date:'yyyy' }}</p>
+                                    </div> </p-card
+                                >}
+                            </div>
+                        </div>
+
+                        <!-- Additional Info -->
+                        @if(property.purpose.toString() != purposeEnum.Land) {
+                        <div class="border-t mt-4 pt-4">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-4">
+                                <p><strong>Bedrooms:</strong> <i class="pi pi-building-columns text-gray-600"></i> {{ property.bedRoom }}</p>
+                                <p><strong>Bathrooms:</strong> <i class="pi pi-arrows-v text-gray-600"></i> {{ property.bathRoom }}</p>
+                                <p><strong>Balcony: </strong> <i class="pi pi-building text-gray-600"></i> {{ property.balcony }}</p>
+                                <p><strong>Parking: </strong> <i class="pi pi-car mt-1 text-gray-600"></i> {{ property.parking }}</p>
+                                <p><strong>No Of Elevator: </strong><i class="pi pi-warehouse mt-1 text-gray-600"></i> {{ property.noOfElevator }}</p>
+                                <p><strong>Servant Room:</strong> {{ property.servantRoom ? 'Yes' : 'No' }}</p>
+                                <p><strong>Titas Gas:</strong> {{ property.titasGas ? 'Yes' : 'No' }}</p>
+                                <p><strong>Electricity Backup:</strong> {{ property.electricityBackup ? 'Yes' : 'No' }}</p>
+                            </div>
+                        </div>
+                        }
+
+                        <!-- Remarks -->
+                        <div class="mt-5 border-t pt-4">
+                            <h3 class="text-lg font-semibold mb-2 text-gray-700">Remarks</h3>
+                            <p class="text-sm text-gray-600 italic" *ngIf="property.remarks; else noRemarks">"{{ property.remarks }}"</p>
+                            <ng-template #noRemarks>
+                                <p class="text-sm text-gray-400">No remarks available.</p>
+                            </ng-template>
+                        </div>
+                    </p-card>
+                </div>
+            </p-tabpanel>
+
+            <p-tabpanel [value]="propertyOverviewTab.FeaturesAminities">
+                @if(propertyDetails.value()?.data?.features) {
+                <p-card class="shadow-md rounded-2xl p-4 md:p-6 bg-surface-0">
+                    <p-accordion [multiple]="true" class="w-full">
+                        <!-- 🏡 Main Features -->
+                        <p-accordion-panel value="0">
+                            <p-accordion-header>
+                                <div class="font-semibold text-lg my-4">Main Features</div>
+                            </p-accordion-header>
+                            <p-accordion-content>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <ng-container *ngFor="let item of mainFeatures">
+                                        <div class="p-4 border border-surface-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-all h-full">
+                                            <div class="flex items-start justify-between">
+                                                <div class="flex flex-col gap-3">
+                                                    <i [class]="item.icon + ' text-emerald-600 text-xl'"></i>
+                                                    <span class="font-semibold text-gray-700">{{ item.label }}</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    @if(getFeatureValue(item.key)) {
+                                                    <p-tag class="text-xs font-bold" value="Yes" severity="success"></p-tag>
+                                                    } @else {
+                                                    <p-tag class="text-xs font-bold" value="No" severity="secondary"></p-tag>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </p-accordion-content>
+                        </p-accordion-panel>
+
+                        <!-- 🌆 Community Features -->
+                        <p-accordion-panel value="1">
+                            <p-accordion-header>
+                                <div class="font-semibold text-lg my-4">Community & Facilities</div>
+                            </p-accordion-header>
+                            <p-accordion-content>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <ng-container *ngFor="let item of communityFeatures">
+                                        <div class="p-4 border border-surface-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-all h-full">
+                                            <div class="flex items-start justify-between">
+                                                <div class="flex flex-col gap-3">
+                                                    <i [class]="item.icon + ' text-emerald-600 text-xl'"></i>
+                                                    <span class="font-semibold text-gray-700">{{ item.label }}</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    @if(getFeatureValue(item.key)) {
+                                                    <p-tag class="text-xs font-bold" value="Yes" severity="success"></p-tag>
+                                                    } @else {
+                                                    <p-tag class="text-xs font-bold" value="No" severity="secondary"></p-tag>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </p-accordion-content>
+                        </p-accordion-panel>
+
+                        <!-- 💪 Health & Recreation -->
+                        <p-accordion-panel value="2">
+                            <p-accordion-header>
+                                <div class="font-semibold text-lg my-4">Health & Recreation</div>
+                            </p-accordion-header>
+                            <p-accordion-content>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <ng-container *ngFor="let item of healthFeatures">
+                                        <div class="p-4 border border-surface-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-all h-full">
+                                            <div class="flex items-start justify-between">
+                                                <div class="flex flex-col gap-3">
+                                                    <i [class]="item.icon + ' text-emerald-600 text-xl'"></i>
+                                                    <span class="font-semibold text-gray-700">{{ item.label }}</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    @if(getFeatureValue(item.key)) {
+                                                    <p-tag class="text-xs font-bold" value="Yes" severity="success"></p-tag>
+                                                    } @else {
+                                                    <p-tag class="text-xs font-bold" value="No" severity="secondary"></p-tag>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </p-accordion-content>
+                        </p-accordion-panel>
+
+                        <!-- 📍 Nearby Places -->
+                        <p-accordion-panel value="3">
+                            <p-accordion-header>
+                                <div class="font-semibold text-lg my-4">Nearby Locations</div>
+                            </p-accordion-header>
+                            <p-accordion-content>
+                                <div class="space-y-3">
+                                    <div class="p-3 rounded-lg border border-surface-200">
+                                        <span class="font-medium text-primary">Nearby Schools:</span>
+                                        <p class="mt-1 text-sm">{{ propertyDetails.value()?.data?.features?.nearbySchools || 'N/A' }}</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg border border-surface-200">
+                                        <span class="font-medium text-primary">Nearby Hospitals:</span>
+                                        <p class="mt-1 text-sm">{{ propertyDetails.value()?.data?.features?.nearbyHospitals || 'N/A' }}</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg border border-surface-200">
+                                        <span class="font-medium text-primary">Shopping Mall:</span>
+                                        <p class="mt-1 text-sm">{{ propertyDetails.value()?.data?.features?.nearbyShoppingMall || 'N/A' }}</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg border border-surface-200">
+                                        <span class="font-medium text-primary">Airport Distance:</span>
+                                        <p class="mt-1 text-sm">{{ propertyDetails.value()?.data?.features?.airportDistance }} km</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg border border-surface-200">
+                                        <span class="font-medium text-primary">Public Transport:</span>
+                                        <p class="mt-1 text-sm">{{ propertyDetails.value()?.data?.features?.nearbyPublicTransport || 'N/A' }}</p>
+                                    </div>
+                                    <div class="p-3 rounded-lg border border-surface-200">
+                                        <span class="font-medium text-primary">Other Nearby Places:</span>
+                                        <p class="mt-1 text-sm">{{ propertyDetails.value()?.data?.features?.otherNearbyPlaces || 'N/A' }}</p>
+                                    </div>
+                                </div>
+                            </p-accordion-content>
+                        </p-accordion-panel>
+
+                        <!-- 🔐 Security -->
+
+                        <p-accordion-panel value="4">
+                            <p-accordion-header>
+                                <div class="font-semibold text-lg my-4">Safety & Security</div>
+                            </p-accordion-header>
+                            <p-accordion-content>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <ng-container *ngFor="let item of securityFeatures">
+                                        <div class="p-4 border border-surface-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-all h-full">
+                                            <div class="flex items-start justify-between">
+                                                <div class="flex flex-col gap-3">
+                                                    <i [class]="item.icon + ' text-emerald-600 text-xl'"></i>
+                                                    <span class="font-semibold text-gray-700">{{ item.label }}</span>
+                                                </div>
+                                                <div class="flex items-center">
+                                                    @if(getFeatureValue(item.key)) {
+                                                    <p-tag class="text-xs font-bold" value="Yes" severity="success"></p-tag>
+                                                    } @else {
+                                                    <p-tag class="text-xs font-bold" value="No" severity="secondary"></p-tag>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </p-accordion-content>
+                        </p-accordion-panel>
+                    </p-accordion>
+                </p-card>
+                } @else {
+                <p-message severity="warn">Features data is not available.</p-message>
+                }
+            </p-tabpanel>
+
+            <p-tabpanel [value]="propertyOverviewTab.PriceCommission">
+                <p-card class="w-full md:w-5/6 mx-auto shadow-2 rounded-3xl overflow-hidden">
+                    <!-- Header -->
+                    <div class="flex justify-between items-center border-bottom-1 pb-2 mb-3 surface-border">
+                        <div>
+                            <h3 class="m-0 text-xl font-semibold text-primary">Property Pricing</h3>
+                            <p class="text-sm text-color-secondary m-0">Property ID: {{ propertyDetails.value()?.data?.propertyId }}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            @if(menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                            <p-button icon="pi pi-pencil" [outlined]="true" severity="secondary" size="small" (onClick)="onEditPrice()" pTooltip="Edit Price" tooltipPosition="top"></p-button>
+                            }
+                            <p-tag value="Active" severity="success" class="px-3 py-2 text-sm"></p-tag>
+                        </div>
+                    </div>
+
+                    <!-- Price Section -->
+                    <div class="grid grid-nogutter mb-3">
+                        <div class="col-12 md:col-6">
+                            <div class="flex justify-between items-center border-bottom-1 pb-2 surface-border">
+                                <span class="text-color-secondary">Offer Price</span>
+                                <span class="text-green-600 font-semibold text-lg">৳ {{ propertyDetails.value()?.data?.price?.offerPrice | number }}</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-2">
+                                <span class="text-color-secondary">Bottom Price</span>
+                                <span class="text-red-500 font-semibold text-lg">৳ {{ propertyDetails.value()?.data?.price?.bottomPrice | number }}</span>
+                            </div>
+                        </div>
+                        <div class="col-12 md:col-6 mt-4 md:mt-0 md:pl-3 border-left-1 surface-border">
+                            <h4 class="text-sm text-color font-semibold mb-2">Commission Details</h4>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-color-secondary">Commission %</span>
+                                <span>{{ propertyDetails.value()?.data?.price?.commissionPercent }}%</span>
+                            </div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-color-secondary">Fixed Commission</span>
+                                <span>৳ {{ propertyDetails.value()?.data?.price?.commissionFixed | number }}</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-semibold border-top-1 pt-2 surface-border">
+                                <span>Total Commission</span>
+                                <span class="text-primary">৳ {{ propertyDetails.value()?.data?.price?.commissionAmount | number }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Section -->
+                    <div class="border-top-1 surface-border pt-3 mb-3">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <span class="text-color-secondary">Company : </span>
+                                <span class="ml-1 font-medium">{{ propertyDetails.value()?.data?.price?.companyName }}</span>
+                            </div>
+                            <div>
+                                <span class="text-color-secondary">Contact Person : </span>
+                                <span class="ml-1 font-medium">{{ propertyDetails.value()?.data?.price?.contactPerson }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-color-secondary">Phone : </span>
+                                <a [href]="'tel:' + propertyDetails.value()?.data?.price?.contactPhoneNo" class="ml-1 text-primary hover:underline flex items-center gap-1">
+                                    <i class="pi pi-phone text-sm"></i>
+                                    {{ propertyDetails.value()?.data?.price?.contactPhoneNo }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Buttons -->
+                    <ng-template pTemplate="footer">
+                        <div class="flex justify-end gap-2">
+                            <button pButton type="button" label="View Agreement" icon="pi pi-file" class="p-button-outlined"></button>
+                            <button pButton type="button" label="Call Now" icon="pi pi-phone" class="p-button-primary"></button>
+                        </div>
+                    </ng-template>
+                </p-card>
+            </p-tabpanel>
+
+            <p-tabpanel [value]="propertyOverviewTab.ImageVideo">
+                <!-- Property Media Viewer -->
+                <div class="property-media space-y-4">
+                    <div class="card">
+                        <!-- Thumbnail / Hero Section -->
+                        <div class="relative w-full h-64 md:h-80 rounded-lg overflow-hidden shadow-2">
+                            <img *ngIf="thumbnail" [src]="getMediaUrl(thumbnail.url)" alt="Property Thumbnail" class="w-full h-full object-cover" />
+                            @if(menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                            <div class="absolute top-2 right-2 z-10 flex gap-2">
+                                @if(menuStore.hasPermission(contentKeyEnum.MediaRequest, permissionEnum.Write)) {
+                                <p-button icon="pi pi-camera" label="Request shoot" [rounded]="true" severity="contrast" (onClick)="onRequestShoot()" pTooltip="Request a photo/video shoot" tooltipPosition="left"></p-button>
+                                }
+                                <p-button icon="pi pi-pencil" [rounded]="true" severity="secondary" (onClick)="onEditMedia()" pTooltip="Edit Media" tooltipPosition="left"></p-button>
+                            </div>
+                            }
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4 text-white">
+                                <h2 class="text-xl font-semibold">Property Media Gallery</h2>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start flex-wrap gap-4 py-3 my-1">
+                            @if(images?.length) { @for (img of images; track $index) {
+                            <div class="border-1 border-gray-200 rounded p-2">
+                                <div class="flex flex-col items-center">
+                                    <p-image class="rounded" [src]="getMediaUrl(img.url)" alt="Image" width="150" [preview]="true" />
+                                </div>
+                            </div>
+                            } } @else {
+                            <div class="mx-auto">
+                                <p-image class="rounded" src="{{defaultNoImg}}" alt="Image" width="150" [preview]="false" />
+                            </div>
+                            }
+                        </div>
+                    </div>
+
+                    @if(videoUrls?.length) {
+                    <p-card header="Property Video">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div *ngFor="let url of videoUrls">
+                                <div class="aspect-video rounded-xl overflow-hidden shadow-sm">
+                                    <iframe width="100%" height="100%" [src]="url" frameborder="0" allowfullscreen></iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </p-card>
+                    } @if(floorPlan?.url) {
+                    <p-card header="Floor Plan">
+                        <div class="flex justify-center">
+                            <p-image class="rounded" [src]="getMediaUrl(floorPlan?.url!)" alt="Image" width="540" [preview]="true" />
+                        </div>
+                    </p-card>
+                    } @if(mouFile?.length){
+                    <p-card *ngIf="mouFile" header="MOU Files">
+                        <ng-template pTemplate="content">
+                            <div class="flex items-start flex-wrap gap-4 p-3 m-1">
+                                @for (img of mouFile; track $index) { @if(isImage(img.url)){
+                                <div class="border-1 border-gray-200 rounded p-2">
+                                    <div class="flex flex-col items-center">
+                                        <p-image class="rounded" [src]="getMediaUrl(img.url)" alt="Image" width="150" [preview]="true" />
+                                    </div>
+                                </div>
+                                } @else {
+                                <div class="text-center">
+                                    <a [href]="getMediaUrl(img.url)" target="_blank" class="p-button p-button-outlined p-button-sm" download> <i class="pi pi-download mr-2"></i> View MOU </a>
+                                </div>
+                                } }
+                            </div>
+                        </ng-template>
+                    </p-card>
+                    }
+                </div>
+            </p-tabpanel>
+        </p-tabpanels>
+    </p-tabs>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="primary" label="close" icon="pi pi-times" (click)="onCancel()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+<div>
+    <app-schedule-dialog
+        *ngIf="property?.id"
+        [propertyId]="property.id"
+        [isFollowUpDone]="isFollowUpDone()"
+        [selectedSchedule]="selectedSchedule"
+        [visible]="scheduleDialog()"
+        (visibleChange)="scheduleDialog.set($event)"
+        (updated)="onScheduleUpdated()"
+    >
+    </app-schedule-dialog>
+</div>
+
+} @else {
+<p-message severity="error">Server is not responding...</p-message>
+}

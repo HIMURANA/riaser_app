@@ -1,0 +1,196 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div>
+        <h1 class="text-2xl font-semibold m-0">Public Property Submissions</h1>
+        <p class="text-muted-color mt-1 mb-0 text-sm">Properties submitted by owners on the website. Call the owner, collect what is missing, then convert the submission into a property — everything they already told us is pre-filled.</p>
+    </div>
+
+    <!-- Status tiles -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+        @for (t of tiles(); track t.label) {
+        <button
+            type="button"
+            (click)="setStatus(t.key)"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="status() === t.key"
+            [class.border-transparent]="status() !== t.key"
+        >
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-100 dark:bg-surface-800 shrink-0">
+                <i [class]="t.icon + ' text-lg ' + t.tone"></i>
+            </span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ t.count }}</span>
+                <span class="block text-xs text-muted-color mt-1 truncate">{{ t.label }}</span>
+            </span>
+        </button>
+        }
+    </div>
+
+    <!-- Filters -->
+    <div class="card !mb-0 flex flex-col gap-3">
+        <div class="flex flex-col lg:flex-row gap-3">
+            <p-iconfield class="flex-1">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" class="w-full" placeholder="Search code, name, phone or location" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search submissions" />
+            </p-iconfield>
+            <p-datepicker class="w-full lg:w-72" selectionMode="range" [readonlyInput]="true" [showButtonBar]="true" placeholder="Submitted between" dateFormat="d M yy" [ngModel]="dateRange()" (ngModelChange)="dateRange.set($event); reload()" [showIcon]="true" appendTo="body"></p-datepicker>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+            <p-select [options]="statusOptions" optionLabel="label" optionValue="value" placeholder="Any status" [showClear]="true" [ngModel]="status()" (ngModelChange)="status.set($event); reload()" styleClass="w-full" appendTo="body"></p-select>
+            <p-select [options]="levelOptions" optionLabel="label" optionValue="value" placeholder="Any completion level" [showClear]="true" [ngModel]="level()" (ngModelChange)="level.set($event); reload()" styleClass="w-full" appendTo="body"></p-select>
+            <p-select
+                [options]="agentFilterOptions()"
+                optionLabel="label"
+                optionValue="id"
+                placeholder="Any agent"
+                [showClear]="true"
+                [filter]="true"
+                filterBy="label"
+                [ngModel]="agent()"
+                (ngModelChange)="agent.set($event); reload()"
+                styleClass="w-full"
+                appendTo="body"
+            ></p-select>
+            <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <p-toggleswitch [ngModel]="duplicatesOnly()" (ngModelChange)="duplicatesOnly.set($event); reload()"></p-toggleswitch>
+                Possible duplicates only
+            </label>
+        </div>
+        @if (filterCount() > 0 || search()) {
+        <div>
+            <p-button label="Clear filters" icon="pi pi-filter-slash" [text]="true" size="small" (onClick)="clearFilters()"></p-button>
+        </div>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="card !mb-0 !p-0 overflow-hidden">
+        <p-table
+            [value]="items()"
+            [lazy]="true"
+            (onLazyLoad)="onLazy($event)"
+            [paginator]="true"
+            [rows]="rows()"
+            [first]="first()"
+            [totalRecords]="total()"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            [loading]="loading()"
+            [rowHover]="true"
+            dataKey="id"
+            [sortField]="sortField()"
+            [sortOrder]="sortDir() === 'asc' ? 1 : -1"
+            [tableStyle]="{ 'min-width': '78rem' }"
+            responsiveLayout="scroll"
+            currentPageReportTemplate="{first}–{last} of {totalRecords}"
+            [showCurrentPageReport]="true"
+        >
+            <ng-template #header>
+                <tr>
+                    <th pSortableColumn="created" style="width: 9rem">Submitted <p-sortIcon field="created" /></th>
+                    <th pSortableColumn="name">Owner <p-sortIcon field="name" /></th>
+                    <th>Property</th>
+                    <th>Size / Price</th>
+                    <th pSortableColumn="score" style="width: 11rem">Completion <p-sortIcon field="score" /></th>
+                    <th>Agent</th>
+                    <th>Status</th>
+                    <th pSortableColumn="next_action">Next action <p-sortIcon field="next_action" /></th>
+                </tr>
+            </ng-template>
+
+            <ng-template #body let-s>
+                <tr class="cursor-pointer" (click)="open(s)" tabindex="0" (keydown.enter)="open(s)">
+                    <td>
+                        <div class="font-medium text-sm">{{ s.created_at | date: 'd MMM y' }}</div>
+                        <div class="text-xs text-muted-color">{{ s.created_at | date: 'h:mm a' }}</div>
+                        <div class="text-xs text-muted-color mt-1 font-mono">{{ s.code }}</div>
+                    </td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold">{{ s.name }}</span>
+                            @if (s.is_possible_duplicate) {
+                            <i class="pi pi-clone text-amber-500" [pTooltip]="s.duplicate_reason" tooltipPosition="top" aria-label="Possible duplicate"></i>
+                            } @if (s.ai_assisted) {
+                            <i class="pi pi-sparkles text-primary" pTooltip="Filled in with AI assist" tooltipPosition="top" aria-label="AI assisted"></i>
+                            }
+                        </div>
+                        <a class="text-sm text-primary no-underline" [href]="'tel:' + s.phone" (click)="$event.stopPropagation()">{{ s.phone }}</a>
+                    </td>
+                    <td>
+                        @if (s.property_type || s.purpose) {
+                        <div class="text-sm font-medium">{{ s.property_type || 'Property' }}@if (s.purpose) { <span class="text-muted-color font-normal"> · {{ s.purpose }}</span> }</div>
+                        } @else {
+                        <div class="text-sm text-muted-color">Not provided</div>
+                        }
+                        <div class="text-xs text-muted-color truncate" style="max-width: 16rem">{{ s.area || s.location_text || '—' }}</div>
+                    </td>
+                    <td>
+                        <div class="text-sm">{{ s.size ? (s.size | number: '1.0-2') + ' ' + (s.size_unit || '') : '—' }}</div>
+                        <div class="text-xs text-muted-color">{{ s.price ? (s.price | bdtAmount) : '—' }}</div>
+                    </td>
+                    <td>
+                        <p-tag [value]="levelLabel(s.level)" [severity]="levelSeverity(s.level)"></p-tag>
+                        <div class="flex items-center gap-2 mt-2">
+                            <p-progressbar [value]="s.completion_score" [showValue]="false" styleClass="flex-1" [style]="{ height: '6px' }"></p-progressbar>
+                            <span class="text-xs text-muted-color w-8 text-right">{{ s.completion_score }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        @if (s.assigned_name) {
+                        <span class="text-sm">{{ s.assigned_name }}</span>
+                        } @else {
+                        <span class="text-sm text-amber-500">Unassigned</span>
+                        }
+                    </td>
+                    <td><p-tag [value]="statusLabel(s.status)" [severity]="statusSeverity(s.status)"></p-tag></td>
+                    <td>
+                        <div class="text-sm">{{ nextAction(s) }}</div>
+                        @if (s.next_action_at) {
+                        <div class="text-xs text-muted-color"><i class="pi pi-calendar mr-1"></i>{{ s.next_action_at | date: 'd MMM, h:mm a' }}</div>
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="8">
+                        @if (loadFailed()) {
+                        <div class="flex flex-col items-center gap-2 py-10">
+                            <i class="pi pi-exclamation-circle text-3xl text-red-500"></i>
+                            <p class="m-0 font-medium">Couldn't load submissions</p>
+                            <p-button label="Try again" icon="pi pi-refresh" size="small" (onClick)="load()"></p-button>
+                        </div>
+                        } @else if (!loading()) {
+                        <div class="flex flex-col items-center gap-2 py-10 text-center">
+                            <i class="pi pi-inbox text-3xl text-muted-color"></i>
+                            @if (filterCount() > 0 || search()) {
+                            <p class="m-0 font-medium">No submissions match your filters</p>
+                            <p-button label="Clear filters" [text]="true" size="small" (onClick)="clearFilters()"></p-button>
+                            } @else {
+                            <p class="m-0 font-medium">No public submissions yet</p>
+                            <p class="m-0 text-sm text-muted-color">When an owner submits a property on the website it will appear here.</p>
+                            }
+                        </div>
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #loadingbody>
+                @for (i of [1, 2, 3, 4, 5]; track i) {
+                <tr>
+                    @for (c of [1, 2, 3, 4, 5, 6, 7, 8]; track c) {
+                    <td><p-skeleton height="1.2rem"></p-skeleton></td>
+                    }
+                </tr>
+                }
+            </ng-template>
+        </p-table>
+    </div>
+</div>
+
+@if (openId() !== null) {
+<app-submission-detail [id]="openId()!" [agents]="agentOptions()" (closed)="closeDrawer()" (changed)="onChanged()"></app-submission-detail>
+}

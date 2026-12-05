@@ -1,0 +1,155 @@
+[
+ {
+  "slug": "buy",
+  "title_en": "How to buy a flat or land",
+  "title_bn": "ফ্ল্যাট বা জমি কেনার গাইড",
+  "intro_en": "A clear path from first visit to your own keys, with the checks that protect your money.",
+  "intro_bn": "প্রথম ভিজিট থেকে নিজের চাবি হাতে পাওয়া পর্যন্ত স্পষ্ট পথ, সাথে আপনার টাকা সুরক্ষিত রাখার যাচাইগুলো।",
+  "steps": [
+   {
+    "t_en": "Decide your budget and priorities",
+    "t_bn": "বাজেট ও অগ্রাধিকার ঠিক করুন",
+    "en": "<p>Start with the total you can spend, not just the price. Add registration and other government costs, utility connections, a small buffer for fit-out, and the monthly instalment if you plan a bank loan.</p><ul><li>Preferred area and block or sector</li><li>Ready flat, near-handover or under-construction</li><li>Size, bedrooms, facing, floor and parking</li><li>How much you can pay now and how much you will finance</li></ul>",
+    "bn": "<p>শুধু দাম নয়, মোট কত খরচ করতে পারবেন তা দিয়ে শুরু করুন। রেজিস্ট্রেশনসহ সরকারি খরচ, ইউটিলিটি সংযোগ, সাজসজ্জার জন্য সামান্য বাড়তি টাকা এবং ব্যাংক লোন নিলে মাসিক কিস্তি যোগ করুন।</p><ul><li>পছন্দের এলাকা এবং ব্লক বা সেক্টর</li><li>রেডি ফ্ল্যাট, হ্যান্ডওভারের কাছাকাছি নাকি নির্মাণাধীন</li><li>সাইজ, বেডরুম, ফেসিং, ফ্লোর ও পার্কিং</li><li>এখন কত দিতে পারবেন এবং কত ফাইন্যান্স করবেন</li></ul>"
+   },
+   {
+    "t_en": "Shortlist and visit properties",
+    "t_bn": "শর্টলিস্ট করে প্রপার্টি দেখুন",
+    "en": "<p>Visit several verified options before you decide. Go at different times of the day and look beyond the flat itself.</p><ul><li>Road access, noise, water and gas supply</li><li>Lifts, generator backup, security and parking</li><li>Light and ventilation in every room</li><li>Nearby schools, hospitals and markets</li></ul>",
+    "bn": "<p>সিদ্ধান্ত নেওয়ার আগে একাধিক যাচাই করা প্রপার্টি দেখুন। দিনের ভিন্ন সময়ে যান এবং শুধু ফ্ল্যাট নয়, আশপাশও দেখুন।</p><ul><li>রাস্তা, শব্দ, পানি ও গ্যাসের সরবরাহ</li><li>লিফট, জেনারেটর ব্যাকআপ, নিরাপত্তা ও পার্কিং</li><li>প্রতিটি রুমে আলো-বাতাস</li><li>কাছের স্কুল, হাসপাতাল ও বাজার</li></ul>"
+   },
+   {
+    "t_en": "Verify the ownership documents",
+    "t_bn": "মালিকানার কাগজপত্র যাচাই করুন",
+    "en": "<p>This is the most important check. Never pay a large amount before the documents are verified by a lawyer.</p><ul><li>The seller's title deed (dolil) and the chain of earlier deeds</li><li>Mutation (namjari) record and updated land development tax (khajna) receipts</li><li>Khatian records and, for land, the exact plot boundaries</li><li>For an under-construction project: the developer's agreement with the landowner and the approved building plan</li><li>Any power of attorney, and the identity of everyone signing</li></ul><p>Property Index's in-house legal advisors do this check for you.</p>",
+    "bn": "<p>এটিই সবচেয়ে গুরুত্বপূর্ণ যাচাই। আইনজীবী কাগজপত্র যাচাই করার আগে বড় অঙ্কের টাকা দেবেন না।</p><ul><li>বিক্রেতার দলিল এবং আগের দলিলগুলোর ধারাবাহিকতা</li><li>নামজারি রেকর্ড ও হালনাগাদ ভূমি উন্নয়ন কর (খাজনা) রসিদ</li><li>খতিয়ান এবং জমির ক্ষেত্রে প্লটের সঠিক সীমানা</li><li>নির্মাণাধীন প্রকল্পে ডেভেলপার ও জমির মালিকের চুক্তি এবং অনুমোদিত নকশা</li><li>কোনো পাওয়ার অব অ্যাটর্নি থাকলে তা এবং স্বাক্ষরকারী সবার পরিচয়</li></ul><p>প্রপার্টি ইনডেক্সের নিজস্ব আইন উপদেষ্টারা আপনার জন্য এই যাচাই করেন।</p>"
+   },
+   {
+    "t_en": "Verify the price",
+    "t_bn": "দাম যাচাই করুন",
+    "en": "<p>Compare the price per square foot (or per katha for land) with similar properties in the same area. Ask for a full written breakdown so there are no surprises later.</p><ul><li>Base price, parking, utility and service charges</li><li>What is included and what is extra</li><li>Whether the price is negotiable</li></ul>",
+    "bn": "<p>একই এলাকার সমমানের প্রপার্টির সাথে প্রতি বর্গফুট (বা জমির ক্ষেত্রে প্রতি কাঠা) দাম তুলনা করুন। পরে যেন চমক না থাকে, তাই পুরো হিসাব লিখিতভাবে চেয়ে নিন।</p><ul><li>মূল দাম, পার্কিং, ইউটিলিটি ও সার্ভিস চার্জ</li><li>কী অন্তর্ভুক্ত আর কী আলাদা</li><li>দাম আলোচনা সাপেক্ষ কি না</li></ul>"
+   },
+   {
+    "t_en": "Agree the terms and pay a token",
+    "t_bn": "শর্ত ঠিক করে টোকেন দিন",
+    "en": "<p>When you are happy, reserve the property with a token money. Always take a signed receipt that names the property, the amount, the date and the balance terms.</p><p>A token keeps the property for you while the document and price checks finish.</p>",
+    "bn": "<p>পছন্দ হলে টোকেন মানি দিয়ে প্রপার্টি রিজার্ভ করুন। প্রতিবার স্বাক্ষরিত রসিদ নিন, যাতে প্রপার্টি, টাকার পরিমাণ, তারিখ ও বাকি টাকার শর্ত লেখা থাকে।</p><p>কাগজপত্র ও দাম যাচাই শেষ না হওয়া পর্যন্ত টোকেন প্রপার্টিটি আপনার জন্য ধরে রাখে।</p>"
+   },
+   {
+    "t_en": "Arrange payment or a home loan",
+    "t_bn": "পেমেন্ট বা হোম লোনের ব্যবস্থা করুন",
+    "en": "<p>Decide how you will pay the balance: your own funds, instalments where the owner or developer offers them, a bank loan, or a mix.</p><p>For a loan, compare banks on rate, loan-to-value, tenure and fees, then apply with the property documents. Our home loan service helps you pick a bank and prepare the application.</p>",
+    "bn": "<p>বাকি টাকা কীভাবে দেবেন ঠিক করুন: নিজের টাকা, মালিক বা ডেভেলপার সুযোগ দিলে কিস্তি, ব্যাংক লোন, অথবা মিশ্রণ।</p><p>লোনের ক্ষেত্রে সুদের হার, লোন-টু-ভ্যালু, মেয়াদ ও ফি অনুযায়ী ব্যাংক তুলনা করুন, তারপর প্রপার্টির কাগজসহ আবেদন করুন। আমাদের হোম লোন সার্ভিস ব্যাংক বাছাই ও আবেদন প্রস্তুত করতে সাহায্য করে।</p>"
+   },
+   {
+    "t_en": "Register and take possession",
+    "t_bn": "রেজিস্ট্রেশন করে দখল বুঝে নিন",
+    "en": "<p>The sale is complete when the sale deed is registered at the sub-registrar's office and the government fees are paid as the rules require. After that:</p><ul><li>Apply for mutation (namjari) in your name</li><li>Get the keys and check the property against the agreed specification</li><li>Transfer or open utility connections</li><li>Keep every receipt and the registered deed safe</li></ul><p>This guide is general information, not legal advice. Our legal team can walk you through each step.</p>",
+    "bn": "<p>সাব-রেজিস্ট্রার অফিসে বিক্রয় দলিল রেজিস্ট্রি হলে এবং নিয়ম অনুযায়ী সরকারি ফি পরিশোধ করলে কেনা সম্পূর্ণ হয়। এরপর:</p><ul><li>নিজের নামে নামজারির আবেদন করুন</li><li>চাবি বুঝে নিন এবং সম্মত স্পেসিফিকেশন অনুযায়ী প্রপার্টি মিলিয়ে দেখুন</li><li>ইউটিলিটি সংযোগ স্থানান্তর বা চালু করুন</li><li>সব রসিদ ও রেজিস্ট্রি দলিল নিরাপদে রাখুন</li></ul><p>এই গাইড সাধারণ তথ্য, আইনি পরামর্শ নয়। প্রতিটি ধাপে আমাদের আইনি টিম আপনাকে সাহায্য করবে।</p>"
+   }
+  ]
+ },
+ {
+  "slug": "sell",
+  "title_en": "How to sell your property",
+  "title_bn": "আপনার প্রপার্টি বিক্রির গাইড",
+  "intro_en": "Prepare well, reach serious buyers and close with the paperwork in order.",
+  "intro_bn": "ভালোভাবে প্রস্তুতি নিন, আগ্রহী ক্রেতার কাছে পৌঁছান এবং কাগজপত্র গুছিয়ে বিক্রি সম্পন্ন করুন।",
+  "steps": [
+   {
+    "t_en": "Set a realistic price and timeline",
+    "t_bn": "বাস্তবসম্মত দাম ও সময় ঠিক করুন",
+    "en": "<p>Look at what similar properties in your area are listed for and how long they take to sell. A fair price brings serious buyers quickly; an inflated one keeps a property on the market for months. Ask an advisor for a valuation.</p>",
+    "bn": "<p>আপনার এলাকায় সমমানের প্রপার্টি কত দামে তালিকাভুক্ত এবং বিক্রি হতে কত সময় লাগছে দেখুন। ন্যায্য দাম দ্রুত আগ্রহী ক্রেতা আনে; বেশি দাম প্রপার্টিকে মাসের পর মাস বাজারে ফেলে রাখে। মূল্যায়নের জন্য অ্যাডভাইজারের সাথে কথা বলুন।</p>"
+   },
+   {
+    "t_en": "Gather your documents",
+    "t_bn": "কাগজপত্র গুছিয়ে নিন",
+    "en": "<p>Buyers and banks will ask for these, so have them ready:</p><ul><li>Title deed (dolil) and earlier deeds</li><li>Mutation (namjari) record and land development tax (khajna) receipts</li><li>Approved plan and any completion or handover papers</li><li>Latest utility bills and service charge clearance</li><li>Your identity documents, and any co-owner's consent</li></ul>",
+    "bn": "<p>ক্রেতা ও ব্যাংক এগুলো চাইবে, তাই আগে থেকেই প্রস্তুত রাখুন:</p><ul><li>দলিল ও আগের দলিলসমূহ</li><li>নামজারি রেকর্ড ও ভূমি উন্নয়ন কর (খাজনা) রসিদ</li><li>অনুমোদিত নকশা এবং সম্পন্ন বা হস্তান্তরের কাগজ</li><li>সর্বশেষ ইউটিলিটি বিল ও সার্ভিস চার্জ পরিশোধের প্রমাণ</li><li>আপনার পরিচয়পত্র এবং সহ-মালিক থাকলে তাঁর সম্মতি</li></ul>"
+   },
+   {
+    "t_en": "Prepare the property",
+    "t_bn": "প্রপার্টি প্রস্তুত করুন",
+    "en": "<p>Small things make a big first impression: clean the property, fix minor repairs, clear clutter and let in the light. Good, bright photos of every room bring more enquiries.</p>",
+    "bn": "<p>ছোট বিষয়ই প্রথম ছাপ তৈরি করে: পরিষ্কার করুন, ছোটখাটো মেরামত করুন, অপ্রয়োজনীয় জিনিস সরান এবং আলো আসতে দিন। প্রতিটি রুমের ভালো ও উজ্জ্বল ছবি বেশি জিজ্ঞাসা আনে।</p>"
+   },
+   {
+    "t_en": "List it with Property Index",
+    "t_bn": "প্রপার্টি ইনডেক্সে তালিকাভুক্ত করুন",
+    "en": "<p>Use Add Property and share as much or as little as you know. A consultant calls you, we verify the details and publish your listing to buyers and tenants.</p>",
+    "bn": "<p>প্রপার্টি যোগ করুন ফর্মে আপনি যা জানেন দিন। একজন কনসালটেন্ট আপনাকে কল করবেন, আমরা তথ্য যাচাই করে আপনার লিস্টিং ক্রেতা ও ভাড়াটিয়াদের জন্য প্রকাশ করব।</p>"
+   },
+   {
+    "t_en": "Meet serious buyers",
+    "t_bn": "আগ্রহী ক্রেতার সাথে দেখা করুন",
+    "en": "<p>We screen enquiries, arrange visits and keep you informed. Be ready to answer questions about the building, charges and documents, and to negotiate within the limits you set.</p>",
+    "bn": "<p>আমরা জিজ্ঞাসা যাচাই করি, ভিজিটের ব্যবস্থা করি এবং আপনাকে জানাই। ভবন, চার্জ ও কাগজপত্র নিয়ে প্রশ্নের উত্তর দিতে এবং আপনার ঠিক করা সীমার মধ্যে দরদাম করতে প্রস্তুত থাকুন।</p>"
+   },
+   {
+    "t_en": "Agree the terms and take a token",
+    "t_bn": "শর্ত ঠিক করে টোকেন নিন",
+    "en": "<p>Put the agreed price, payment schedule and handover date in writing and take a token against a signed receipt.</p>",
+    "bn": "<p>সম্মত দাম, পেমেন্টের সময়সূচি ও হস্তান্তরের তারিখ লিখিতভাবে ঠিক করুন এবং স্বাক্ষরিত রসিদের বিপরীতে টোকেন নিন।</p>"
+   },
+   {
+    "t_en": "Register and hand over",
+    "t_bn": "রেজিস্ট্রি করে হস্তান্তর করুন",
+    "en": "<p>Complete the sale deed registration, receive the agreed payment, clear any dues (service charge, utilities), hand over the keys and help transfer the connections.</p><p>This guide is general information, not legal advice. Our legal team can check the deed before you sign.</p>",
+    "bn": "<p>বিক্রয় দলিল রেজিস্ট্রি সম্পন্ন করুন, সম্মত টাকা বুঝে নিন, বকেয়া (সার্ভিস চার্জ, ইউটিলিটি) পরিশোধ করুন, চাবি হস্তান্তর করুন এবং সংযোগ স্থানান্তরে সাহায্য করুন।</p><p>এই গাইড সাধারণ তথ্য, আইনি পরামর্শ নয়। স্বাক্ষরের আগে আমাদের আইনি টিম দলিল দেখে দিতে পারে।</p>"
+   }
+  ]
+ },
+ {
+  "slug": "rent",
+  "title_en": "How to rent a home",
+  "title_bn": "বাসা ভাড়া নেওয়ার গাইড",
+  "intro_en": "For tenants and landlords: find the right place, agree clear terms and avoid disputes.",
+  "intro_bn": "ভাড়াটিয়া ও বাড়িওয়ালা উভয়ের জন্য: সঠিক বাসা খুঁজুন, স্পষ্ট শর্ত ঠিক করুন এবং বিরোধ এড়ান।",
+  "steps": [
+   {
+    "t_en": "Define what you need",
+    "t_bn": "আপনার চাহিদা ঠিক করুন",
+    "en": "<p>Decide your monthly budget, the size and number of rooms, the area and how far you can commute. Remember to include service charge, utilities and the one-time deposit in your budget.</p>",
+    "bn": "<p>মাসিক বাজেট, সাইজ ও রুমের সংখ্যা, এলাকা এবং যাতায়াতের সর্বোচ্চ দূরত্ব ঠিক করুন। বাজেটে সার্ভিস চার্জ, ইউটিলিটি ও এককালীন জামানত ধরতে ভুলবেন না।</p>"
+   },
+   {
+    "t_en": "Search and visit",
+    "t_bn": "খুঁজুন ও ঘুরে দেখুন",
+    "en": "<p>Shortlist verified rentals and visit more than one. Ask an advisor to arrange the visits so you can compare in a day.</p>",
+    "bn": "<p>যাচাই করা ভাড়ার প্রপার্টি শর্টলিস্ট করে একাধিক দেখুন। এক দিনে তুলনা করতে অ্যাডভাইজারকে ভিজিটের ব্যবস্থা করতে বলুন।</p>"
+   },
+   {
+    "t_en": "Check the home carefully",
+    "t_bn": "বাসা ভালোভাবে পরীক্ষা করুন",
+    "en": "<ul><li>Water pressure, gas, electricity and internet</li><li>Doors, windows, locks, fittings and any damp or cracks</li><li>Lift, generator, security and parking</li><li>Whether service charge and utilities are included in the rent</li></ul>",
+    "bn": "<ul><li>পানির চাপ, গ্যাস, বিদ্যুৎ ও ইন্টারনেট</li><li>দরজা, জানালা, তালা, ফিটিংস এবং স্যাঁতসেঁতে ভাব বা ফাটল</li><li>লিফট, জেনারেটর, নিরাপত্তা ও পার্কিং</li><li>ভাড়ার মধ্যে সার্ভিস চার্জ ও ইউটিলিটি আছে কি না</li></ul>"
+   },
+   {
+    "t_en": "Check the landlord's papers (tenants)",
+    "t_bn": "বাড়িওয়ালার কাগজ দেখুন (ভাড়াটিয়ার জন্য)",
+    "en": "<p>Make sure the person renting it out really owns it or is authorised to rent it. Ask to see proof of ownership or authority and their identity document. Landlords: verify your tenant's identity and keep a copy.</p>",
+    "bn": "<p>যিনি ভাড়া দিচ্ছেন তিনি সত্যিই মালিক বা ভাড়া দেওয়ার অনুমোদিত কি না নিশ্চিত হন। মালিকানা বা অনুমোদনের প্রমাণ ও তাঁর পরিচয়পত্র দেখতে চান। বাড়িওয়ালারা: ভাড়াটিয়ার পরিচয় যাচাই করে একটি কপি রাখুন।</p>"
+   },
+   {
+    "t_en": "Agree clear terms in writing",
+    "t_bn": "স্পষ্ট শর্ত লিখিতভাবে ঠিক করুন",
+    "en": "<ul><li>Monthly rent, due date and how it is paid</li><li>Advance or security deposit and the conditions for returning it</li><li>Yearly increase, if any, and the notice period for leaving</li><li>Who pays service charge, utilities and repairs</li><li>Rules about subletting, pets and alterations</li></ul><p>Put everything in a written agreement signed by both sides.</p>",
+    "bn": "<ul><li>মাসিক ভাড়া, কবে দেবেন ও কীভাবে</li><li>অগ্রিম বা জামানত এবং তা ফেরতের শর্ত</li><li>বার্ষিক বৃদ্ধি থাকলে তা এবং ছেড়ে যাওয়ার নোটিশের সময়</li><li>সার্ভিস চার্জ, ইউটিলিটি ও মেরামত কে দেবে</li><li>সাবলেট, পোষা প্রাণী ও পরিবর্তনের নিয়ম</li></ul><p>সবকিছু দুই পক্ষের স্বাক্ষরিত লিখিত চুক্তিতে রাখুন।</p>"
+   },
+   {
+    "t_en": "Sign and move in",
+    "t_bn": "স্বাক্ষর করে উঠে যান",
+    "en": "<p>Before you move in, record the condition of the home with photos, note the meter readings and get a receipt for every payment, especially the deposit.</p>",
+    "bn": "<p>ওঠার আগে ছবি তুলে বাসার অবস্থা নথিভুক্ত করুন, মিটার রিডিং লিখে রাখুন এবং প্রতিটি পেমেন্টের, বিশেষ করে জামানতের, রসিদ নিন।</p>"
+   },
+   {
+    "t_en": "During and after the tenancy",
+    "t_bn": "ভাড়ার সময় ও পরে",
+    "en": "<p>Pay on time with a receipt, report problems early and keep the home in good order. When leaving, give the agreed notice, clear all dues and check the home with the landlord so the deposit is returned fairly.</p><p>This guide is general information, not legal advice.</p>",
+    "bn": "<p>সময়মতো রসিদসহ ভাড়া দিন, সমস্যা হলে আগেই জানান এবং বাসা ভালো রাখুন। ছাড়ার সময় সম্মত নোটিশ দিন, সব বকেয়া পরিশোধ করুন এবং বাড়িওয়ালার সাথে বাসা দেখে নিন, যাতে জামানত ন্যায্যভাবে ফেরত পান।</p><p>এই গাইড সাধারণ তথ্য, আইনি পরামর্শ নয়।</p>"
+   }
+  ]
+ }
+]

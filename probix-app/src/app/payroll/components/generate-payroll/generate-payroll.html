@@ -1,0 +1,225 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="card">
+    <div class="mb-4">
+        <h5 class="m-0 font-semibold text-lg">Generate Payroll</h5>
+        <p class="m-0 text-sm text-surface-500">Pull attendance data and generate payslips for a month, optionally scoped by branch or department.</p>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+        <div class="filter-group period-group" [class.period-invalid]="!isPastMonthSelected">
+            <i class="pi pi-calendar period-icon"></i>
+            <p-select class="filter-month" [(ngModel)]="selectedMonth" (ngModelChange)="onFilterChange()" [options]="monthOptionsForYear" optionLabel="label" optionValue="value" optionDisabled="disabled" placeholder="Month" appendTo="body" />
+            <p-inputNumber class="filter-year" [(ngModel)]="selectedYear" (ngModelChange)="onFilterChange()" [useGrouping]="false" placeholder="Year" />
+        </div>
+
+        <div class="filter-group scope-group">
+            <p-select class="filter-scope" [(ngModel)]="selectedBranchId" (ngModelChange)="onFilterChange()" [options]="branchOptions" optionLabel="name" optionValue="id" placeholder="All branches" [showClear]="true" [filter]="true" appendTo="body" />
+            <p-select class="filter-scope" [(ngModel)]="selectedDepartmentId" (ngModelChange)="onFilterChange()" [options]="departmentOptions" optionLabel="name" optionValue="id" placeholder="All departments" [showClear]="true" [filter]="true" appendTo="body" />
+        </div>
+
+        @if (menuStore.hasPermission(contentKeyEnum.PayrollGenerate, permissionEnum.Write)) {
+            <p-button class="generate-btn" label="Generate" icon="pi pi-calculator" [loading]="isGenerating" [disabled]="!isPastMonthSelected" [severity]="hasPendingAdjustments ? 'warn' : undefined" [styleClass]="hasPendingAdjustments ? 'animate-pulse !shadow-[0_0_15px_rgba(245,158,11,0.6)]' : ''" [pTooltip]="!isPastMonthSelected ? 'Payroll can only be generated for a completed past month' : (hasPendingAdjustments ? 'Click to apply pending adjustments' : '')" tooltipPosition="bottom" (onClick)="generate()" />
+        }
+    </div>
+
+    @if (!isPastMonthSelected) {
+        <p class="text-sm text-orange-500 -mt-2 mb-4">
+            <i class="pi pi-exclamation-triangle mr-1"></i>
+            The selected month isn't finished yet — payroll can only be generated for a completed past month.
+        </p>
+    }
+
+    @if (currentRun) {
+        <div class="flex items-center justify-between bg-surface-50 rounded-lg px-4 py-2 mb-4">
+            <span class="text-sm">
+                Run status:
+                <p-tag [value]="currentRun.status" [severity]="currentRun.status === 'Finalized' ? 'success' : 'warning'" styleClass="ml-1" />
+            </span>
+            @if (currentRun.status === 'Draft' && menuStore.hasPermission(contentKeyEnum.PayrollGenerate, permissionEnum.Write) && payslips.length > 0) {
+                <p-button label="Finalize Run" icon="pi pi-lock" size="small" severity="success" [loading]="isFinalizing" (onClick)="finalize()" [disabled]="hasPendingAdjustments" [pTooltip]="hasPendingAdjustments ? 'There are pending adjustments. Please regenerate payroll to apply them before finalizing.' : ''" tooltipPosition="left" />
+            }
+        </div>
+    }
+
+    @if (payslips.length > 0) {
+        <!-- ═══════════════════ STAT PILLS ═══════════════════ -->
+        <div class="stat-pills">
+            <button class="stat-pill" [class.active]="statusFilter === 'all'" (click)="setFilter('all')">
+                <span class="pill-icon all-icon"><i class="pi pi-th-large"></i></span>
+                <span class="pill-val">{{ payrollStats.total }}</span>
+                <span class="pill-lbl">Total</span>
+            </button>
+            <button class="stat-pill" [class.active]="statusFilter === 'Draft'" (click)="setFilter('Draft')">
+                <span class="pill-icon draft-icon"><i class="pi pi-file-edit"></i></span>
+                <span class="pill-val">{{ payrollStats.draft }}</span>
+                <span class="pill-lbl">Draft</span>
+            </button>
+            <button class="stat-pill" [class.active]="statusFilter === 'Finalized'" (click)="setFilter('Finalized')">
+                <span class="pill-icon finalized-icon"><i class="pi pi-check-circle"></i></span>
+                <span class="pill-val">{{ payrollStats.finalized }}</span>
+                <span class="pill-lbl">Finalized</span>
+            </button>
+        </div>
+
+        <!-- ═══════════════════ SEARCH ═══════════════════ -->
+        <div class="att-search-bar">
+            <span class="search-icon-wrap"><i class="pi pi-search"></i></span>
+            <input type="text" class="att-search-input" placeholder="Search by name, ID, role, department…" (input)="onSearch($any($event.target).value)" />
+        </div>
+    }
+
+    <!-- ═══════════════════ DATA CARD ═══════════════════ -->
+    <div class="payroll-data-card">
+    <p-table [value]="filteredPayslips" dataKey="id" [breakpoint]="'768px'" styleClass="p-datatable-sm" [scrollable]="true" scrollHeight="480px">
+        <ng-template #header>
+            <tr>
+                <th>Employee</th>
+                <th>Gross</th>
+                <th>Present Days</th>
+                <th>Absent Days</th>
+                <th>Late Count</th>
+                <th>Earnings</th>
+                <th>Deductions</th>
+                <th>Ad hoc Adjustments</th>
+                <th>Net Pay</th>
+                <th style="width: 7rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            @let emp = employeeInfo(item.user_id);
+            <tr>
+                <td>
+                    <div class="employee-cell">
+                        <div class="avatar-wrap">
+                            <img [src]="emp.avatar" [alt]="item.user?.name" class="emp-avatar" onerror="this.src='https://ui-avatars.com/api/?name=U&background=6366f1&color=fff'" />
+                        </div>
+                        <div class="emp-info">
+                            <span class="emp-name">{{ item.user?.name }}</span>
+                            <div class="emp-meta">
+                                @if (emp.employeeId) {
+                                <span class="meta-chip id-chip"> <i class="pi pi-id-card"></i> {{ emp.employeeId }} </span>
+                                }
+                                <span class="meta-chip role-chip">{{ emp.designation }}</span>
+                            </div>
+                            <div class="emp-location">
+                                <i class="pi pi-building"></i>
+                                <span>{{ emp.branch }}</span>
+                                @if (emp.department !== '—') {
+                                <span class="loc-sep">·</span>
+                                <span>{{ emp.department }}</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>৳ {{ item.gross_salary | number: '1.0-0' }}</td>
+                <td>{{ item.present_days }}</td>
+                <td>{{ item.absent_days }}</td>
+                <td>{{ item.late_count }}</td>
+                <td>
+                    <div class="flex items-center gap-2 text-green-600">
+                        <span class="font-semibold">৳ {{ item.total_earnings | number: '1.0-0' }}</span>
+                        <i class="pi pi-eye cursor-pointer hover:text-green-700 transition-colors" (click)="earningsOverlay.toggle($event)" pTooltip="View Earnings Details"></i>
+                    </div>
+                    <p-popover #earningsOverlay>
+                        <div class="flex flex-col gap-1 min-w-[200px]">
+                            <h6 class="text-xs font-bold uppercase text-surface-500 mb-1 border-b pb-1">Earnings Breakdown</h6>
+                            @for (line of earningLines(item); track line) {
+                                <div class="flex justify-between text-surface-700 dark:text-surface-300 text-sm">
+                                    <span>{{ line.label }}</span>
+                                    <span>৳ {{ line.amount | number: '1.0-0' }}</span>
+                                </div>
+                            }
+                        </div>
+                    </p-popover>
+                </td>
+                <td>
+                    <div class="flex items-center gap-2 text-red-500">
+                        <span class="font-semibold">৳ {{ item.total_deductions | number: '1.0-0' }}</span>
+                        <i class="pi pi-eye cursor-pointer hover:text-red-700 transition-colors" (click)="deductionsOverlay.toggle($event)" pTooltip="View Deductions Details"></i>
+                    </div>
+                    <p-popover #deductionsOverlay>
+                        <div class="flex flex-col gap-1 min-w-[200px]">
+                            <h6 class="text-xs font-bold uppercase text-surface-500 mb-1 border-b pb-1">Deductions Breakdown</h6>
+                            @for (line of deductionLines(item); track line) {
+                                <div class="flex justify-between text-surface-700 dark:text-surface-300 text-sm">
+                                    <span>{{ line.label }}</span>
+                                    <span>৳ {{ line.amount | number: '1.0-0' }}</span>
+                                </div>
+                            }
+                        </div>
+                    </p-popover>
+                </td>
+                <td>
+                    <div class="flex flex-col gap-1">
+                        @for (adj of getAdjustmentsForUser(item.user_id); track adj.id) {
+                            <p-tag [value]="adj.payHeadType?.name + ': ' + (adj.amount | number: '1.0-0')" 
+                                   [severity]="adj.payHeadType?.category === 'Allowance' ? 'success' : 'danger'"
+                                   [pTooltip]="(adj.status === 'Pending' ? '(Pending) ' : '') + adj.reason" />
+                        }
+                    </div>
+                </td>
+                <td class="font-semibold">৳ {{ item.net_pay | number: '1.0-0' }}</td>
+                <td>
+                    <div class="flex items-center gap-1">
+                        @if (item.status === 'Draft' && menuStore.hasPermission(contentKeyEnum.PayrollAdjustments, permissionEnum.Write)) {
+                            <p-button icon="pi pi-plus-circle" size="small" [text]="true" severity="info" (onClick)="openAdjustmentDialog(item)" pTooltip="Add Adjustment" />
+                        }
+                        @if (item.status === 'Finalized') {
+                            <p-button icon="pi pi-file-pdf" size="small" [text]="true" severity="danger" (onClick)="downloadPdf(item)" pTooltip="Download PDF" />
+                        }
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="9" class="text-center py-4 text-surface-500">
+                    {{ payslips.length > 0 ? 'No payslips match your search/filter.' : 'No payroll generated yet for this month/scope.' }}
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #footer>
+            <tr class="payroll-totals-row bg-surface-50 dark:bg-surface-800">
+                <td class="font-semibold text-right pr-4">Total ({{ filteredPayslips.length }} employees):</td>
+                <td class="font-semibold">৳ {{ payrollTotals.gross | number: '1.0-0' }}</td>
+                <td class="font-semibold">{{ payrollTotals.present }}</td>
+                <td class="font-semibold">{{ payrollTotals.absent }}</td>
+                <td class="font-semibold">{{ payrollTotals.late }}</td>
+                <td class="font-semibold text-green-600">৳ {{ payrollTotals.earnings | number: '1.0-0' }}</td>
+                <td class="font-semibold text-red-500">৳ {{ payrollTotals.deductions | number: '1.0-0' }}</td>
+                <td class="text-surface-500 text-sm italic text-center">Included in totals</td>
+                <td class="font-semibold text-primary">৳ {{ payrollTotals.net | number: '1.0-0' }}</td>
+                <td></td>
+            </tr>
+        </ng-template>
+    </p-table>
+    </div>
+</div>
+
+<p-dialog [(visible)]="adjustmentDialog" header="Add Adjustment" [modal]="true" [style]="{ width: '560px', 'max-width': '95vw' }">
+    <form [formGroup]="adjForm" class="flex flex-col gap-4 pt-2">
+        <div class="flex justify-center mb-1">
+            <p-selectButton formControlName="category" [options]="adjustmentCategoryOptions" optionLabel="label" optionValue="value" (onChange)="onAdjCategoryChange()" />
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Adjustment Type *</label>
+            <p-select class="w-full" formControlName="pay_head_type_id" [options]="filteredPayHeadTypes" optionLabel="name" optionValue="id" placeholder="Select type" appendTo="body" />
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Amount *</label>
+            <p-inputNumber formControlName="amount" mode="decimal" [minFractionDigits]="2" [min]="0" class="w-full" fluid />
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Reason *</label>
+            <textarea pTextarea formControlName="reason" class="w-full" rows="2" placeholder="Explain why this adjustment applies"></textarea>
+        </div>
+    </form>
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="adjustmentDialog = false" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="adjForm.invalid" (onClick)="saveAdjustment()" />
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,470 @@
+<div class="sr-wrap">
+    <!-- Hero + filters -->
+    <div class="sr-hero">
+        <div class="hero-top">
+            <div>
+                <h1>Product Report</h1>
+                <p class="hero-sub">Product life cycle, live inventory, product-person and data-collector performance, and follow-up MIS.</p>
+            </div>
+            <div class="hero-buttons">
+                @if (canExportPdf()) {
+                <button type="button" class="pill-btn" (click)="exportPdf()" [disabled]="exportingPdf() || !range().from"><i class="pi" [class.pi-file-pdf]="!exportingPdf()" [class.pi-spinner]="exportingPdf()" [class.pi-spin]="exportingPdf()"></i> Export PDF</button>
+                }
+                <button type="button" class="pill-btn" (click)="showHelp.set(!showHelp())"><i class="pi" [class.pi-info-circle]="!showHelp()" [class.pi-times]="showHelp()"></i> {{ showHelp() ? 'Hide help' : 'How to read this' }}</button>
+                <button type="button" class="pill-btn" (click)="exportCsv()" [disabled]="!data()"><i class="pi pi-file-excel"></i> Export people</button>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="mode-toggles" role="group" aria-label="Report period">
+                @for (m of modes; track m.value) {
+                <button type="button" [class.active]="mode() === m.value" (click)="setMode(m.value)">{{ m.label }}</button>
+                }
+            </div>
+
+            @if (mode() !== 'custom') {
+            <div class="stepper">
+                <button type="button" (click)="step(-1)" aria-label="Previous period"><i class="pi pi-angle-left"></i></button>
+                <span class="period-label"><i class="pi pi-calendar"></i> {{ periodLabel() }}</span>
+                <button type="button" (click)="step(1)" [disabled]="!canGoNext()" aria-label="Next period"><i class="pi pi-angle-right"></i></button>
+            </div>
+            } @else {
+            <p-datepicker [ngModel]="customRange()" (ngModelChange)="customRange.set($event)" selectionMode="range" [maxDate]="today" [showIcon]="true" [showButtonBar]="true" [readonlyInput]="true" dateFormat="dd M yy" placeholder="Start date – end date" class="range-picker" />
+            }
+        </div>
+
+        <div class="filter-row">
+            @if (canPickBranch()) {
+            <p-select [options]="branchOptions()" optionLabel="label" optionValue="value" [ngModel]="branchId()" (ngModelChange)="onBranchChange($event)" [showClear]="true" placeholder="All branches" class="sel" />
+            }
+            <p-select [options]="purposeOptions" optionLabel="label" optionValue="value" [ngModel]="purpose()" (ngModelChange)="purpose.set($event)" [showClear]="true" placeholder="All purposes" class="sel sel-sm" />
+            @if (canPickPerson()) {
+            <p-select [options]="personOptions()" optionLabel="label" optionValue="value" [ngModel]="personId()" (ngModelChange)="personId.set($event)" [showClear]="true" [filter]="true" filterPlaceholder="Search" placeholder="All product persons" class="sel" />
+            } @if (canPickCollector()) {
+            <p-select [options]="collectorOptions()" optionLabel="label" optionValue="value" [ngModel]="dcId()" (ngModelChange)="dcId.set($event)" [showClear]="true" [filter]="true" filterPlaceholder="Search" placeholder="All data collectors" class="sel" />
+            }
+            <label class="stuck-field" pTooltip="A product that has stayed in the same stage longer than this is treated as stuck">
+                <span>Stuck after</span>
+                <p-inputNumber [ngModel]="stuckDays()" (ngModelChange)="stuckDays.set($event)" [min]="1" [max]="90" [showButtons]="false" suffix=" days" [inputStyle]="{ width: '6.5rem' }" [class.ng-invalid]="stuckError()" />
+            </label>
+            <button type="button" class="pill-btn ghost" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
+        </div>
+
+        @if (range().error) {
+        <p-message severity="warn" styleClass="mt-3" [text]="range().error!" />
+        } @if (stuckError()) {
+        <p-message severity="warn" styleClass="mt-2" [text]="stuckError()!" />
+        }
+    </div>
+
+    @if (showHelp()) {
+    <div class="help-card">
+        <h3><i class="pi pi-info-circle"></i> How to read this report</h3>
+        <ul>
+            <li><strong>Life cycle</strong>: Data collected &rarr; Approved for listing &rarr; Features &rarr; Pricing &rarr; Visual &rarr; MOU &rarr; Onboard requested &rarr; <strong>Onboarded (live)</strong> &rarr; Sold out. Rejected products leave the flow. The stage is the product's <em>latest</em> activity.</li>
+            <li><strong>Period cards</strong> count what happened in the selected dates (collected, approved, onboarded, sold, rejected). <strong>Pipeline / live inventory / stuck</strong> are today's snapshot and ignore the dates.</li>
+            <li><strong>Live inventory</strong> = onboarded products that are not sold out. Size is converted to sqft (katha = 720 sqft) and land area to katha. Price is the offer price, or the asking price when no offer price exists yet.</li>
+            <li><strong>Stuck</strong> = still in the pipeline and in the same stage for longer than the "Stuck after" days you set.</li>
+            <li><strong>Missed follow-up</strong> = a product follow-up whose due date passed without being completed. <strong>Backlog</strong> = all such follow-ups, whatever their date. The product person owns the follow-ups of the products assigned to them.</li>
+            <li><strong>Working properly?</strong> Product persons and data collectors are flagged when: no activity for over 7 days while holding 3+ open products; 30%+ of due follow-ups missed (3+ due); 5+ backlog; nothing completed while 3+ were due; 30%+ of open products stuck; no product progress in the period; a collector added nothing in the period; or 40%+ of decided products were rejected. One flag = <em>Watch</em>, two or more = <em>Needs attention</em>.</li>
+            <li>Data-collector and product-person users only see their own products. Custom ranges can be up to 366 days and cannot include future dates.</li>
+        </ul>
+    </div>
+    }
+
+    @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+    }
+
+    @if (report.isLoading() && !data()) {
+    <div class="loading"><i class="pi pi-spin pi-spinner"></i> Loading report…</div>
+    } @if (data(); as d) {
+    <!-- Attention banner -->
+    @if (attention().persons + attention().collectors > 0) {
+    <div class="attn-banner">
+        <i class="pi pi-exclamation-triangle"></i>
+        <div>
+            <strong>{{ attention().persons }} product {{ attention().persons === 1 ? 'person' : 'people' }} and {{ attention().collectors }} data {{ attention().collectors === 1 ? 'collector' : 'collectors' }} need attention.</strong>
+            <span>See the reasons in the</span>
+            <button type="button" (click)="view.set('persons')">Product persons</button> and <button type="button" (click)="view.set('collectors')">Data collectors</button> tabs.
+        </div>
+    </div>
+    }
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi c-indigo">
+            <div class="kpi-icon"><i class="pi pi-plus-circle"></i></div>
+            <div>
+                <span class="kpi-label">Collected</span>
+                <span class="kpi-val">{{ d.kpi.collected }}</span>
+                <span class="kpi-sub">{{ d.kpi.approvedForListing }} approved · {{ d.kpi.rejected }} rejected</span>
+            </div>
+        </div>
+        <div class="kpi c-green">
+            <div class="kpi-icon"><i class="pi pi-verified"></i></div>
+            <div>
+                <span class="kpi-label">Onboarded</span>
+                <span class="kpi-val">{{ d.kpi.onboarded }}</span>
+                <span class="kpi-sub">Avg {{ d.kpi.avgDaysToOnboard != null ? d.kpi.avgDaysToOnboard + ' days from collection' : '—' }}</span>
+            </div>
+        </div>
+        <div class="kpi c-amber">
+            <div class="kpi-icon"><i class="pi pi-check-circle"></i></div>
+            <div>
+                <span class="kpi-label">Sold out</span>
+                <span class="kpi-val">{{ d.kpi.soldOut }}</span>
+                <span class="kpi-sub">Avg {{ d.kpi.avgDaysToSell != null ? d.kpi.avgDaysToSell + ' days on market' : '—' }}</span>
+            </div>
+        </div>
+        <div class="kpi c-sky">
+            <div class="kpi-icon"><i class="pi pi-building"></i></div>
+            <div>
+                <span class="kpi-label">Live inventory (now)</span>
+                <span class="kpi-val">{{ d.kpi.liveInventory }}</span>
+                <span class="kpi-sub">{{ d.kpi.inPipeline }} in pipeline · {{ d.kpi.totalProducts }} total</span>
+            </div>
+        </div>
+        <div class="kpi c-rose">
+            <div class="kpi-icon"><i class="pi pi-clock"></i></div>
+            <div>
+                <span class="kpi-label">Stuck (now)</span>
+                <span class="kpi-val">{{ d.kpi.stuck }}</span>
+                <span class="kpi-sub" [class.bad]="d.kpi.unassigned > 0">{{ d.kpi.unassigned }} without a product person</span>
+            </div>
+        </div>
+        <div class="kpi c-rose">
+            <div class="kpi-icon"><i class="pi pi-calendar-times"></i></div>
+            <div>
+                <span class="kpi-label">Follow-ups missed</span>
+                <span class="kpi-val">{{ d.kpi.followUpsMissed }} <small>of {{ d.kpi.followUpsDue }} due</small></span>
+                <span class="kpi-sub" [class.bad]="d.kpi.followUpsBacklog > 0">{{ d.kpi.followUpsBacklog }} in overdue backlog</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="view-tabs" role="tablist">
+            @for (v of views; track v.value) {
+            <button type="button" role="tab" [class.active]="view() === v.value" (click)="view.set(v.value)">
+                <i [class]="v.icon"></i> {{ v.label }}
+                @if (v.value === 'persons' && attention().persons) { <span class="dot bad">{{ attention().persons }}</span> } @if (v.value === 'collectors' && attention().collectors) { <span class="dot bad">{{ attention().collectors }}</span> }
+            </button>
+            }
+        </div>
+
+        <!-- ================= LIFE CYCLE ================= -->
+        @if (view() === 'overview') {
+        <div class="two-col">
+            <div>
+                <h4 class="sub-h">Where products are now <small class="muted">(snapshot)</small></h4>
+                <div class="funnel">
+                    @for (s of pipelineStages(); track s.stage) {
+                    <div class="f-row stage-row">
+                        <div class="f-label">{{ s.label }}</div>
+                        <div class="f-bar"><span [style.width.%]="s.widthPct" [class.live]="s.stage === 'Onboarded'" [class.sold]="s.stage === 'SoldOut'" [class.rej]="s.stage === 'Rejected'"></span></div>
+                        <div class="f-num"><strong>{{ s.count }}</strong></div>
+                    </div>
+                    }
+                </div>
+            </div>
+            <div>
+                <h4 class="sub-h">Products collected in this period &mdash; how far they got</h4>
+                @if (d.kpi.collected) {
+                <div class="funnel">
+                    @for (s of funnel(); track s.stage) {
+                    <div class="f-row">
+                        <div class="f-label">{{ s.stage }}</div>
+                        <div class="f-bar"><span [style.width.%]="s.widthPct"></span></div>
+                        <div class="f-num"><strong>{{ s.reached }}</strong> <small>{{ s.ofTotal }}%</small></div>
+                        <div class="f-prev">{{ s.fromPrev != null ? s.fromPrev + '% of prev' : '' }}</div>
+                    </div>
+                    }
+                </div>
+                <p class="foot-note">Avg {{ d.kpi.avgDaysToApproval != null ? d.kpi.avgDaysToApproval + ' days' : '—' }} to listing approval, {{ d.kpi.avgDaysToOnboard != null ? d.kpi.avgDaysToOnboard + ' days' : '—' }} to onboard.</p>
+                } @else {
+                <div class="empty"><i class="pi pi-inbox"></i><p>No products were collected in this period.</p></div>
+                }
+            </div>
+        </div>
+
+        <h4 class="sub-h">Activity over time</h4>
+        <div class="chart-box"><p-chart type="bar" [data]="trendChart()" [options]="barOptions" height="280px" /></div>
+        }
+
+        <!-- ================= LIVE INVENTORY ================= -->
+        @if (view() === 'inventory') {
+        <p class="foot-note top">Snapshot of {{ d.inventory.total }} live (onboarded, not sold) products for the selected branch / purpose / people — the period dates do not apply.
+            @if (d.inventory.missingPrice || d.inventory.missingSize) { <span class="warn-t"> {{ d.inventory.missingPrice }} without price · {{ d.inventory.missingSize }} without size are left out of those charts.</span> }
+        </p>
+        @if (d.inventory.total) {
+        <div class="req-grid">
+            <div class="req-card">
+                <h4 class="sub-h">By purpose</h4>
+                @for (r of d.inventory.byPurpose; track r.name) {
+                <div class="req-row"><span class="req-name">{{ r.name }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.byPurpose)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+            <div class="req-card">
+                <h4 class="sub-h">By city</h4>
+                @for (r of d.inventory.byCity; track r.name) {
+                <div class="req-row"><span class="req-name">{{ r.name }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.byCity)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+            <div class="req-card">
+                <h4 class="sub-h">By property type</h4>
+                @for (r of d.inventory.byType; track r.name) {
+                <div class="req-row"><span class="req-name">{{ r.name }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.byType)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+            <div class="req-card">
+                <h4 class="sub-h">By size (sqft)</h4>
+                @for (r of d.inventory.sqftBuckets; track r.label) {
+                <div class="req-row"><span class="req-name">{{ r.label }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.sqftBuckets)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+            <div class="req-card">
+                <h4 class="sub-h">By land area</h4>
+                @for (r of d.inventory.landBuckets; track r.label) {
+                <div class="req-row"><span class="req-name">{{ r.label }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.landBuckets)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+            <div class="req-card">
+                <h4 class="sub-h">By price — sale &amp; land</h4>
+                @for (r of d.inventory.salePriceBuckets; track r.label) {
+                <div class="req-row"><span class="req-name">{{ r.label }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.salePriceBuckets)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+            <div class="req-card">
+                <h4 class="sub-h">By rent (per month)</h4>
+                @for (r of d.inventory.rentPriceBuckets; track r.label) {
+                <div class="req-row"><span class="req-name">{{ r.label }}</span><div class="bar"><span [style.width.%]="(r.count / maxCount(d.inventory.rentPriceBuckets)) * 100"></span></div><strong>{{ r.count }}</strong></div>
+                }
+            </div>
+        </div>
+
+        <h4 class="sub-h">By location &mdash; top areas</h4>
+        <p-table [value]="d.inventory.areas" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '52rem' }" sortField="count" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th>City</th>
+                    <th>Area</th>
+                    <th class="text-center" pSortableColumn="count">Live <p-sortIcon field="count" /></th>
+                    <th class="text-center">Sell / Rent / Land</th>
+                    <th class="text-right" pSortableColumn="avgPrice">Avg price <p-sortIcon field="avgPrice" /></th>
+                    <th class="text-right" pSortableColumn="avgSqft">Avg sqft <p-sortIcon field="avgSqft" /></th>
+                    <th class="text-right" pSortableColumn="avgPricePerSqft" pTooltip="Average of price ÷ sqft for sale products">Avg ৳ / sqft <p-sortIcon field="avgPricePerSqft" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-a>
+                <tr>
+                    <td>{{ a.city }}</td>
+                    <td class="strong">{{ a.area }}</td>
+                    <td class="text-center strong">{{ a.count }}</td>
+                    <td class="text-center"><span class="chip">{{ a.sell }}</span> <span class="chip">{{ a.rent }}</span> <span class="chip">{{ a.land }}</span></td>
+                    <td class="text-right">{{ a.avgPrice | bdtAmount }}</td>
+                    <td class="text-right">{{ a.avgSqft != null ? (a.avgSqft | number: '1.0-0') : '-' }}</td>
+                    <td class="text-right">{{ a.avgPricePerSqft != null ? (a.avgPricePerSqft | number: '1.0-0') : '-' }}</td>
+                </tr>
+            </ng-template>
+        </p-table>
+        } @else {
+        <div class="empty"><i class="pi pi-building"></i><p>No live (onboarded) products match these filters.</p></div>
+        } }
+
+        <!-- ================= PRODUCT PERSONS ================= -->
+        @if (view() === 'persons') {
+        <p-table [value]="d.persons" [loading]="report.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '84rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th style="min-width: 15rem">Status</th>
+                    <th class="text-center" pSortableColumn="assignedTotal">Assigned <p-sortIcon field="assignedTotal" /></th>
+                    <th class="text-center" pTooltip="Products still in the pipeline">Open</th>
+                    <th class="text-center" pSortableColumn="stuck">Stuck <p-sortIcon field="stuck" /></th>
+                    <th class="text-center" pSortableColumn="actions" pTooltip="Stage actions the person recorded in the period">Actions <p-sortIcon field="actions" /></th>
+                    <th class="text-center" pSortableColumn="onboarded">Onboarded <p-sortIcon field="onboarded" /></th>
+                    <th class="text-center">Sold</th>
+                    <th class="text-center">Due</th>
+                    <th class="text-center">Done</th>
+                    <th class="text-center" pSortableColumn="followUpsMissed">Missed <p-sortIcon field="followUpsMissed" /></th>
+                    <th class="text-center" pSortableColumn="followUpsBacklog">Backlog <p-sortIcon field="followUpsBacklog" /></th>
+                    <th class="text-center" pTooltip="Completed in the period: calls / visits / meetings / media"><i class="pi pi-phone"></i> / <i class="pi pi-map-marker"></i> / <i class="pi pi-comments"></i> / <i class="pi pi-camera"></i></th>
+                    <th class="text-center" pSortableColumn="daysSinceActivity">Last activity <p-sortIcon field="daysSinceActivity" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-p>
+                <tr [class.row-bad]="p.health === 'Attention'">
+                    <td><app-employee-cell [userId]="p.userId" /></td>
+                    <td>
+                        <p-tag [severity]="healthSeverity(p.health)" [value]="healthLabel(p.health)" />
+                        @for (f of p.flags; track f) { <div class="flag"><i class="pi pi-flag-fill"></i> {{ f }}</div> }
+                    </td>
+                    <td class="text-center strong">{{ p.assignedTotal }}</td>
+                    <td class="text-center">{{ p.openProducts }}</td>
+                    <td class="text-center">@if (p.stuck > 0) { <span class="bad-t">{{ p.stuck }}</span> } @else { <span class="muted">0</span> }</td>
+                    <td class="text-center">{{ p.actions }}</td>
+                    <td class="text-center strong">{{ p.onboarded }}</td>
+                    <td class="text-center">{{ p.soldOut }}</td>
+                    <td class="text-center">{{ p.followUpsDue }}</td>
+                    <td class="text-center ok">{{ p.followUpsDone }}</td>
+                    <td class="text-center">@if (p.followUpsMissed > 0) { <p-tag severity="danger" [value]="p.followUpsMissed.toString()" /> } @else { <span class="muted">0</span> }</td>
+                    <td class="text-center">@if (p.followUpsBacklog > 0) { <span class="bad-t">{{ p.followUpsBacklog }}</span> } @else { <span class="muted">0</span> }</td>
+                    <td class="text-center small">{{ p.calls }} / {{ p.visits }} / {{ p.meetings }} / {{ p.media }}</td>
+                    <td class="text-center">
+                        @if (p.lastActivityAt) { <div>{{ p.lastActivityAt | date: 'dd MMM' }}</div><div class="muted small">{{ p.daysSinceActivity }} days ago</div> } @else { <span class="muted">Never</span> }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="14"><div class="empty"><i class="pi pi-inbox"></i><p>{{ range().error ? 'Fix the filters above to load data.' : 'No product-person activity for these filters.' }}</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">People with the most problems are listed first. Rules for the status are in "How to read this report".</p>
+        }
+
+        <!-- ================= DATA COLLECTORS ================= -->
+        @if (view() === 'collectors') {
+        <p-table [value]="d.collectors" [loading]="report.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '70rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th style="min-width: 15rem">Status</th>
+                    <th class="text-center" pSortableColumn="collected">Collected <p-sortIcon field="collected" /></th>
+                    <th class="text-center" pSortableColumn="perDay">Per day <p-sortIcon field="perDay" /></th>
+                    <th class="text-center">Approved</th>
+                    <th class="text-center">Rejected</th>
+                    <th class="text-center" pSortableColumn="approvalRate" pTooltip="Approved ÷ (approved + rejected)">Approval % <p-sortIcon field="approvalRate" /></th>
+                    <th class="text-center">Waiting</th>
+                    <th class="text-center">Onboarded</th>
+                    <th class="text-center">Sold</th>
+                    <th class="text-center">Live now</th>
+                    <th class="text-center">Avg days to approval</th>
+                    <th class="text-center" pSortableColumn="daysSinceCollected">Last collected <p-sortIcon field="daysSinceCollected" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-c>
+                <tr [class.row-bad]="c.health === 'Attention'">
+                    <td><app-employee-cell [userId]="c.userId" /></td>
+                    <td>
+                        <p-tag [severity]="healthSeverity(c.health)" [value]="healthLabel(c.health)" />
+                        @for (f of c.flags; track f) { <div class="flag"><i class="pi pi-flag-fill"></i> {{ f }}</div> }
+                    </td>
+                    <td class="text-center strong">{{ c.collected }}</td>
+                    <td class="text-center">{{ c.perDay }}</td>
+                    <td class="text-center">{{ c.approved }}</td>
+                    <td class="text-center">{{ c.rejected }}</td>
+                    <td class="text-center">{{ c.approvalRate != null ? c.approvalRate + '%' : '-' }}</td>
+                    <td class="text-center">{{ c.pendingApproval }}</td>
+                    <td class="text-center">{{ c.onboarded }}</td>
+                    <td class="text-center">{{ c.soldOut }}</td>
+                    <td class="text-center">{{ c.liveNow }}</td>
+                    <td class="text-center">{{ c.avgDaysToApproval != null ? c.avgDaysToApproval : '-' }}</td>
+                    <td class="text-center">
+                        @if (c.lastCollectedAt) { <div>{{ c.lastCollectedAt | date: 'dd MMM' }}</div><div class="muted small">{{ c.daysSinceCollected }} days ago</div> } @else { <span class="muted">Never</span> }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="13"><div class="empty"><i class="pi pi-inbox"></i><p>No data collectors for these filters.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">Approved / rejected / onboarded / sold describe how the products collected <em>in this period</em> progressed.</p>
+        }
+
+        <!-- ================= FOLLOW-UP MIS ================= -->
+        @if (view() === 'followups') {
+        <div class="two-col">
+            <div>
+                <h4 class="sub-h">Product follow-ups due in this period, by type</h4>
+                <p-table [value]="d.followTypes" styleClass="p-datatable-sm">
+                    <ng-template #header>
+                        <tr><th>Type</th><th class="text-center">Due</th><th class="text-center">Done</th><th class="text-center">Missed</th></tr>
+                    </ng-template>
+                    <ng-template #body let-t>
+                        <tr>
+                            <td>{{ t.type }}</td>
+                            <td class="text-center">{{ t.due }}</td>
+                            <td class="text-center ok">{{ t.done }}</td>
+                            <td class="text-center">@if (t.missed > 0) { <span class="bad-t">{{ t.missed }}</span> } @else { <span class="muted">0</span> }</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+            <div class="mis-summary">
+                <div class="kpi c-rose"><div class="kpi-icon"><i class="pi pi-exclamation-circle"></i></div><div><span class="kpi-label">Overdue backlog (all time)</span><span class="kpi-val">{{ d.kpi.followUpsBacklog }}</span><span class="kpi-sub">not completed and past due</span></div></div>
+                <div class="kpi c-green"><div class="kpi-icon"><i class="pi pi-check"></i></div><div><span class="kpi-label">Completed in period</span><span class="kpi-val">{{ d.kpi.followUpsDone }} <small>of {{ d.kpi.followUpsDue }}</small></span></div></div>
+            </div>
+        </div>
+
+        <h4 class="sub-h">Missed follow-ups <span class="count-pill">{{ d.missedFollowUps.length }}</span> <small class="muted">oldest first · all periods</small></h4>
+        <p-table [value]="d.missedFollowUps" [paginator]="d.missedFollowUps.length > 10" [rows]="10" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '58rem' }">
+            <ng-template #header>
+                <tr><th>Product</th><th>Purpose</th><th>Type</th><th>Product person</th><th>Due</th><th class="text-center">Overdue</th></tr>
+            </ng-template>
+            <ng-template #body let-m>
+                <tr>
+                    <td><div class="strong">{{ m.title || ('Product #' + m.productId) }}</div><div class="muted small">{{ m.code }} {{ m.area ? '· ' + m.area : '' }}</div></td>
+                    <td><span class="chip">{{ m.purpose }}</span></td>
+                    <td>{{ m.type }}</td>
+                    <td>@if (m.personId) { <app-employee-cell [userId]="m.personId" /> } @else { <span class="muted">Unassigned</span> }</td>
+                    <td>{{ m.dueAt | date: 'dd MMM yyyy, hh:mm a' }}</td>
+                    <td class="text-center"><p-tag [severity]="m.daysOverdue >= 7 ? 'danger' : 'warn'" [value]="m.daysOverdue + ' d'" /></td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="6"><div class="empty ok"><i class="pi pi-check-circle"></i><p>No missed product follow-ups. 🎉</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        }
+
+        <!-- ================= SOLD OUT ================= -->
+        @if (view() === 'sold') {
+        <p-table [value]="d.sold" [paginator]="d.sold.length > 10" [rows]="10" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '62rem' }">
+            <ng-template #header>
+                <tr><th>Sold on</th><th>Product</th><th>Purpose</th><th class="text-right">Price</th><th class="text-right">Sqft</th><th class="text-center">Days on market</th><th>Product person</th><th>Data collector</th></tr>
+            </ng-template>
+            <ng-template #body let-s>
+                <tr>
+                    <td>{{ s.soldAt | date: 'dd MMM yyyy' }}</td>
+                    <td><div class="strong">{{ s.title || ('Product #' + s.productId) }}</div><div class="muted small">{{ s.code }} {{ s.area ? '· ' + s.area : '' }}</div></td>
+                    <td><span class="chip">{{ s.purpose }}</span></td>
+                    <td class="text-right">{{ s.price | bdtAmount }}</td>
+                    <td class="text-right">{{ s.sqft != null ? (s.sqft | number: '1.0-0') : '-' }}</td>
+                    <td class="text-center strong">{{ s.daysOnMarket ?? '-' }}</td>
+                    <td>@if (s.personId) { <app-employee-cell [userId]="s.personId" /> } @else { <span class="muted">—</span> }</td>
+                    <td><app-employee-cell [userId]="s.dcId" /></td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="8"><div class="empty"><i class="pi pi-inbox"></i><p>No products were sold out in this period.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        }
+
+        <!-- ================= PIPELINE ================= -->
+        @if (view() === 'pipeline') {
+        <p class="foot-note top">Products still moving through the flow, longest in their current stage first. Highlighted rows are stuck (more than {{ d.period.stuckDays }} days).</p>
+        <p-table [value]="d.pipeline" [paginator]="d.pipeline.length > 10" [rows]="10" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '60rem' }">
+            <ng-template #header>
+                <tr><th>Product</th><th>Purpose</th><th>Stage</th><th class="text-center" pSortableColumn="daysInStage">Days in stage <p-sortIcon field="daysInStage" /></th><th>Product person</th><th>Data collector</th><th>Collected</th></tr>
+            </ng-template>
+            <ng-template #body let-r>
+                <tr [class.row-bad]="r.isStuck">
+                    <td><div class="strong">{{ r.title || ('Product #' + r.productId) }}</div><div class="muted small">{{ r.code }} {{ r.area ? '· ' + r.area : '' }}</div></td>
+                    <td><span class="chip">{{ r.purpose }}</span></td>
+                    <td><p-tag severity="secondary" [value]="stageLabel(r.stage)" /></td>
+                    <td class="text-center"><span [class.bad-t]="r.isStuck" class="strong">{{ r.daysInStage }}</span></td>
+                    <td>@if (r.personId) { <app-employee-cell [userId]="r.personId" /> } @else { <span class="bad-t">Unassigned</span> }</td>
+                    <td><app-employee-cell [userId]="r.dcId" /></td>
+                    <td>{{ r.createdAt | date: 'dd MMM yyyy' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="7"><div class="empty ok"><i class="pi pi-check-circle"></i><p>Nothing in the pipeline for these filters.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        @if (d.pipeline.length >= 300) { <p class="foot-note">Showing the 300 oldest.</p> } }
+    </div>
+    }
+</div>

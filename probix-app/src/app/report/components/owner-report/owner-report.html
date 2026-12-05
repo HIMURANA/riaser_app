@@ -1,0 +1,150 @@
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col md:flex-row md:items-start gap-3 justify-between">
+    <div>
+        <h1 class="text-2xl font-semibold m-0">Owner Report</h1>
+        <p class="text-muted-color mt-1 mb-0 text-sm">Owners who want to list a property, from the first call to a property added. Compare the website with each Facebook ad, and see who is slow or stuck.</p>
+    </div>
+    @if (canExportPdf()) {
+    <p-button label="Export PDF" icon="pi pi-file-pdf" size="small" severity="secondary" [outlined]="true" [loading]="exportingPdf()" [disabled]="!range()" (onClick)="exportPdf()"></p-button>
+    }
+    </div>
+
+    <!-- Period + source -->
+    <div class="card !mb-0 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div class="flex flex-wrap gap-2">
+            @for (p of presets; track p.key) {
+            <p-button [label]="p.label" size="small" [outlined]="preset() !== p.key" [severity]="preset() === p.key ? 'primary' : 'secondary'" (onClick)="setPreset(p.key)"></p-button>
+            }
+        </div>
+        @if (preset() === 'custom') {
+        <p-datepicker selectionMode="range" [readonlyInput]="true" [maxDate]="today" dateFormat="d M yy" placeholder="Pick start and end day" [ngModel]="custom()" (ngModelChange)="custom.set($event); $event?.[1] && load()" [showIcon]="true" appendTo="body" styleClass="w-full lg:w-72"></p-datepicker>
+        }
+        <p-select class="lg:ml-auto" [options]="sourceOptions" optionLabel="label" optionValue="value" [ngModel]="source()" (ngModelChange)="source.set($event); load()" appendTo="body" styleClass="w-full lg:w-48" aria-label="Source"></p-select>
+    </div>
+
+    @if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+    }
+
+    @if (loading()) {
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="card !mb-0"><p-skeleton height="3rem"></p-skeleton></div> }
+    </div>
+    } @else if (data(); as d) {
+
+    @if (!d.seesAll) {
+    <p-message severity="info" size="small">You see the owners given to you. People with "see all" see everyone.</p-message>
+    }
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3">
+        <div class="card !mb-0 !p-4"><div class="text-xs text-muted-color">Owners received</div><div class="text-3xl font-semibold">{{ d.kpi.received }}</div><div class="text-xs text-muted-color">{{ d.kpi.fromWebsite }} website · {{ d.kpi.fromAds }} ads</div></div>
+        <div class="card !mb-0 !p-4"><div class="text-xs text-muted-color">Called</div><div class="text-3xl font-semibold">{{ d.kpi.called }}</div><div class="text-xs text-muted-color">{{ pct(d.kpi.called, d.kpi.received) }} · first call after {{ d.kpi.avgFirstCallMinutes | durationMinutes }}</div></div>
+        <div class="card !mb-0 !p-4"><div class="text-xs text-muted-color">Waiting</div><div class="text-3xl font-semibold">{{ d.kpi.waiting }}</div><div class="text-xs" [class.text-red-500]="d.kpi.overdue > 0">{{ d.kpi.overdue }} overdue now · {{ d.kpi.missed }} missed a deadline</div></div>
+        <div class="card !mb-0 !p-4"><div class="text-xs text-muted-color">Sent to onboarding</div><div class="text-3xl font-semibold">{{ d.kpi.sentToOnboarding }}</div><div class="text-xs text-muted-color">avg {{ d.kpi.avgHoursToOnboarding != null ? d.kpi.avgHoursToOnboarding + ' h' : '-' }} after receiving</div></div>
+        <div class="card !mb-0 !p-4"><div class="text-xs text-muted-color">Properties added</div><div class="text-3xl font-semibold text-emerald-600">{{ d.kpi.propertiesAdded }}</div><div class="text-xs text-muted-color">{{ d.kpi.conversionRate != null ? d.kpi.conversionRate + '% of owners' : '-' }} · avg {{ d.kpi.avgDaysToProperty != null ? d.kpi.avgDaysToProperty + ' days' : '-' }}</div></div>
+        <div class="card !mb-0 !p-4"><div class="text-xs text-muted-color">Rejected / duplicate</div><div class="text-3xl font-semibold">{{ d.kpi.rejected }}</div><div class="text-xs text-muted-color">{{ d.kpi.possibleDuplicates }} possible duplicates</div></div>
+    </div>
+
+    <!-- Funnel + trend -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-3">Funnel</h2>
+            <div class="flex flex-col gap-3">
+                @for (f of d.funnel; track f.stage) {
+                <div>
+                    <div class="flex justify-between text-sm mb-1"><span>{{ f.stage }}</span><span><strong>{{ f.reached }}</strong> <span class="text-muted-color">({{ pct(f.reached, d.funnel[0].reached) }})</span></span></div>
+                    <div class="h-3 rounded bg-surface-100 dark:bg-surface-800 overflow-hidden"><div class="h-3 rounded bg-primary" [style.width.%]="funnelWidth(f.reached)"></div></div>
+                </div>
+                }
+            </div>
+        </div>
+        <div class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-3">Received and added by {{ d.period.bucket }}</h2>
+            <div class="flex items-end gap-1 h-40 overflow-x-auto" role="img" aria-label="Owners received and properties added over time">
+                @for (t of d.trend; track t.date) {
+                <div class="flex flex-col items-center justify-end gap-0.5 shrink-0" style="width: 1.1rem" [pTooltip]="t.date + ': ' + t.received + ' received, ' + t.added + ' added'">
+                    <div class="w-2 rounded-t bg-emerald-500" [style.height.%]="(t.added / maxTrend()) * 100"></div>
+                    <div class="w-2 rounded-t bg-sky-400" [style.height.%]="(t.received / maxTrend()) * 100"></div>
+                </div>
+                }
+            </div>
+            <div class="flex gap-4 text-xs text-muted-color mt-2"><span><span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span> received</span><span><span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> property added</span></div>
+        </div>
+    </div>
+
+    <!-- By source -->
+    <div class="card !mb-0">
+        <h2 class="text-lg font-semibold mt-0 mb-3">Website vs Facebook ads</h2>
+        <p-table [value]="d.bySource" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '44rem' }">
+            <ng-template #header><tr><th>Source</th><th class="text-center">Received</th><th class="text-center">Called</th><th class="text-center">First call</th><th class="text-center">Waiting</th><th class="text-center">Overdue</th><th class="text-center">Sent</th><th class="text-center">Added</th><th class="text-center">Rejected</th></tr></ng-template>
+            <ng-template #body let-s>
+                <tr><td class="font-medium">{{ s.name }}</td><td class="text-center">{{ s.data.received }}</td><td class="text-center">{{ s.data.called }}</td><td class="text-center">{{ s.data.avgFirstCallMinutes != null ? (s.data.avgFirstCallMinutes | durationMinutes) : '-' }}</td><td class="text-center">{{ s.data.waiting }}</td><td class="text-center" [class.text-red-500]="s.data.overdue > 0">{{ s.data.overdue }}</td><td class="text-center">{{ s.data.sent }}</td><td class="text-center font-semibold">{{ s.data.added }}</td><td class="text-center">{{ s.data.rejected }}</td></tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- By ad -->
+    <div class="card !mb-0">
+        <h2 class="text-lg font-semibold mt-0 mb-1">Facebook ads that collect owners</h2>
+        <p class="text-xs text-muted-color mt-0 mb-3">Spend is what Meta reports for the period, in the ad account's currency. Cost per property is spend ÷ properties added.</p>
+        <p-table [value]="d.byCampaign" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '52rem' }">
+            <ng-template #header><tr><th>Ad</th><th class="text-center">Owners</th><th class="text-center">Called</th><th class="text-center">Sent</th><th class="text-center">Added</th><th class="text-center">Rejected</th><th class="text-center">Spend</th><th class="text-center">Cost / owner</th><th class="text-center">Cost / property</th></tr></ng-template>
+            <ng-template #body let-c>
+                <tr><td class="font-medium">{{ c.name }}</td><td class="text-center">{{ c.received }}</td><td class="text-center">{{ c.called }}</td><td class="text-center">{{ c.sent }}</td><td class="text-center font-semibold">{{ c.added }}</td><td class="text-center">{{ c.rejected }}</td><td class="text-center">{{ c.spend | number: '1.0-2' }} {{ c.currency }}</td><td class="text-center">{{ c.costPerOwner != null ? (c.costPerOwner | number: '1.0-2') : '-' }}</td><td class="text-center">{{ c.costPerProperty != null ? (c.costPerProperty | number: '1.0-2') : '-' }}</td></tr>
+            </ng-template>
+            <ng-template #emptymessage><tr><td colspan="9"><div class="text-center text-muted-color py-4">No owners from Facebook ads in this period.</div></td></tr></ng-template>
+        </p-table>
+    </div>
+
+    <!-- People -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-3">Call center</h2>
+            <p-table [value]="d.byCallCenter" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '34rem' }">
+                <ng-template #header><tr><th>Person</th><th class="text-center">Owners</th><th class="text-center">Called</th><th class="text-center">First call</th><th class="text-center">Overdue</th><th class="text-center">Sent</th><th class="text-center">Rejected</th></tr></ng-template>
+                <ng-template #body let-p>
+                    <tr><td class="font-medium">{{ p.name }}</td><td class="text-center">{{ p.data.received }}</td><td class="text-center">{{ p.data.called }}</td><td class="text-center">{{ p.data.avgFirstCallMinutes != null ? (p.data.avgFirstCallMinutes | durationMinutes) : '-' }}</td><td class="text-center" [class.text-red-500]="p.data.overdue > 0">{{ p.data.overdue }}</td><td class="text-center">{{ p.data.sent }}</td><td class="text-center">{{ p.data.rejected }}</td></tr>
+                </ng-template>
+                <ng-template #emptymessage><tr><td colspan="7"><div class="text-center text-muted-color py-4">No owners were assigned in this period.</div></td></tr></ng-template>
+            </p-table>
+        </div>
+        <div class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-3">Product persons</h2>
+            <p-table [value]="d.byProductPerson" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '28rem' }">
+                <ng-template #header><tr><th>Person</th><th class="text-center">Sent to them</th><th class="text-center">Added</th><th class="text-center">Waiting</th><th class="text-center" pTooltip="Days from being sent to the property being added">Avg days to add</th></tr></ng-template>
+                <ng-template #body let-p>
+                    <tr><td class="font-medium">{{ p.name }}</td><td class="text-center">{{ p.sent }}</td><td class="text-center font-semibold">{{ p.added }}</td><td class="text-center">{{ p.waiting }}</td><td class="text-center">{{ p.avgDaysToProperty != null ? p.avgDaysToProperty : '-' }}</td></tr>
+                </ng-template>
+                <ng-template #emptymessage><tr><td colspan="5"><div class="text-center text-muted-color py-4">Nothing was sent to onboarding in this period.</div></td></tr></ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Needs attention -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-1">Overdue call-backs</h2>
+            <p class="text-xs text-muted-color mt-0 mb-3">Owners whose call-back time has passed. Click to open.</p>
+            <p-table [value]="d.overdue" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '30rem' }">
+                <ng-template #header><tr><th>Owner</th><th>Assigned to</th><th class="text-center">Late by</th></tr></ng-template>
+                <ng-template #body let-o>
+                    <tr class="cursor-pointer" (click)="openOwner(o.id)"><td><div class="font-medium">{{ o.name }}</div><div class="text-xs text-muted-color">{{ o.code }} · {{ o.source }}{{ o.neverCalled ? ' · never called' : '' }}</div></td><td>{{ o.assignee }}</td><td class="text-center text-red-500">{{ o.lateMinutes | durationMinutes }}</td></tr>
+                </ng-template>
+                <ng-template #emptymessage><tr><td colspan="3"><div class="text-center text-muted-color py-4">No overdue call-backs.</div></td></tr></ng-template>
+            </p-table>
+        </div>
+        <div class="card !mb-0">
+            <h2 class="text-lg font-semibold mt-0 mb-1">Stuck at onboarding</h2>
+            <p class="text-xs text-muted-color mt-0 mb-3">Sent to a product person more than 7 days ago, property not added yet.</p>
+            <p-table [value]="d.stuck" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '30rem' }">
+                <ng-template #header><tr><th>Owner</th><th>Product person</th><th class="text-center">Waiting</th></tr></ng-template>
+                <ng-template #body let-o>
+                    <tr class="cursor-pointer" (click)="openOwner(o.id)"><td><div class="font-medium">{{ o.name }}</div><div class="text-xs text-muted-color">{{ o.code }}</div></td><td>{{ o.productPerson }}</td><td class="text-center text-amber-600">{{ o.waitingDays }} days</td></tr>
+                </ng-template>
+                <ng-template #emptymessage><tr><td colspan="3"><div class="text-center text-muted-color py-4">Nothing is stuck.</div></td></tr></ng-template>
+            </p-table>
+        </div>
+    </div>
+    }
+</div>

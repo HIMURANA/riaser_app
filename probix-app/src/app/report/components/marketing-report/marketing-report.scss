@@ -1,0 +1,239 @@
+.idle-note {
+    margin: 0 0 1rem;
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--text-color);
+    font-size: 0.88rem;
+
+    i {
+        margin-right: 0.4rem;
+        color: #f59e0b;
+    }
+}
+
+.tab-count {
+    display: inline-block;
+    min-width: 1.35rem;
+    margin-left: 0.35rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: rgba(244, 63, 94, 0.15);
+    color: #e11d48;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.issue-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+}
+
+.issue-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--text-color);
+
+    b {
+        font-weight: 700;
+    }
+    &.bad {
+        background: rgba(244, 63, 94, 0.12);
+        color: #be123c;
+    }
+    &.warn {
+        background: rgba(245, 158, 11, 0.14);
+        color: #b45309;
+    }
+    &.info {
+        background: rgba(14, 165, 233, 0.12);
+        color: #0369a1;
+    }
+    &.active {
+        border-color: currentColor;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.12);
+    }
+}
+
+.issue-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    vertical-align: middle;
+
+    &.bad {
+        background: rgba(244, 63, 94, 0.14);
+        color: #e11d48;
+    }
+    &.warn {
+        background: rgba(245, 158, 11, 0.16);
+        color: #d97706;
+    }
+    &.info {
+        background: rgba(14, 165, 233, 0.14);
+        color: #0284c7;
+    }
+}
+
+.late {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    &.late-hard {
+        background: rgba(244, 63, 94, 0.14);
+        color: #be123c;
+    }
+}
+
+.open-link {
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.empty.good i {
+    color: #10b981;
+}
+
+.score {
+    display: inline-block;
+    min-width: 2rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+
+    &.ok {
+        background: rgba(16, 185, 129, 0.14);
+        color: #047857;
+    }
+    &.warn {
+        background: rgba(245, 158, 11, 0.16);
+        color: #b45309;
+    }
+}
+
+th.grp {
+    border-left: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.role {
+    margin-left: 2.6rem;
+}
+
+.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface-card, #fff);
+}
+
+// ---- day-by-day heat map -------------------------------------------------------------------
+.heat-wrap {
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+}
+
+.heat {
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 0.78rem;
+
+    th.day {
+        min-width: 1.9rem;
+        padding: 0 0.1rem 0.25rem;
+        font-weight: 600;
+        text-align: center;
+        color: var(--text-color-secondary);
+
+        span {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 500;
+        }
+        &.tot {
+            min-width: 5rem;
+        }
+    }
+
+    td.cell {
+        height: 1.9rem;
+        min-width: 1.9rem;
+        border-radius: 6px;
+        text-align: center;
+        font-weight: 600;
+        cursor: default;
+
+        &.h0 {
+            background: rgba(148, 163, 184, 0.12);
+        }
+        &.h1 {
+            background: rgba(16, 185, 129, 0.2);
+        }
+        &.h2 {
+            background: rgba(16, 185, 129, 0.4);
+        }
+        &.h3 {
+            background: rgba(16, 185, 129, 0.65);
+            color: #fff;
+        }
+        &.h4 {
+            background: rgba(5, 150, 105, 0.95);
+            color: #fff;
+        }
+        &.tot {
+            background: transparent;
+            text-align: left;
+            padding-left: 0.4rem;
+            white-space: nowrap;
+        }
+    }
+}
+
+// ---- ads ---------------------------------------------------------------------------------
+.ads-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .mini {
+        padding: 0.7rem 0.9rem;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 12px;
+
+        span {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-color-secondary);
+        }
+        strong {
+            font-size: 1.2rem;
+        }
+    }
+}

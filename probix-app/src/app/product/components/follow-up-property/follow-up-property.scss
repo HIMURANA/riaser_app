@@ -1,0 +1,21 @@
+:host ::ng-deep .p-stepper {
+  overflow-x: auto; /* scroll if too many steps on mobile */
+}
+
+::ng-deep .p-stepper-separator {
+    margin-top: -1.5rem;
+}
+
+.custom-select-box {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.remark-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}

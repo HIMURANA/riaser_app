@@ -1,0 +1,134 @@
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="card">
+    <app-page-guide guideKey="our-team" />
+    <p-toolbar styleClass="mb-6">
+        <ng-template #start>
+            @if (menuStore.hasPermission(contentKeyEnum.WebsiteOurTeam, permissionEnum.Write)) {
+            <p-button label="New Member" icon="pi pi-plus" severity="secondary" (onClick)="openNew()" />
+            }
+        </ng-template>
+    </p-toolbar>
+
+    <p-table
+        #dt
+        [value]="items"
+        [rows]="10"
+        [paginator]="true"
+        [loading]="loading"
+        [globalFilterFields]="['name_en', 'designation_en', 'department']"
+        dataKey="id"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [rowsPerPageOptions]="[10, 20, 30]"
+    >
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Our Team</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th style="width: 6rem">Photo</th>
+                <th pSortableColumn="name_en" style="min-width: 14rem">Name <p-sortIcon field="name_en" /></th>
+                <th style="min-width: 12rem">Designation</th>
+                <th style="min-width: 10rem">Department</th>
+                <th style="width: 8rem">Status</th>
+                <th style="width: 10rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>
+                    @if (item.image_url) {
+                    <img [src]="imageUrl(item.image_url)" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%" />
+                    }
+                </td>
+                <td>{{ item.name_en }}</td>
+                <td>{{ item.designation_en }}</td>
+                <td>{{ item.department }}</td>
+                <td>
+                    <p-tag [severity]="item.status ? 'success' : 'danger'" [value]="item.status ? 'Active' : 'Inactive'" />
+                </td>
+                <td>
+                    @if (menuStore.hasPermission(contentKeyEnum.WebsiteOurTeam, permissionEnum.Write)) {
+                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (onClick)="editItem(item)" />
+                    } @if (menuStore.hasPermission(contentKeyEnum.WebsiteOurTeam, permissionEnum.Delete)) {
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="deleteItem(item)" />
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="6" class="text-center">No team members found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Member' : 'Add Member'" [modal]="true" [style]="{ width: '780px', maxWidth: '96vw' }" styleClass="p-fluid max-sm:!h-dvh max-sm:!max-h-none max-sm:!w-screen max-sm:!max-w-none max-sm:!rounded-none">
+    <form [formGroup]="itemForm" class="grid grid-cols-1 items-start gap-4 pt-2 md:grid-cols-2 [&>div:has(app-rich-text)]:md:col-span-2 [&>div:has(app-image-upload)]:md:col-span-2 [&>div:has(p-multiselect)]:md:col-span-2 [&>div:has(label.flex)]:md:col-span-1">
+        <div>
+            <label class="block font-bold mb-2">Photo</label>
+            <app-image-upload formControlName="image_url" spec="team" />
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Name (English)</label>
+            <input type="text" pInputText formControlName="name_en" fluid />
+            <small class="p-error block mt-1" *ngIf="itemForm.controls['name_en'].invalid && itemForm.controls['name_en'].touched"> Name (English) is required. </small>
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Name (Bengali)</label>
+            <input type="text" pInputText formControlName="name_bn" fluid />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-bold mb-2">Designation (English)</label>
+                <input type="text" pInputText formControlName="designation_en" fluid />
+            </div>
+            <div>
+                <label class="block font-bold mb-2">Designation (Bengali)</label>
+                <input type="text" pInputText formControlName="designation_bn" fluid />
+            </div>
+            <div>
+                <label class="block font-bold mb-2">Department</label>
+                <input type="text" pInputText formControlName="department" fluid />
+            </div>
+            <div>
+                <label class="block font-bold mb-2">Phone</label>
+                <input type="text" pInputText formControlName="phone" fluid />
+            </div>
+            <div>
+                <label class="block font-bold mb-2">Email</label>
+                <input type="text" pInputText formControlName="email" fluid />
+            </div>
+            <div>
+                <label class="block font-bold mb-2">Order No</label>
+                <p-inputNumber formControlName="sort_order" fluid />
+            </div>
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Facebook URL</label>
+            <input type="text" pInputText formControlName="facebook_url" fluid />
+        </div>
+        <div>
+            <label class="block font-bold mb-2">LinkedIn URL</label>
+            <input type="text" pInputText formControlName="linkedin_url" fluid />
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="font-bold">Status</label>
+            <p-toggleSwitch formControlName="status" />
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="itemForm.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

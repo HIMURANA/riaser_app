@@ -1,0 +1,403 @@
+<div class="card">
+    <div class="mb-4">
+        <div class="text-2xl font-semibold">Form Queries</div>
+        <div class="text-muted-color">People who filled a Facebook lead form. Call them before the deadline, then mark junk or make it a lead for a sales person.</div>
+    </div>
+
+    <!-- Status tiles -->
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-4">
+        @for (t of [
+            { v: 'open', label: 'Open', n: counts()?.open, icon: 'pi pi-inbox', cls: '' },
+            { v: 'overdue', label: 'Overdue', n: counts()?.overdue, icon: 'pi pi-exclamation-circle', cls: 'text-red-500' },
+            { v: 'converted', label: 'Made leads', n: counts()?.converted, icon: 'pi pi-user-plus', cls: 'text-green-600' },
+            { v: 'junk', label: 'Junk', n: counts()?.junk, icon: 'pi pi-ban', cls: 'text-muted-color' },
+            { v: 'duplicate', label: 'Duplicates', n: counts()?.duplicate, icon: 'pi pi-clone', cls: 'text-orange-500' },
+            { v: 'repeat', label: 'Repeat clients', n: counts()?.repeat, icon: 'pi pi-users', cls: 'text-orange-500' }
+        ]; track t.v) {
+        <button type="button" class="text-left p-3 rounded border cursor-pointer transition-colors"
+            [ngClass]="view() === t.v ? 'border-primary bg-primary-50 dark:bg-primary-900/20' : 'border-surface-200 dark:border-surface-700 hover:bg-surface-50 dark:hover:bg-surface-800'"
+            (click)="view.set($any(t.v))">
+            <div class="text-sm text-muted-color"><i [class]="t.icon" class="mr-1"></i>{{ t.label }}</div>
+            <div class="text-2xl font-semibold" [ngClass]="t.cls">{{ t.n ?? '–' }}</div>
+        </button>
+        }
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+        <p-selectbutton [ngModel]="period()" (ngModelChange)="period.set($event)" [options]="periodOptions" optionLabel="label" optionValue="value"
+            [allowEmpty]="false" size="small" />
+        @if (period() === 'custom') {
+        <p-datepicker [ngModel]="customRange()" (ngModelChange)="customRange.set($event)" selectionMode="range" [readonlyInput]="true"
+            [showIcon]="true" dateFormat="dd M yy" placeholder="From – to" appendTo="body" [maxDate]="today" size="small" />
+        }
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+        <p-button [label]="mine() ? 'Only my queries' : 'All queries'" icon="pi pi-user" size="small" [outlined]="!mine()" (onClick)="mine.set(!mine())" />
+        @if (canFilterPerson()) {
+        <p-select [ngModel]="assigneeFilter() ?? 0" (ngModelChange)="assigneeFilter.set($event || null)" [options]="personOptions()" optionLabel="name" optionValue="id"
+            [filter]="true" filterBy="name" placeholder="Follow-up person" appendTo="body" size="small" styleClass="min-w-48" />
+        }
+        <p-select [ngModel]="sourceFilter() ?? 0" (ngModelChange)="sourceFilter.set($event || null)" [options]="sourceOptions" optionLabel="name" optionValue="id" appendTo="body" size="small" styleClass="min-w-40" />
+        @if (canFilterCampaign()) {
+        <p-select [ngModel]="campaignFilter() ?? 0" (ngModelChange)="campaignFilter.set($event || null)" [options]="campaignOptions()" optionLabel="name" optionValue="id"
+            [filter]="true" filterBy="name" placeholder="Live ad" appendTo="body" size="small" styleClass="min-w-56 max-w-80" />
+        }
+        </div>
+        <div class="flex items-center gap-2">
+            <p-iconfield>
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text" placeholder="Name, phone, email" (input)="onSearch($any($event.target).value)" />
+            </p-iconfield>
+            <p-button icon="pi pi-refresh" [text]="true" [rounded]="true" pTooltip="Refresh" (onClick)="list.reload()" />
+        </div>
+    </div>
+
+    <div class="text-xs text-muted-color mb-2">
+        <i class="pi pi-calendar mr-1"></i>{{ periodLabel() }}.
+        @if (period() !== 'all') { Overdue queries are always shown, whatever their date. }
+    </div>
+
+    @if (list.error()) {
+    <p-message severity="error">Couldn't load queries. <a class="underline cursor-pointer" (click)="list.reload()">Retry</a></p-message>
+    } @else if (list.isLoading() && !list.value()) {
+    <div class="flex flex-col gap-3">@for (i of [1, 2, 3, 4]; track i) { <p-skeleton height="3rem" /> }</div>
+    } @else {
+    @if (canAssign() && selected.length) {
+    <div class="flex flex-wrap items-center gap-2 mb-2 p-2 rounded bg-surface-100 dark:bg-surface-800">
+        <span class="text-sm font-semibold">{{ selected.length }} selected</span>
+        <p-button label="Change follow-up person" icon="pi pi-user-edit" size="small" (onClick)="openBulk()" />
+        <p-button label="Clear" severity="secondary" [text]="true" size="small" (onClick)="selected = []" />
+    </div>
+    }
+    <p-table [value]="items()" [(selection)]="selected" dataKey="id" [rowHover]="true" [tableStyle]="{ 'min-width': '60rem' }">
+        <ng-template #header>
+            <tr>
+                @if (canAssign()) { <th style="width: 3rem"><p-tableHeaderCheckbox /></th> }
+                <th>Client</th>
+                <th>From</th>
+                <th>Follow-up by</th>
+                <th>Deadline</th>
+                <th>Type</th>
+                <th class="text-right">Calls</th>
+                <th class="text-right"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-q>
+            <tr class="cursor-pointer" (click)="open(q)">
+                @if (canAssign()) { <td (click)="$event.stopPropagation()"><p-tableCheckbox [value]="q" /></td> }
+                <td>
+                    <div class="font-semibold">{{ q.clientName }}</div>
+                    <div class="text-sm text-muted-color">{{ q.phone || 'No phone' }}</div>
+                    <div class="text-xs text-muted-color">{{ q.receivedAt | date: 'dd MMM, h:mm a' }}</div>
+                    @if ((q.sameClientCount ?? 0) > 1 || q.clientLeadId) {
+                    <div class="flex flex-wrap gap-1 mt-1">
+                        @if ((q.sameClientCount ?? 0) > 1) { <p-tag [value]="'Same client ×' + q.sameClientCount" severity="warn" icon="pi pi-users" pTooltip="This phone number sent more than one query" /> }
+                        @if (q.clientLeadId) { <p-tag [value]="'Lead #' + q.clientLeadId + ' exists'" severity="info" icon="pi pi-user" pTooltip="This client already has a lead" /> }
+                    </div>
+                    }
+                </td>
+                <td class="text-sm" (click)="$event.stopPropagation()">
+                    @if (q.campaign && q.adCampaignId && canExplore()) {
+                    <a class="cursor-pointer text-primary hover:underline truncate max-w-56 block" pTooltip="Open this campaign's performance"
+                        (click)="exploreCampaign(q.adCampaignId)"><i class="pi pi-megaphone mr-1 text-xs"></i>{{ q.campaign }}</a>
+                    } @else {
+                    <div class="truncate max-w-56"><i class="mr-1 text-xs text-muted-color" [ngClass]="q.source === 2 ? 'pi pi-globe' : 'pi pi-megaphone'"></i>{{ origin(q) }}</div>
+                    }
+                    @if (q.piCode) { <div class="text-xs text-muted-color">{{ q.piCode }}</div> }
+                </td>
+                <td>{{ q.assignee?.name || '—' }}</td>
+                <td>
+                    @if (q.status === statusEnum.Open) {
+                    <span [class]="q.isOverdue ? 'text-red-500 font-semibold' : ''">{{ due(q) }}</span>
+                    <div class="text-xs text-muted-color">{{ q.dueAt | date: 'dd MMM, h:mm a' }}</div>
+                    } @else if (q.status === statusEnum.Converted) {
+                    <p-tag value="Lead created" severity="success" icon="pi pi-user-plus" />
+                    <div class="text-xs text-muted-color mt-1">{{ q.salesPerson?.name }}</div>
+                    } @else if (q.status === statusEnum.Moved) {
+                    <p-tag value="Moved to Owner Follow-up" severity="info" icon="pi pi-send" />
+                    } @else if (q.status === statusEnum.Duplicate) {
+                    <p-tag [value]="q.leadId ? 'Duplicate · Lead #' + q.leadId : 'Duplicate'" severity="warn" icon="pi pi-clone" />
+                    @if (q.duplicateOfQueryId) { <div class="text-xs text-muted-color mt-1">of query #{{ q.duplicateOfQueryId }}</div> }
+                    } @else {
+                    <p-tag value="Junk" severity="secondary" icon="pi pi-ban" />
+                    }
+                </td>
+                <td>
+                    @if (stage(q.stage); as s) { <p-tag [value]="s.label" [severity]="s.severity" [icon]="s.icon" /> }
+                    @else { <span class="text-muted-color text-sm">Not judged</span> }
+                </td>
+                <td class="text-right">{{ q.contactCount }}</td>
+                <td class="text-right whitespace-nowrap" (click)="$event.stopPropagation()">
+                    @if (q.phone) {
+                    <a [href]="'tel:' + q.phone" class="p-button p-button-rounded p-button-text p-button-sm" pTooltip="Call"><i class="pi pi-phone"></i></a>
+                    }
+                    @if (whatsapp(q.phone); as w) {
+                    <a [href]="w" target="_blank" rel="noopener" class="p-button p-button-rounded p-button-text p-button-sm p-button-success" pTooltip="WhatsApp"><i class="pi pi-whatsapp"></i></a>
+                    }
+                    <p-button icon="pi pi-angle-right" [rounded]="true" [text]="true" pTooltip="Open" (onClick)="open(q)" />
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr><td [attr.colspan]="canAssign() ? 8 : 7" class="text-center text-muted-color py-8">
+                @if (view() === 'open') { Nothing waiting. New form submissions appear here by themselves. } @else { No queries here. }
+            </td></tr>
+        </ng-template>
+    </p-table>
+    @if (total() > pageSize) {
+    <p-paginator [rows]="pageSize" [totalRecords]="total()" [first]="(page() - 1) * pageSize" (onPageChange)="onPage($event)" />
+    }
+    }
+</div>
+
+<p-dialog [visible]="!!openId()" (visibleChange)="!$event && closeDetail()" [modal]="true" [dismissableMask]="true" header="Query"
+    [style]="{ width: '56rem', 'max-width': '96vw' }" [contentStyle]="{ 'max-height': '78vh', overflow: 'auto' }">
+    @if (detail.isLoading() && !d()) {
+    <div class="flex flex-col gap-3"><p-skeleton height="3rem" /><p-skeleton height="8rem" /></div>
+    } @else if (d(); as q) {
+    <div class="flex flex-col gap-4">
+        <!-- Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <div class="text-xl font-semibold">{{ q.clientName }}</div>
+                <div class="flex flex-wrap gap-3 text-sm mt-1">
+                    @if (q.phone) { <a class="text-primary" [href]="'tel:' + q.phone"><i class="pi pi-phone mr-1"></i>{{ q.phone }}</a> }
+                    @if (whatsapp(q.phone); as w) { <a class="text-green-600" [href]="w" target="_blank" rel="noopener"><i class="pi pi-whatsapp mr-1"></i>WhatsApp</a> }
+                    @if (q.email) { <span class="text-muted-color"><i class="pi pi-envelope mr-1"></i>{{ q.email }}</span> }
+                </div>
+                <div class="text-xs text-muted-color mt-1">Received {{ q.receivedAt | date: 'dd MMM yy, h:mm a' }}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+                @if (q.status === statusEnum.Open) {
+                <p-tag [value]="q.isOverdue ? 'Overdue' : 'Open'" [severity]="q.isOverdue ? 'danger' : 'info'" />
+                @if (q.dueAt) {
+                <span class="text-sm" [class.text-red-500]="q.isOverdue">Call by {{ q.dueAt | date: 'dd MMM, h:mm a' }} ({{ due(q) }})</span>
+                } @else {
+                <span class="text-sm text-muted-color">Called · no follow-up scheduled</span>
+                }
+                } @else if (q.status === statusEnum.Converted) {
+                <p-tag value="Lead created" severity="success" icon="pi pi-user-plus" />
+                <span class="text-sm text-muted-color">Sales: {{ q.salesPerson?.name }}</span>
+                } @else if (q.status === statusEnum.Moved) {
+                <p-tag value="Moved to Owner Follow-up" severity="info" icon="pi pi-send" />
+                <span class="text-sm text-muted-color">This owner is now worked in the Owner Follow-up panel.</span>
+                } @else if (q.status === statusEnum.Duplicate) {
+                <p-tag [value]="q.leadId ? 'Duplicate · Lead #' + q.leadId : 'Duplicate'" severity="warn" icon="pi pi-clone" />
+                @if (q.duplicateOfQueryId) { <span class="text-sm text-muted-color">Same client as query #{{ q.duplicateOfQueryId }}</span> }
+                } @else {
+                <p-tag value="Junk" severity="secondary" icon="pi pi-ban" />
+                }
+                <span class="text-sm text-muted-color">Follow-up by {{ q.assignee?.name || 'nobody yet' }}</span>
+            </div>
+        </div>
+
+        <!-- Same client: other queries and the lead of this phone number -->
+        @if (rel(); as r) {
+        @if (r.leadId || r.queries.length) {
+        <div class="rounded border border-orange-300 dark:border-orange-700 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-orange-50 dark:bg-orange-900/20 border-b border-orange-200 dark:border-orange-800">
+                <div class="flex items-center gap-2">
+                    <i class="pi pi-users text-orange-500"></i>
+                    <span class="font-semibold">Same client</span>
+                    <span class="text-xs text-muted-color">{{ r.queries.length }} other {{ r.queries.length === 1 ? 'query' : 'queries' }} from this phone</span>
+                </div>
+                @if (r.leadId) {
+                <p-button [label]="'Open Lead #' + r.leadId" icon="pi pi-external-link" size="small" severity="secondary" [outlined]="true" (onClick)="openLead(r.leadId!)" />
+                }
+            </div>
+            @if (r.leadId && q.status === statusEnum.Open) {
+            <div class="px-3 py-2 text-sm text-orange-700 dark:text-orange-300 bg-orange-50/50 dark:bg-orange-900/10">
+                This client already has Lead #{{ r.leadId }}. Making another lead is not allowed; mark this query as a duplicate instead.
+            </div>
+            }
+            @for (o of r.queries; track o.id) {
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-surface-200 dark:border-surface-700"
+                [class.cursor-pointer]="o.canOpen" [class.hover:bg-surface-50]="o.canOpen" (click)="o.canOpen && openRelated(o.id)">
+                <div class="min-w-0">
+                    <div class="text-sm font-medium truncate">#{{ o.id }} · {{ o.clientName }}</div>
+                    <div class="text-xs text-muted-color truncate">
+                        {{ origin(o) }} · {{ o.receivedAt | date: 'dd MMM yy, h:mm a' }}@if (o.assignee) { · {{ o.assignee.name }} }
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    @switch (o.status) {
+                    @case (statusEnum.Open) { <p-tag value="Open" severity="info" /> }
+                    @case (statusEnum.Converted) { <p-tag [value]="o.leadId ? 'Lead #' + o.leadId : 'Lead created'" severity="success" icon="pi pi-user-plus" /> }
+                    @case (statusEnum.Duplicate) { <p-tag value="Duplicate" severity="warn" icon="pi pi-clone" /> }
+                    @default { <p-tag value="Junk" severity="secondary" icon="pi pi-ban" /> }
+                    }
+                    @if (o.canOpen) { <i class="pi pi-angle-right text-muted-color"></i> }
+                </div>
+            </div>
+            }
+        </div>
+        }
+        }
+
+        <!-- Which ad it came from -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="min-w-0">
+                <div class="text-xs text-muted-color">{{ q.source === 2 ? 'Came from the website' : 'Came from this ad' }}</div>
+                <div class="font-medium truncate"><i class="mr-1" [ngClass]="q.source === 2 ? 'pi pi-globe' : 'pi pi-megaphone'"></i>{{ origin(q) }}</div>
+                @if (q.piCode) { <div class="text-xs text-muted-color">Property {{ q.piCode }}</div> }
+            </div>
+            @if (q.adCampaignId && canExplore()) {
+            <p-button label="Explore campaign" icon="pi pi-chart-line" size="small" severity="secondary" [outlined]="true" (onClick)="exploreCampaign(q.adCampaignId)" />
+            }
+        </div>
+
+        <!-- Form answers -->
+        @if (visibleAnswers(q.answers).length) {
+        <div class="rounded border border-surface-200 dark:border-surface-700 overflow-hidden">
+            <div class="flex items-center gap-2 px-3 py-2 bg-surface-50 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700">
+                <i class="pi pi-list-check text-primary"></i>
+                <span class="font-semibold">What they answered</span>
+                <span class="text-xs text-muted-color">{{ visibleAnswers(q.answers).length }} on the form</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-surface-200 dark:bg-surface-700">
+                @for (a of visibleAnswers(q.answers); track a.question) {
+                <div class="bg-surface-0 dark:bg-surface-900 px-3 py-2.5" [class.sm:col-span-2]="answerKind(a.answer) === 'long'">
+                    <div class="text-xs text-muted-color mb-0.5">{{ prettyQuestion(a.question) }}</div>
+                    @switch (answerKind(a.answer)) {
+                    @case ('phone') { <a class="font-medium text-primary" [href]="'tel:' + a.answer"><i class="pi pi-phone mr-1 text-xs"></i>{{ a.answer }}</a> }
+                    @case ('url') { <a class="font-medium text-primary" [href]="a.answer" target="_blank" rel="noopener"><i class="pi pi-external-link mr-1 text-xs"></i>Open in Facebook</a> }
+                    @case ('email') { <a class="font-medium text-primary break-all" [href]="'mailto:' + a.answer"><i class="pi pi-envelope mr-1 text-xs"></i>{{ a.answer }}</a> }
+                    @default { <div class="font-medium whitespace-pre-line break-words">{{ prettyAnswer(a.answer) || '—' }}</div> }
+                    }
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Type -->
+        @if (q.status === statusEnum.Open && canWork()) {
+        <div>
+            <div class="font-semibold mb-2">How promising is it?</div>
+            <div class="flex flex-wrap gap-2">
+                @for (s of stageOptions; track s.value) {
+                <p-button [label]="s.label" [icon]="s.icon" size="small" [outlined]="q.stage !== s.value" (onClick)="setStage(s.value)" />
+                }
+                <p-button label="Junk" icon="pi pi-ban" size="small" severity="danger" [outlined]="true" (onClick)="start('junk')" />
+            </div>
+        </div>
+        }
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-2">
+            @if (q.status === statusEnum.Open) {
+            @if (canWork()) {
+            <p-button label="Log a call" icon="pi pi-phone" (onClick)="start('call')" />
+            <p-button label="Set next follow-up" icon="pi pi-clock" severity="secondary" [outlined]="true" (onClick)="start('schedule')" />
+            }
+            @if (canConvert()) {
+            <p-button label="Make a lead for sales" icon="pi pi-user-plus" severity="success" [disabled]="!q.phone" (onClick)="start('convert')"
+                [pTooltip]="q.phone ? '' : 'No phone number'" />
+            }
+            @if (canAssign()) {
+            <p-button label="Change follow-up person" icon="pi pi-user-edit" severity="secondary" [text]="true" (onClick)="start('assign')" />
+            }
+            @if (canWork() && canMarkDuplicate()) {
+            <p-button label="Mark as duplicate" icon="pi pi-clone" severity="warn" [outlined]="true" (onClick)="start('duplicate')" />
+            }
+            } @else if (q.status === statusEnum.Junk && canWork()) {
+            <p-button label="Reopen" icon="pi pi-replay" severity="secondary" [outlined]="true" (onClick)="reopen()" />
+            }
+        </div>
+
+        <!-- Action form -->
+        @if (action) {
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700 flex flex-col gap-3">
+            @switch (action) {
+            @case ('call') { <div class="font-semibold">Log a call</div> }
+            @case ('schedule') { <div class="font-semibold">Next follow-up</div> }
+            @case ('junk') { <div class="font-semibold">Mark as junk</div> }
+            @case ('assign') { <div class="font-semibold">Who follows this up?</div> }
+            @case ('convert') { <div class="font-semibold">Hand to a sales person</div> }
+            @case ('duplicate') { <div class="font-semibold">Mark as duplicate</div> }
+            }
+
+            @if (action === 'duplicate') {
+            <div class="text-sm">
+                This closes the query and links it to
+                @if (rel()?.leadId) { Lead #{{ rel()?.leadId }} } @else { the earlier query from this client }.
+                Nobody has to call it. This cannot be undone from here.
+            </div>
+            }
+
+            @if (action === 'assign') {
+            <p-select fluid [(ngModel)]="personId" [options]="assignOptions()" optionLabel="name" optionValue="id" [filter]="true"
+                placeholder="Call-center person" appendTo="body" [invalid]="submitted && !personId" />
+            }
+            @if (action === 'convert') {
+            <p-select fluid [(ngModel)]="personId" [options]="salesPeople()" optionLabel="name" optionValue="id" [filter]="true"
+                placeholder="Sales person" appendTo="body" [invalid]="submitted && !personId" />
+            <div class="text-xs text-muted-color">
+                Creates a lead ({{ stage(q.stage)?.label || 'normal' }}) from this query and starts the sales person's follow-up clock, like any assigned lead.
+            </div>
+            <div>
+                <label class="block mb-1 text-sm">Voice note for the sales person <span class="text-muted-color">(optional)</span></label>
+                <app-voice-recorder [(value)]="voice" />
+            </div>
+            }
+            @if (action === 'call' || action === 'schedule') {
+            <div>
+                <label class="block mb-1 text-sm">Next follow-up @if (action === 'call') { <span class="text-muted-color">(optional)</span> } @else { <span class="text-red-500">*</span> }</label>
+                <p-datepicker fluid [(ngModel)]="when" [showTime]="true" hourFormat="12" [minDate]="minDate" appendTo="body" dateFormat="dd M yy"
+                    [showIcon]="true" [showClear]="action === 'call'" [invalid]="submitted && action === 'schedule' && !when" />
+                @if (action === 'call') {
+                <div class="text-xs text-muted-color mt-1">Leave it empty if nothing more is needed. The call still counts as the follow-up done, so the query is no longer overdue.</div>
+                }
+            </div>
+            }
+            @if (action !== 'assign' && action !== 'duplicate') {
+            <textarea pTextarea rows="2" class="w-full" [(ngModel)]="text" [invalid]="submitted && needsText && !text.trim()"
+                [placeholder]="action === 'junk' ? 'Why is it junk? (wrong number, not interested…)' : action === 'convert' ? 'Note for the sales person — becomes the lead\'s remark' : 'Note (what was said)'"></textarea>
+            }
+            <div class="flex justify-end gap-2">
+                <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="action = null" />
+                <p-button label="Save" icon="pi pi-check" [loading]="busy" (onClick)="submit()" />
+            </div>
+        </div>
+        }
+
+        <!-- History -->
+        <div>
+            <div class="font-semibold mb-2">History</div>
+            <p-timeline [value]="q.activities" class="w-full [&_.p-timeline-event-opposite]:hidden">
+                <ng-template #marker let-a>
+                    <span class="flex w-7 h-7 items-center justify-center rounded-full bg-surface-200 dark:bg-surface-700">
+                        <i [class]="activityLabels[a.kind]?.icon" class="!text-xs"></i>
+                    </span>
+                </ng-template>
+                <ng-template #content let-a>
+                    <div class="mb-3">
+                        <div class="text-sm">
+                            <span class="font-medium">{{ activityLabels[a.kind]?.label }}</span>
+                            <span class="text-muted-color"> · {{ a.by?.name || 'System' }} · {{ a.createdAt | date: 'dd MMM yy, h:mm a' }}</span>
+                        </div>
+                        @if (a.assignee) { <div class="text-sm text-muted-color">→ {{ a.assignee.name }}</div> }
+                        @if (a.note) { <div class="text-sm whitespace-pre-line">{{ a.note }}</div> }
+                        @if (a.nextFollowUpAt) { <div class="text-sm text-muted-color">Next follow-up {{ a.nextFollowUpAt | date: 'dd MMM, h:mm a' }}</div> }
+                    </div>
+                </ng-template>
+            </p-timeline>
+        </div>
+    </div>
+    }
+</p-dialog>
+
+<p-dialog header="Change follow-up person" [modal]="true" [dismissableMask]="true" [visible]="bulkOpen" (visibleChange)="bulkOpen = $event"
+    [style]="{ width: '28rem', 'max-width': '95vw' }">
+    <div class="flex flex-col gap-3">
+        <p class="m-0 text-sm text-muted-color">{{ selected.length }} {{ selected.length === 1 ? 'query goes' : 'queries go' }} to the person you pick. Queries they already follow up stay as they are.</p>
+        <p-select fluid [(ngModel)]="bulkPersonId" [options]="followUpPeople.value()?.data ?? []" optionLabel="name" optionValue="id" [filter]="true"
+            placeholder="Call-center person" appendTo="body" [invalid]="bulkSubmitted && !bulkPersonId" />
+    </div>
+    <ng-template #footer>
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="bulkOpen = false" />
+        <p-button label="Move" icon="pi pi-check" [loading]="busy" (onClick)="saveBulk()" />
+    </ng-template>
+</p-dialog>

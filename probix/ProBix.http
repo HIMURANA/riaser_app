@@ -1,0 +1,6 @@
+@ProBix_HostAddress = http://localhost:5189
+
+GET {{ProBix_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,99 @@
+<article class="lc" [ngClass]="'tone-' + tone()" [class.is-selected]="selected()">
+    @if (selectable()) {
+    <label class="lc-check" (click)="$event.stopPropagation()">
+        <input type="checkbox" [checked]="selected()" (change)="toggle($event)" [attr.aria-label]="'Select lead ' + lead().id" />
+    </label>
+    }
+
+    <div class="lc-avatar" aria-hidden="true">{{ initials() }}</div>
+
+    <div class="lc-body">
+        <!-- Who -->
+        <header class="lc-head">
+            <button type="button" class="lc-name" (click)="details.emit()" pTooltip="Open lead details" tooltipPosition="top">{{ lead().clientInformation.fullName }}</button>
+            <span class="lc-id">#{{ lead().id }}</span>
+            @if (lead().clientInformation.occupation) {
+            <span class="lc-chip muted">{{ lead().clientInformation.occupation }}</span>
+            }
+            @if (canCall() && lead().clientInformation.phone) {
+            <button type="button" class="lc-phone" (click)="call(lead().clientInformation.phone, $event)" [pTooltip]="'Call ' + lead().clientInformation.phone">
+                <i class="pi pi-phone"></i> {{ lead().clientInformation.phone }}
+            </button>
+            }
+        </header>
+
+        <!-- What they want -->
+        <div class="lc-want" [pTooltip]="requirementTip()" tooltipPosition="bottom" [tooltipDisabled]="!requirementTip()">
+            <span class="lc-chip" [ngClass]="purpose().cls">{{ purpose().label }}</span>
+            @if (lead().clientRequirement?.propertyTypeName) {
+            <span class="lc-chip"><i class="pi pi-home"></i> {{ lead().clientRequirement.propertyTypeName }}</span>
+            }
+            @if (lead().clientRequirement?.areaName) {
+            <span class="lc-chip"><i class="pi pi-map-marker"></i> {{ lead().clientRequirement.areaName }}@if (lead().clientRequirement.zone) { , {{ lead().clientRequirement.zone }} }</span>
+            }
+            @if (lead().clientRequirement?.minSize || lead().clientRequirement?.maxSize) {
+            <span class="lc-chip"><i class="pi pi-arrows-alt"></i> {{ lead().clientRequirement.minSize }}@if (lead().clientRequirement.maxSize) { – {{ lead().clientRequirement.maxSize }} } {{ lead().clientRequirement.measurementUnitId | mouShortName }}</span>
+            }
+            @if (lead().clientRequirement?.minBudget || lead().clientRequirement?.maxBudget) {
+            <span class="lc-chip money"><i class="pi pi-wallet"></i> {{ num(lead().clientRequirement.minBudget) | bdtAmount }}@if (lead().clientRequirement.maxBudget) { – {{ num(lead().clientRequirement.maxBudget) | bdtAmount }} }</span>
+            }
+            @if (lead().clientRequirement?.bedRoom) {
+            <span class="lc-chip"><i class="pi pi-moon"></i> {{ lead().clientRequirement.bedRoom }} bed</span>
+            }
+        </div>
+
+        @if (lead().comment) {
+        <p class="lc-remark" [pTooltip]="lead().comment!" tooltipPosition="bottom" [tooltipStyleClass]="'lc-tip'"><i class="pi pi-comment"></i> {{ lead().comment }}</p>
+        }
+
+        <!-- Where it stands -->
+        <div class="lc-meta">
+            @if (lead().leadAssign) {
+            <span class="lc-who" pTooltip="Who has this lead now, and since when">
+                <i class="pi pi-user"></i> <b>{{ owner() }}</b> <small>since {{ lead().leadAssign!.createdAt | date: 'dd MMM, h:mm a' }}</small>
+            </span>
+            } @else {
+            <span class="lc-state new"><i class="pi pi-inbox"></i> Not assigned yet</span>
+            }
+
+            @if (showStage() && stage()) {
+            <span class="lc-state stage"><i class="pi pi-flag"></i> {{ stage() }}</span>
+            }
+
+            @if (lead().junkRequested) {
+            <span class="lc-state ro" [pTooltip]="readOnlyText() || 'A junk request is waiting for the call center.'"><i class="pi pi-trash"></i> Junk requested</span>
+            } @else if (lead().isReadOnly) {
+            <span class="lc-state ro" [pTooltip]="readOnlyText()"><i class="pi pi-lock"></i> View only · {{ lead().readOnlyReason === 'missed' ? 'follow-up missed' : 'transferred' }}</span>
+            }
+
+            @if (lead().noFollowUp) {
+            <span class="lc-state warn" pTooltip="Still in the pipeline but no follow-up is planned. Plan the next follow-up, or ask to junk it."><i class="pi pi-calendar-times"></i> No follow-up planned</span>
+            }
+
+            @if (lead().followUpSlaStatus === slaMissed) {
+            <span class="lc-state bad" pTooltip="The seller did not follow up before the deadline"><i class="pi pi-times-circle"></i> First follow-up missed</span>
+            } @else if (lead().followUpSlaStatus === slaPending && lead().followUpDueAt && lead().leadAssign) {
+            <span class="lc-state warn" pTooltip="Follow up before this time or the lead is flagged as missed"><i class="pi pi-stopwatch"></i> Follow up by {{ lead().followUpDueAt | date: 'dd MMM, h:mm a' }}</span>
+            <app-follow-up-countdown [dueAt]="lead().followUpDueAt" [auto]="true" />
+            }
+
+            @if (lead().overdueFollowUpAt) {
+            <span class="lc-state bad" [pTooltip]="'A scheduled follow-up was due ' + (lead().overdueFollowUpAt | date: 'dd MMM yyyy, h:mm a') + ' and is not done'"><i class="pi pi-calendar-times"></i> Schedule overdue · {{ lead().overdueFollowUpAt | date: 'dd MMM' }}</span>
+            }
+        </div>
+
+        <footer class="lc-foot">
+            @if (sourceName()) {
+            <span class="lc-chip src" pTooltip="Where the lead came from">{{ sourceName() }}</span>
+            }
+            @if (lead().affiliateName) {
+            <span class="muted small">via {{ lead().affiliateName }}</span>
+            }
+            <span class="muted small" [pTooltip]="'Entered by ' + enteredBy() + ' on ' + (lead().createdAt | date: 'dd MMM yyyy, h:mm a')"><i class="pi pi-pencil"></i> {{ enteredBy() }} · {{ lead().createdAt | date: 'dd MMM yy, h:mm a' }}</span>
+        </footer>
+    </div>
+
+    <div class="lc-actions" (click)="$event.stopPropagation()">
+        <ng-content select="[actions]"></ng-content>
+    </div>
+</article>

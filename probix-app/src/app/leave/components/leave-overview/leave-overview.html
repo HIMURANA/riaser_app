@@ -1,0 +1,358 @@
+<!-- ══════════════════════════════════════════════
+     LEAVE OVERVIEW PAGE
+══════════════════════════════════════════════ -->
+<div class="leave-page">
+    <!-- ── Page Header ── -->
+    <div class="page-header-container flex justify-between items-start mb-6">
+        <div class="page-header">
+            <h1 class="page-title">{{ isReadOnlyMode ? viewingUserName + "'s Leave Overview" : 'My Leave' }}</h1>
+            <p class="page-subtitle">{{ isReadOnlyMode ? 'Review leave balances, pending requests, and upcoming time off for this employee.' : 'Track your leave balance, pending requests and upcoming time off' }}</p>
+        </div>
+
+        <div class="header-actions flex gap-3">
+            <button pButton *ngIf="!isReadOnlyMode" label="+ Request Leave" class="request-btn" (click)="onLeaveRequest()"></button>
+
+            <button pButton *ngIf="isReadOnlyMode" icon="pi pi-times" severity="secondary" [text]="true" [rounded]="true" (click)="closeDialog()" pTooltip="Close" tooltipPosition="left"></button>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SECTION 1 — LEAVE BALANCE
+    ══════════════════════════════════════ -->
+    <section class="section">
+        <div class="section-header">
+            <div class="section-title-group">
+                <span class="section-icon-wrap" style="background: #ede9fe">
+                    <i class="pi pi-wallet" style="color: #7c3aed"></i>
+                </span>
+                <div>
+                    <h2 class="section-title">Leave Balance</h2>
+                    <p class="section-desc">
+                        Your entitlement and remaining days per leave category
+                        <ng-container *ngIf="leavePeriod() as p">· Leave year {{ p.start | date: 'd MMM' }} – {{ p.end | date: 'd MMM y' }} (allowances are restored every year)</ng-container>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="balance-grid">
+            <div class="balance-card" *ngFor="let lb of leaveBalance(); let i = index">
+                <!-- Gradient accent bar -->
+                <div class="balance-accent" [style.background]="palette(i).gradient"></div>
+
+                <div class="balance-body">
+                    <!-- Icon + type -->
+                    <div class="balance-top">
+                        <div class="balance-icon" [style.background]="palette(i).gradient">
+                            <i class="pi" [class]="palette(i).icon"></i>
+                        </div>
+                        <div class="balance-type-info">
+                            <h3 class="balance-type-name">{{lb.leaveType?.name}}</h3>
+                            <p class="balance-type-desc">{{lb.leaveType?.description || 'Leave category'}}</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="balance-progress-wrap" [pTooltip]="getUsedDays(lb) + ' of ' + lb.allocated_leave_days + ' days used'" tooltipPosition="top">
+                        <div class="balance-progress-track">
+                            <div class="balance-progress-fill" [style.width.%]="getUsedPercent(lb)" [style.background]="palette(i).gradient"></div>
+                        </div>
+                        <div class="balance-progress-labels">
+                            <span>{{getUsedDays(lb)}} used</span>
+                            <span>{{lb.allocated_leave_days}} total</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats row -->
+                    <div class="balance-stats">
+                        <div class="stat-pill stat-pill-remaining">
+                            <span class="stat-num">{{lb.remaining_leave_days}}</span>
+                            <span class="stat-lbl">days left</span>
+                        </div>
+                        <div class="stat-pill stat-pill-used">
+                            <span class="stat-num">{{getUsedDays(lb)}}</span>
+                            <span class="stat-lbl">days used</span>
+                        </div>
+                        <div class="stat-pill stat-pill-total">
+                            <span class="stat-num">{{lb.allocated_leave_days}}</span>
+                            <span class="stat-lbl">total</span>
+                        </div>
+                    </div>
+
+                    <!-- Roster: what can actually be requested this month -->
+                    <div *ngIf="lb.roster?.rules?.monthly_limit" class="mt-3 px-3 py-2 rounded-lg text-xs flex items-center gap-2" style="background: rgba(249, 115, 22, 0.1); color: #c2410c">
+                        <i class="pi pi-calendar"></i>
+                        <span>You can request <b>{{ lb.roster?.usable_this_month }}</b> roster day(s) this month</span>
+                    </div>
+
+                    <button type="button" class="mt-3 w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium cursor-pointer bg-transparent" style="border-color: var(--p-surface-300, #cbd5e1); color: inherit" (click)="openDetails(lb)">
+                        <i class="pi pi-list"></i> View details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state col-span-full" *ngIf="leaveBalance().length === 0">
+                <i class="pi pi-wallet"></i>
+                <p>No leave balance found. Contact HR to assign leave types.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 2 — AWAITING APPROVAL
+    ══════════════════════════════════════ -->
+    <section class="section">
+        <div class="section-header">
+            <div class="section-title-group">
+                <span class="section-icon-wrap" style="background: #fef3c7">
+                    <i class="pi pi-clock" style="color: #d97706"></i>
+                </span>
+                <div>
+                    <h2 class="section-title">Awaiting Approval</h2>
+                    <p class="section-desc">Requests you've submitted that are pending manager review</p>
+                </div>
+            </div>
+            <div class="section-badge" *ngIf="pendingLeaves().length > 0">{{pendingLeaves().length}} pending</div>
+        </div>
+
+        <!-- Instruction tip -->
+        <div class="instruction-tip" *ngIf="pendingLeaves().length > 0">
+            <i class="pi pi-info-circle"></i>
+            <span>These requests are waiting for manager approval. You can cancel a request before it is approved.</span>
+        </div>
+
+        <div class="request-grid">
+            <div class="request-card pending-card" *ngFor="let item of pendingLeaves()">
+                <!-- Status ribbon -->
+                <div class="request-ribbon ribbon-pending"><i class="pi pi-clock"></i> {{item.status}}</div>
+
+                <!-- Leave type pill -->
+                <div class="request-type-pill" style="border-color: #f59e0b; color: #d97706">{{item.leaveType?.name || 'Leave'}}</div>
+
+                <!-- Date range -->
+                <div class="request-dates">
+                    <div class="date-block">
+                        <span class="date-label">FROM</span>
+                        <span class="date-value">{{ msToDate(item.start_date || item.roaster_date) }}</span>
+                    </div>
+                    <div class="date-arrow" *ngIf="item.end_date">
+                        <i class="pi pi-arrow-right"></i>
+                    </div>
+                    <div class="date-block" *ngIf="item.end_date">
+                        <span class="date-label">UNTIL</span>
+                        <span class="date-value">{{ msToDate(item.end_date) }}</span>
+                    </div>
+                </div>
+
+                <!-- Duration + Reason -->
+                <div class="request-meta">
+                    <span class="meta-duration"> <i class="pi pi-hourglass"></i> {{computeDays(item)}} day(s) </span>
+                    <span class="meta-reason" *ngIf="item.reason"> <i class="pi pi-align-left"></i> {{item.reason}} </span>
+                </div>
+
+                <!-- Delegate ("Assign Responsibilities To") status -->
+                <div class="delegate-chip" [ngClass]="delegateStatusClass(item)" *ngIf="item.assign_to" [pTooltip]="'Your delegate must accept before they can act on your behalf'" tooltipPosition="top">
+                    <i class="pi pi-user-plus"></i>
+                    <span>Delegated to <strong>{{ getAssignedUserName(item) }}</strong> — {{ delegateStatusLabel(item) }}</span>
+                </div>
+
+                <!-- ── Timestamps ── -->
+                <div class="ts-block">
+                    <div class="ts-row ts-requested">
+                        <i class="pi pi-send"></i>
+                        <span class="ts-label">Requested</span>
+                        <span class="ts-value">{{ msToDateTime(item.createdAt) }}</span>
+                    </div>
+                </div>
+
+                <!-- Cancel action -->
+                <div class="request-actions" *ngIf="!isReadOnlyMode">
+                    <button pButton label="Cancel Request" icon="pi pi-times" severity="danger" [text]="true" size="small" (click)="cancelRequest(item)" pTooltip="Withdraw this leave request" tooltipPosition="top"></button>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state col-span-full" *ngIf="pendingLeaves().length === 0">
+                <i class="pi pi-check-circle" style="color: #22c55e"></i>
+                <p>No pending requests — you're all clear!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 3 — UPCOMING TIME OFF
+    ══════════════════════════════════════ -->
+    <section class="section">
+        <div class="section-header">
+            <div class="section-title-group">
+                <span class="section-icon-wrap" style="background: #dcfce7">
+                    <i class="pi pi-calendar-plus" style="color: #16a34a"></i>
+                </span>
+                <div>
+                    <h2 class="section-title">Upcoming Time Off</h2>
+                    <p class="section-desc">Approved leave scheduled in the future</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instruction tip -->
+        <div class="instruction-tip tip-green" *ngIf="approvedLeaves().length > 0">
+            <i class="pi pi-info-circle"></i>
+            <span>These leaves have been approved. Make sure to hand off your tasks before the leave date.</span>
+        </div>
+
+        <div class="request-grid">
+            <div class="request-card approved-card" *ngFor="let item of approvedLeaves()">
+                <!-- Status ribbon -->
+                <div class="request-ribbon ribbon-approved"><i class="pi pi-check-circle"></i> {{item.status}}</div>
+
+                <!-- Leave type pill -->
+                <div class="request-type-pill" style="border-color: #22c55e; color: #15803d">{{item.leaveType?.name || 'Leave'}}</div>
+
+                <!-- Date range -->
+                <div class="request-dates">
+                    <div class="date-block">
+                        <span class="date-label">FROM</span>
+                        <span class="date-value">{{ msToDate(item.start_date || item.roaster_date) }}</span>
+                    </div>
+                    <div class="date-arrow" *ngIf="item.end_date">
+                        <i class="pi pi-arrow-right"></i>
+                    </div>
+                    <div class="date-block" *ngIf="item.end_date">
+                        <span class="date-label">UNTIL</span>
+                        <span class="date-value">{{ msToDate(item.end_date) }}</span>
+                    </div>
+                </div>
+
+                <!-- Duration + Reason -->
+                <div class="request-meta">
+                    <span class="meta-duration"> <i class="pi pi-hourglass"></i> {{computeDays(item)}} day(s) </span>
+                    <span class="meta-reason" *ngIf="item.reason"> <i class="pi pi-align-left"></i> {{item.reason}} </span>
+                </div>
+
+                <!-- Delegate ("Assign Responsibilities To") status -->
+                <div class="delegate-chip" [ngClass]="delegateStatusClass(item)" *ngIf="item.assign_to" [pTooltip]="'Your delegate must accept before they can act on your behalf'" tooltipPosition="top">
+                    <i class="pi pi-user-plus"></i>
+                    <span>Delegated to <strong>{{ getAssignedUserName(item) }}</strong> — {{ delegateStatusLabel(item) }}</span>
+                </div>
+
+                <!-- ── Timestamps ── -->
+                <div class="ts-block">
+                    <div class="ts-row ts-requested">
+                        <i class="pi pi-send"></i>
+                        <span class="ts-label">Requested</span>
+                        <span class="ts-value">{{ msToDateTime(item.createdAt) }}</span>
+                    </div>
+                    <div class="ts-row ts-approved">
+                        <i class="pi pi-check-circle"></i>
+                        <span class="ts-label">Approved</span>
+                        <span class="ts-value">{{ msToDateTime(item.approvedAt) }}</span>
+                    </div>
+                </div>
+
+                <!-- Countdown hint -->
+                <div class="approved-hint">
+                    <i class="pi pi-calendar"></i>
+                    Planned and confirmed — enjoy your time off!
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state col-span-full" *ngIf="approvedLeaves().length === 0">
+                <i class="pi pi-calendar"></i>
+                <p>No upcoming time off scheduled.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECTION 4 — REJECTED REQUESTS
+    ══════════════════════════════════════ -->
+    <section class="section">
+        <div class="section-header">
+            <div class="section-title-group">
+                <span class="section-icon-wrap" style="background: #fee2e2">
+                    <i class="pi pi-ban" style="color: #dc2626"></i>
+                </span>
+                <div>
+                    <h2 class="section-title">Rejected Requests</h2>
+                    <p class="section-desc">Leave requests that were declined by your manager</p>
+                </div>
+            </div>
+            <div class="section-badge section-badge-rejected" *ngIf="rejectedLeaves().length > 0">{{rejectedLeaves().length}} rejected</div>
+        </div>
+
+        <!-- Instruction tip -->
+        <div class="instruction-tip tip-red" *ngIf="rejectedLeaves().length > 0">
+            <i class="pi pi-info-circle"></i>
+            <span>These requests were not approved. Review the rejection reason below and contact HR if you have questions.</span>
+        </div>
+
+        <div class="request-grid">
+            <div class="request-card rejected-card" *ngFor="let item of rejectedLeaves()">
+                <!-- Status ribbon -->
+                <div class="request-ribbon ribbon-rejected"><i class="pi pi-times-circle"></i> {{item.status}}</div>
+
+                <!-- Leave type pill -->
+                <div class="request-type-pill" style="border-color: #ef4444; color: #dc2626">{{item.leaveType?.name ?? 'Leave'}}</div>
+
+                <!-- Date range -->
+                <div class="request-dates">
+                    <div class="date-block">
+                        <span class="date-label">FROM</span>
+                        <span class="date-value">{{ msToDate(item.start_date || item.roaster_date) }}</span>
+                    </div>
+                    <div class="date-arrow" *ngIf="item.end_date">
+                        <i class="pi pi-arrow-right"></i>
+                    </div>
+                    <div class="date-block" *ngIf="item.end_date">
+                        <span class="date-label">UNTIL</span>
+                        <span class="date-value">{{ msToDate(item.end_date) }}</span>
+                    </div>
+                </div>
+
+                <!-- Duration + employee reason -->
+                <div class="request-meta">
+                    <span class="meta-duration"> <i class="pi pi-hourglass"></i> {{computeDays(item)}} day(s) </span>
+                    <span class="meta-reason" *ngIf="item.reason"> <i class="pi pi-align-left"></i> {{item.reason}} </span>
+                </div>
+
+                <!-- ── Timestamps ── -->
+                <div class="ts-block">
+                    <div class="ts-row ts-requested">
+                        <i class="pi pi-send"></i>
+                        <span class="ts-label">Requested</span>
+                        <span class="ts-value">{{ msToDateTime(item.createdAt) }}</span>
+                    </div>
+                    <div class="ts-row ts-rejected">
+                        <i class="pi pi-times-circle"></i>
+                        <span class="ts-label">Rejected</span>
+                        <span class="ts-value">{{ msToDateTime(item.rejectedAt) }}</span>
+                    </div>
+                </div>
+
+                <!-- Rejection note from HR -->
+                <div class="rejected-note" *ngIf="item.rejected_note">
+                    <div class="rejected-note-header">
+                        <i class="pi pi-comment"></i>
+                        <span>Manager's Note</span>
+                    </div>
+                    <p class="rejected-note-text">{{ item.rejected_note }}</p>
+                </div>
+
+                <!-- No note fallback -->
+                <div class="rejected-hint" *ngIf="!item.rejected_note">
+                    <i class="pi pi-info-circle"></i>
+                    No rejection reason was provided.
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state col-span-full" *ngIf="rejectedLeaves().length === 0">
+                <i class="pi pi-check-circle" style="color: #22c55e"></i>
+                <p>No rejected requests — great standing!</p>
+            </div>
+        </div>
+    </section>
+</div>

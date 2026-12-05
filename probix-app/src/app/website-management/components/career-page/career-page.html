@@ -1,0 +1,31 @@
+<p-toast position="top-right" />
+
+<div class="card">
+    <app-page-guide guideKey="career-page" />
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h5 class="m-0">Career Intro</h5>
+            <p class="mt-1 mb-0 text-sm text-muted-color">Controls the public Career title and introduction. Manage banner media and copy in Company Banners, and values in Career Values.</p>
+        </div>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" [disabled]="form.invalid" (onClick)="save()" />
+    </div>
+
+    <form [formGroup]="form" class="flex flex-col gap-4">
+        <div>
+            <label class="block font-bold mb-2">Title (English)</label>
+            <input type="text" pInputText formControlName="title_en" fluid />
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Title (Bengali)</label>
+            <input type="text" pInputText formControlName="title_bn" fluid />
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Description (English)</label>
+            <textarea pTextarea rows="4" formControlName="description_en" fluid></textarea>
+        </div>
+        <div>
+            <label class="block font-bold mb-2">Description (Bengali)</label>
+            <textarea pTextarea rows="4" formControlName="description_bn" fluid></textarea>
+        </div>
+    </form>
+</div>

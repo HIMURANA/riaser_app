@@ -1,0 +1,125 @@
+<p-toast position="top-right"></p-toast>
+
+<button
+    pButton
+    type="button"
+    class="nb-trigger"
+    [class.nb-has-count]="count() > 0"
+    pRipple
+    (click)="op.toggle($event); fetchPending(); fetchNotifications()"
+    [attr.aria-label]="count() > 0 ? count() + ' new notifications' : 'Notifications'"
+    [pTooltip]="count() > 0 ? count() + ' new notification' + (count() > 1 ? 's' : '') : 'Notifications'"
+    tooltipPosition="bottom"
+>
+    <i class="pi pi-bell"></i>
+    <span class="nb-dot" *ngIf="count() > 0"></span>
+</button>
+
+<p-popover #op styleClass="nb-popover">
+    <ng-template #content>
+        <div class="nb-panel">
+            <!-- Tabs -->
+            <div class="nb-tabs">
+                <button type="button" class="nb-tab" [class.nb-tab-active]="activeTab() === 'action'" (click)="setTab('action')">
+                    <i class="pi pi-user-plus"></i>
+                    Action Required
+                    <span class="nb-tab-badge" *ngIf="pendingReviews().length > 0">{{ pendingReviews().length }}</span>
+                </button>
+                <button type="button" class="nb-tab" [class.nb-tab-active]="activeTab() === 'feed'" (click)="setTab('feed')">
+                    <i class="pi pi-bell"></i>
+                    Notifications
+                    <span class="nb-tab-badge" *ngIf="unreadCount() > 0">{{ unreadCount() }}</span>
+                </button>
+            </div>
+
+            <!-- ══════════ Action Required — delegate accept/decline ══════════ -->
+            <ng-container *ngIf="activeTab() === 'action'">
+                <div class="nb-panel-header">
+                    <span class="nb-panel-sub" *ngIf="pendingReviews().length > 0">{{ pendingReviews().length }} request{{ pendingReviews().length > 1 ? 's' : '' }} waiting on you</span>
+                    <span class="nb-panel-sub" *ngIf="pendingReviews().length === 0">You're all caught up</span>
+                </div>
+
+                <div class="nb-list" *ngIf="pendingReviews().length > 0; else emptyAction">
+                    <div class="nb-card" *ngFor="let leave of pendingReviews()">
+                        <div class="nb-card-main" (click)="toggleExpand(leave)">
+                            <img [src]="avatarUrl(leave)" class="nb-avatar" alt="" />
+                            <div class="nb-card-info">
+                                <div class="nb-card-title">
+                                    <strong>{{ leave.user?.name || 'A colleague' }}</strong>
+                                    wants you to cover for them
+                                </div>
+                                <div class="nb-card-meta">
+                                    <span class="nb-chip"><i class="pi pi-tag"></i>{{ leave.leaveType?.name || 'Leave' }}</span>
+                                    <span class="nb-chip"><i class="pi pi-calendar"></i>{{ dateRange(leave) }}</span>
+                                </div>
+                            </div>
+                            <i class="pi nb-chevron" [ngClass]="expandedId() === leave.id ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                        </div>
+
+                        <div class="nb-card-details" *ngIf="expandedId() === leave.id">
+                            <p class="nb-reason" *ngIf="leave.reason"><i class="pi pi-comment"></i> {{ leave.reason }}</p>
+                            <textarea
+                                pTextarea
+                                class="nb-note"
+                                rows="2"
+                                [autoResize]="true"
+                                placeholder="Add a quick note (optional)…"
+                                [ngModel]="noteFor(leave.id)"
+                                (ngModelChange)="onNoteChange(leave.id, $event)"
+                                [disabled]="submittingId() === leave.id"
+                            ></textarea>
+                        </div>
+
+                        <div class="nb-card-actions">
+                            <button pButton type="button" class="nb-btn nb-btn-decline" [disabled]="submittingId() === leave.id" (click)="respond(leave, false, op, $event)">
+                                <i class="pi pi-times"></i>
+                                Decline
+                            </button>
+                            <button pButton type="button" class="nb-btn nb-btn-accept" [disabled]="submittingId() === leave.id" (click)="respond(leave, true, op, $event)">
+                                <i class="pi" [ngClass]="submittingId() === leave.id ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+                                Accept
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #emptyAction>
+                    <div class="nb-empty">
+                        <i class="pi pi-check-circle"></i>
+                        <span>No pending assignment requests right now.</span>
+                    </div>
+                </ng-template>
+            </ng-container>
+
+            <!-- ══════════ Notifications — generic feed ══════════ -->
+            <ng-container *ngIf="activeTab() === 'feed'">
+                <div class="nb-panel-header nb-panel-header-row">
+                    <span class="nb-panel-sub" *ngIf="unreadCount() > 0">{{ unreadCount() }} unread</span>
+                    <span class="nb-panel-sub" *ngIf="unreadCount() === 0">You're all caught up</span>
+                    <button type="button" class="nb-mark-all" *ngIf="unreadCount() > 0" (click)="markAllNotificationsRead($event)">Mark all read</button>
+                </div>
+
+                <div class="nb-feed" *ngIf="notifications().length > 0; else emptyFeed">
+                    <div class="nb-feed-item" *ngFor="let n of notifications()" [class.nb-feed-unread]="!n.isRead" (click)="openNotification(n, op)">
+                        <span class="nb-feed-icon" [ngClass]="notificationColorClass(n.type)">
+                            <i class="pi" [ngClass]="notificationIcon(n.type)"></i>
+                        </span>
+                        <div class="nb-feed-info">
+                            <div class="nb-feed-title">{{ n.title }}</div>
+                            <div class="nb-feed-message">{{ n.message }}</div>
+                            <div class="nb-feed-time">{{ timeAgo(n.createdAt) }}</div>
+                        </div>
+                        <span class="nb-feed-dot" *ngIf="!n.isRead"></span>
+                    </div>
+                </div>
+
+                <ng-template #emptyFeed>
+                    <div class="nb-empty">
+                        <i class="pi pi-bell"></i>
+                        <span>No notifications yet.</span>
+                    </div>
+                </ng-template>
+            </ng-container>
+        </div>
+    </ng-template>
+</p-popover>

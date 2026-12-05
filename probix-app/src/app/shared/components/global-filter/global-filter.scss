@@ -1,0 +1,68 @@
+.global-filter-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+
+    &.column {
+        flex-direction: column;
+        align-items: flex-start;
+
+        .filter-controls {
+            flex-direction: column;
+            width: 100%;
+
+            .filter-field {
+                width: 100%;
+                ::ng-deep .p-select, ::ng-deep .p-datepicker {
+                    width: 100%;
+                }
+            }
+        }
+
+        .filter-actions {
+            width: 100%;
+            display: flex;
+            gap: 0.5rem;
+        }
+    }
+
+    &.row {
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+    }
+}
+
+.date-highlight-badge {
+    background: rgba(59, 130, 246, 0.08); /* Soft primary background */
+    color: var(--primary-color, #3b82f6);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: 999px; /* Pill shape */
+    padding: 0.5rem 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+        background: rgba(59, 130, 246, 0.12);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+    }
+    
+    i {
+        font-size: 0.95rem;
+    }
+}

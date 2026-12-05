@@ -1,0 +1,12 @@
+:root[class*='app-dark'] {
+    --surface-ground: var(--p-surface-950);
+    --sidebar-shadow: 0px 10px 40px rgba(41, 50, 65, 0.06);
+    --sidebar-border: none;
+    --card-shadow: 0px 10px 40px rgba(41, 50, 65, 0.06);
+
+    --mat-filled-tel-form-background: var(--p-inputtext-background);
+    --mat-filled-tel-form-outline-color: var(--p-inputtext-border-color);
+    --mat-filled-tel-form-hover-background: var(--p-inputtext-background);
+    --mat-form-field-container-vertical-padding: var(--p-inputtext-padding-y);
+    --mat-form-field-container-height: 35px;
+}

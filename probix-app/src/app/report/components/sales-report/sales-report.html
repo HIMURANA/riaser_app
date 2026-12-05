@@ -1,0 +1,299 @@
+<div class="sr-wrap">
+    <!-- Hero + filters -->
+    <div class="sr-hero">
+        <div class="hero-top">
+            <div>
+                <h1>Sales Report</h1>
+                <p class="hero-sub">Deals, commission, monthly targets, leads and follow-ups by seller and branch.</p>
+            </div>
+            <div class="hero-buttons">
+                @if (canExportPdf()) {
+                <button type="button" class="pill-btn" (click)="exportPdf()" [disabled]="exportingPdf() || !range().from"><i class="pi" [class.pi-file-pdf]="!exportingPdf()" [class.pi-spinner]="exportingPdf()" [class.pi-spin]="exportingPdf()"></i> Export PDF</button>
+                }
+                <button type="button" class="pill-btn" (click)="showHelp.set(!showHelp())"><i class="pi" [class.pi-info-circle]="!showHelp()" [class.pi-times]="showHelp()"></i> {{ showHelp() ? 'Hide help' : 'How to read this' }}</button>
+                <button type="button" class="pill-btn" (click)="exportCsv()" [disabled]="!sellers().length"><i class="pi pi-file-excel"></i> Export CSV</button>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="mode-toggles" role="group" aria-label="Report period">
+                @for (m of modes; track m.value) {
+                <button type="button" [class.active]="mode() === m.value" (click)="setMode(m.value)">{{ m.label }}</button>
+                }
+            </div>
+
+            @if (mode() !== 'custom') {
+            <div class="stepper">
+                <button type="button" (click)="step(-1)" aria-label="Previous period"><i class="pi pi-angle-left"></i></button>
+                <span class="period-label"><i class="pi pi-calendar"></i> {{ periodLabel() }}</span>
+                <button type="button" (click)="step(1)" [disabled]="!canGoNext()" aria-label="Next period"><i class="pi pi-angle-right"></i></button>
+            </div>
+            } @else {
+            <p-datepicker [ngModel]="customRange()" (ngModelChange)="customRange.set($event)" selectionMode="range" [maxDate]="today" [showIcon]="true" [showButtonBar]="true" [readonlyInput]="true" dateFormat="dd M yy" placeholder="Start date – end date" class="range-picker" />
+            } @if (canPickBranch()) {
+            <p-select [options]="branchOptions()" optionLabel="label" optionValue="value" [ngModel]="branchId()" (ngModelChange)="onBranchChange($event)" [showClear]="true" placeholder="All branches" class="sel" />
+            } @if (canPickSeller()) {
+            <p-select [options]="sellerOptions()" optionLabel="label" optionValue="value" [ngModel]="sellerId()" (ngModelChange)="sellerId.set($event)" [showClear]="true" [filter]="true" filterPlaceholder="Search seller" placeholder="All sellers" class="sel" />
+            }
+            <button type="button" class="pill-btn ghost" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
+        </div>
+
+        @if (range().error) {
+        <p-message severity="warn" styleClass="mt-3" [text]="range().error!" />
+        }
+    </div>
+
+    @if (showHelp()) {
+    <div class="help-card">
+        <h3><i class="pi pi-info-circle"></i> How to read this report</h3>
+        <ul>
+            <li><strong>Deals</strong> are confirmed sales dated inside the period (drafts are counted separately). <strong>Commission</strong> is the company's gross commission on those deals; <strong>net</strong> is after sale expenses.</li>
+            <li><strong>Deal value</strong> is the property's offer price, because the sale record does not store a final price.</li>
+            <li><strong>Targets</strong> come from Commission &rarr; Monthly Targets (per branch and purpose) and are measured against the branch's confirmed commission for the whole month. A seller's <strong>target share</strong> is the branch target divided equally between its sales advisors, prorated to the selected days.</li>
+            <li><strong>Leads &amp; follow-ups</strong>: leads assigned in the period, progress actions the seller recorded (KYC, prospect, token...), and follow-ups due in the period on the seller's leads. <strong>Overdue</strong> = due date passed and not completed.</li>
+            <li><strong>Follow-up SLA</strong> shows how many assigned leads were followed up within the office-time limit, and the average time it took.</li>
+            <li>Use the arrows to move to the previous day / week / month. Custom ranges can be up to 366 days and cannot include future dates.</li>
+            <li>Sales advisors see only their own numbers; sales managers see their branch.</li>
+        </ul>
+    </div>
+    }
+
+    @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+    }
+
+    @if (report.isLoading() && !data()) {
+    <div class="loading"><i class="pi pi-spin pi-spinner"></i> Loading report…</div>
+    } @if (data(); as d) {
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi c-indigo">
+            <div class="kpi-icon"><i class="pi pi-verified"></i></div>
+            <div>
+                <span class="kpi-label">Deals closed</span>
+                <span class="kpi-val">{{ d.kpi.salesCount }}</span>
+                <span class="kpi-sub">Sell {{ d.kpi.sellCount }} · Rent {{ d.kpi.rentCount }} · Land {{ d.kpi.landCount }}@if (d.kpi.draftCount) { · {{ d.kpi.draftCount }} draft }</span>
+            </div>
+        </div>
+        <div class="kpi c-green">
+            <div class="kpi-icon"><i class="pi pi-wallet"></i></div>
+            <div>
+                <span class="kpi-label">Commission (gross)</span>
+                <span class="kpi-val">৳ {{ d.kpi.totalCommission | bdtAmount }}</span>
+                <span class="kpi-sub">Net ৳ {{ d.kpi.netCommission | bdtAmount }}</span>
+            </div>
+        </div>
+        <div class="kpi c-sky">
+            <div class="kpi-icon"><i class="pi pi-building"></i></div>
+            <div>
+                <span class="kpi-label">Deal value</span>
+                <span class="kpi-val">৳ {{ d.kpi.dealValue | bdtAmount }}</span>
+                <span class="kpi-sub">Avg commission / deal ৳ {{ d.kpi.avgCommission | bdtAmount }}</span>
+            </div>
+        </div>
+        <div class="kpi c-amber">
+            <div class="kpi-icon"><i class="pi pi-users"></i></div>
+            <div>
+                <span class="kpi-label">Leads assigned</span>
+                <span class="kpi-val">{{ d.kpi.leadsAssigned }}</span>
+                <span class="kpi-sub">{{ d.kpi.registrations }} registrations · ৳ {{ d.kpi.tokenAmount | bdtAmount }} token</span>
+            </div>
+        </div>
+        <div class="kpi c-rose">
+            <div class="kpi-icon"><i class="pi pi-calendar-clock"></i></div>
+            <div>
+                <span class="kpi-label">Follow-ups done</span>
+                <span class="kpi-val">{{ d.kpi.followUpsCompleted }} <small>/ {{ d.kpi.followUpsTotal }}</small></span>
+                <span class="kpi-sub" [class.bad]="d.kpi.followUpsOverdue > 0">{{ d.kpi.followUpsOverdue }} overdue</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly target progress -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="pi pi-bullseye"></i> Monthly target progress</h3>
+            <span class="note">Branch commission vs target for the month(s) in the period</span>
+        </div>
+        @if (targetCards().length) {
+        <div class="target-grid">
+            @for (t of targetCards(); track t.branchId) {
+            <div class="target-card">
+                <div class="t-top">
+                    <strong>{{ t.name }}</strong>
+                    <span class="t-pct" [ngClass]="pctClass(t.pct)">{{ t.pct }}%</span>
+                </div>
+                <div class="bar"><span [style.width.%]="t.pct > 100 ? 100 : t.pct" [ngClass]="pctClass(t.pct)"></span></div>
+                <div class="t-nums">৳ {{ t.achieved | bdtAmount }} <span>of ৳ {{ t.target | bdtAmount }}</span></div>
+                <div class="t-purposes">
+                    @for (p of t.purposes; track p.purpose) {
+                    <span class="chip">{{ p.purpose }}: {{ p.target ? ((p.achieved / p.target) * 100 | number: '1.0-0') : 0 }}%</span>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+        } @else {
+        <div class="empty"><i class="pi pi-flag"></i><p>No monthly target is set for this period. Add one under Commission &rarr; Monthly Targets.</p></div>
+        }
+    </div>
+
+    <!-- Trend -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="pi pi-chart-line"></i> Sales trend</h3>
+            <span class="note">{{ d.period.bucket === 'month' ? 'By month' : 'By day' }} · confirmed deals</span>
+        </div>
+        @if (d.kpi.salesCount) {
+        <div class="chart-box"><p-chart type="bar" [data]="chartData()" [options]="chartOptions" height="300px" /></div>
+        } @else {
+        <div class="empty"><i class="pi pi-chart-bar"></i><p>No confirmed deals in this period.</p></div>
+        }
+    </div>
+
+    <!-- Seller detail -->
+    <div class="panel">
+        <div class="view-tabs" role="tablist">
+            @for (v of views; track v.value) {
+            <button type="button" role="tab" [class.active]="view() === v.value" (click)="view.set(v.value)"><i [class]="v.icon"></i> {{ v.label }}</button>
+            }
+        </div>
+
+        @if (view() === 'performance') {
+        <p-table [value]="sellers()" [loading]="report.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '62rem' }" sortField="totalCommission" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th style="width: 3rem">#</th>
+                    <th>Employee</th>
+                    <th class="text-center" pSortableColumn="salesCount">Deals <p-sortIcon field="salesCount" /></th>
+                    <th class="text-center">Sell / Rent / Land</th>
+                    <th class="text-right" pSortableColumn="totalCommission">Commission <p-sortIcon field="totalCommission" /></th>
+                    <th class="text-right" pSortableColumn="netCommission">Net <p-sortIcon field="netCommission" /></th>
+                    <th class="text-right" pSortableColumn="dealValue">Deal value <p-sortIcon field="dealValue" /></th>
+                    <th class="text-right" pSortableColumn="personalCommission" pTooltip="What this person earns from these deals under the commission rules">Earned <p-sortIcon field="personalCommission" /></th>
+                    <th style="min-width: 11rem" pSortableColumn="targetPct">Target share <p-sortIcon field="targetPct" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-s let-i="rowIndex">
+                <tr>
+                    <td><span class="rank" [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2">{{ i + 1 }}</span></td>
+                    <td>
+                        <app-employee-cell [userId]="s.userId" />
+                    </td>
+                    <td class="text-center strong">{{ s.salesCount }}@if (s.draftCount) { <small class="muted" pTooltip="Draft (unconfirmed) deals"> +{{ s.draftCount }}</small> }</td>
+                    <td class="text-center"><span class="chip">{{ s.sellCount }}</span> <span class="chip">{{ s.rentCount }}</span> <span class="chip">{{ s.landCount }}</span></td>
+                    <td class="text-right strong">{{ s.totalCommission | bdtAmount }}</td>
+                    <td class="text-right">{{ s.netCommission | bdtAmount }}</td>
+                    <td class="text-right">{{ s.dealValue | bdtAmount }}</td>
+                    <td class="text-right">{{ s.personalCommission | bdtAmount }}</td>
+                    <td>
+                        @if (s.targetPct != null) {
+                        <div class="rate" [pTooltip]="'Share ৳ ' + (s.targetShare | number: '1.0-0')">
+                            <div class="bar sm"><span [style.width.%]="s.targetPct > 100 ? 100 : s.targetPct" [ngClass]="pctClass(s.targetPct)"></span></div>
+                            <span [ngClass]="pctClass(s.targetPct)">{{ s.targetPct }}%</span>
+                        </div>
+                        } @else {
+                        <span class="muted">No target</span>
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="9"><div class="empty"><i class="pi pi-inbox"></i><p>{{ range().error ? 'Fix the date selection above to load data.' : 'No sales activity in this period.' }}</p></div></td>
+                </tr>
+            </ng-template>
+        </p-table>
+        } @if (view() === 'funnel') {
+        <p-table [value]="sellers()" [loading]="report.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '76rem' }" sortField="leadsAssigned" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th class="text-center" pSortableColumn="leadsAssigned">Leads <p-sortIcon field="leadsAssigned" /></th>
+                    <th class="text-center" pTooltip="Distinct leads the seller moved to each stage in the period">KYC</th>
+                    <th class="text-center">Prospect</th>
+                    <th class="text-center">High</th>
+                    <th class="text-center">Token</th>
+                    <th class="text-center">Reg.</th>
+                    <th class="text-center">Hold</th>
+                    <th class="text-center">Junk</th>
+                    <th class="text-center" pSortableColumn="conversionRate" pTooltip="Deals closed ÷ leads assigned">Conv. <p-sortIcon field="conversionRate" /></th>
+                    <th class="text-center" pSortableColumn="followUpRate">Follow-ups <p-sortIcon field="followUpRate" /></th>
+                    <th class="text-center" pSortableColumn="followUpsOverdue">Overdue <p-sortIcon field="followUpsOverdue" /></th>
+                    <th class="text-center" pTooltip="Leads followed up within the office-time limit">SLA</th>
+                    <th class="text-center" pSortableColumn="avgResponseMinutes">Avg. response <p-sortIcon field="avgResponseMinutes" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-s>
+                <tr>
+                    <td><app-employee-cell [userId]="s.userId" /></td>
+                    <td class="text-center strong">{{ s.leadsAssigned }}</td>
+                    <td class="text-center">{{ s.kyc }}</td>
+                    <td class="text-center">{{ s.prospect }}</td>
+                    <td class="text-center">{{ s.highProspect }}</td>
+                    <td class="text-center">{{ s.token }}</td>
+                    <td class="text-center">{{ s.registration }}</td>
+                    <td class="text-center">{{ s.hold }}</td>
+                    <td class="text-center">{{ s.junk }}</td>
+                    <td class="text-center">{{ s.conversionRate != null ? s.conversionRate + '%' : '-' }}</td>
+                    <td class="text-center">
+                        {{ s.followUpsCompleted }}/{{ s.followUpsTotal }}
+                        @if (s.followUpRate != null) { <small class="muted">({{ s.followUpRate }}%)</small> }
+                    </td>
+                    <td class="text-center">
+                        @if (s.followUpsOverdue > 0) { <p-tag severity="danger" [value]="s.followUpsOverdue.toString()" /> } @else { <span class="muted">0</span> }
+                    </td>
+                    <td class="text-center">
+                        <span class="ok">{{ s.slaOnTime }}</span> / @if (s.slaMissed > 0) { <span class="bad-t">{{ s.slaMissed }}</span> } @else { <span class="muted">0</span> }
+                    </td>
+                    <td class="text-center strong">{{ s.avgResponseMinutes | durationMinutes }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="14"><div class="empty"><i class="pi pi-inbox"></i><p>No lead activity in this period.</p></div></td>
+                </tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">SLA column: followed up in time / missed. Follow-ups are counted for leads currently assigned to the seller and due in the period.</p>
+        } @if (view() === 'deals') {
+        <p-table [value]="deals()" [loading]="report.isLoading()" [paginator]="deals().length > 10" [rows]="10" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '60rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Date</th>
+                    <th>Property</th>
+                    <th>Purpose</th>
+                    <th>Branch</th>
+                    <th>Employee</th>
+                    <th class="text-right">Commission</th>
+                    <th class="text-right">Net</th>
+                    <th class="text-center">Status</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-x>
+                <tr>
+                    <td>{{ x.saleDate | date: 'dd MMM yyyy' }}</td>
+                    <td>
+                        <div class="strong">{{ x.title || '—' }}</div>
+                        <div class="muted small">{{ x.propertyCode }}</div>
+                    </td>
+                    <td><span class="chip">{{ x.purpose }}</span></td>
+                    <td>{{ branchName(x.branchId) }}</td>
+                    <td><app-employee-cell [userId]="x.salePersonId" /></td>
+                    <td class="text-right strong">{{ x.totalCommission | bdtAmount }}</td>
+                    <td class="text-right">{{ x.netCommission | bdtAmount }}</td>
+                    <td class="text-center"><p-tag [severity]="x.status === 'Confirmed' ? 'success' : 'warn'" [value]="x.status" /></td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="8"><div class="empty"><i class="pi pi-inbox"></i><p>No deals in this period.</p></div></td>
+                </tr>
+            </ng-template>
+        </p-table>
+        @if (deals().length >= 300) {
+        <p class="foot-note">Showing the latest 300 deals.</p>
+        } }
+    </div>
+    }
+</div>

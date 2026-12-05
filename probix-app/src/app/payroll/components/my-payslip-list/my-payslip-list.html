@@ -1,0 +1,40 @@
+<p-toast></p-toast>
+
+<div class="card">
+    <div class="mb-4">
+        <h5 class="m-0 font-semibold text-lg">Payslips</h5>
+        <p class="m-0 text-sm text-surface-500">Finalized monthly payslips.</p>
+    </div>
+
+    <p-table [value]="items" [loading]="loading" [paginator]="items.length > 10" [rows]="10" dataKey="id" [breakpoint]="'768px'" styleClass="p-datatable-sm">
+        <ng-template #header>
+            <tr>
+                <th>Month</th>
+                <th>Gross</th>
+                <th>Net Pay</th>
+                <th>Status</th>
+                <th style="width: 6rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>{{ monthLabel(item.month) }} {{ item.year }}</td>
+                <td>{{ item.gross_salary | number: '1.2-2' }}</td>
+                <td class="font-semibold">{{ item.net_pay | number: '1.2-2' }}</td>
+                <td>
+                    <p-tag [value]="item.status" [severity]="item.status === 'Finalized' ? 'success' : 'warning'" />
+                </td>
+                <td>
+                    @if (item.status === 'Finalized') {
+                        <p-button icon="pi pi-file-pdf" size="small" [text]="true" severity="danger" [loading]="downloadingId === item.id" (onClick)="download(item)" />
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="5" class="text-center py-4 text-surface-500">No payslips yet.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

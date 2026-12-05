@@ -1,0 +1,37 @@
+<div class="widget-card">
+    <div class="widget-header">
+        <div class="title">
+            <i class="pi pi-user-minus"></i>
+            Absent Today
+        </div>
+        @if (absentEmployees$ | async; as absentEmployees) { @if (absentEmployees.length > 0) {
+        <span class="count-badge">{{ absentEmployees.length }}</span>
+        } }
+    </div>
+
+    @if (absentEmployees$ | async; as absentEmployees) { @if (absentEmployees.length === 0) {
+    <div class="empty-state">
+        <i class="pi pi-check-circle"></i>
+        <p>No one is absent today!</p>
+    </div>
+    } @else {
+    <div class="list-container custom-scrollbar">
+        @for (emp of absentEmployees; track emp.userId) {
+        <div class="list-item">
+            <div class="item-info">
+                <img [src]="emp.avatar" [alt]="emp.name" />
+                <div class="item-text">
+                    <span class="name">{{ emp.name }}</span>
+                </div>
+            </div>
+            <div class="status-badge">Absent</div>
+        </div>
+        }
+    </div>
+    } } @else {
+    <div class="empty-state">
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>Loading...</p>
+    </div>
+    }
+</div>

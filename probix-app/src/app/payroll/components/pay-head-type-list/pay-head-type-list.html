@@ -1,0 +1,172 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="phl-header">
+    <div>
+        <h5 class="m-0 font-semibold text-lg">Salary Components</h5>
+        <p class="m-0 text-sm text-surface-500">The allowance heads that make up Gross Salary, and the deduction heads used when payroll is generated.</p>
+    </div>
+</div>
+
+<div class="phl-grid">
+    <!-- ══════════ Allowances ══════════ -->
+    <div class="phl-panel phl-panel-allowance">
+        <div class="phl-panel-header">
+            <div class="phl-panel-title">
+                <span class="phl-panel-icon"><i class="pi pi-arrow-up-right"></i></span>
+                <div>
+                    <div class="phl-panel-name">Allowances</div>
+                    <div class="phl-panel-sub">{{ allowances().length }} head{{ allowances().length === 1 ? '' : 's' }} · sums to {{ allowanceTotal() }}% of Gross</div>
+                </div>
+            </div>
+            @if (menuStore.hasPermission(contentKeyEnum.PayrollPayHeadTypes, permissionEnum.Write)) {
+                <p-button icon="pi pi-plus" size="small" [text]="true" [rounded]="true" pTooltip="Add allowance head" tooltipPosition="left" (onClick)="openNew('Allowance')" />
+            }
+        </div>
+
+        @if (loading()) {
+            <div class="phl-skeleton" *ngFor="let i of [1, 2, 3]"></div>
+        } @else if (allowances().length === 0) {
+            <div class="phl-empty">
+                <i class="pi pi-arrow-up-right"></i>
+                <span>No allowance heads yet.</span>
+            </div>
+        } @else {
+            <div class="phl-list">
+                @for (item of allowances(); track item.id) {
+                    <div class="phl-card">
+                        <div class="phl-card-main">
+                            <div class="phl-card-title">
+                                {{ item.name }}
+                                @if (item.isSystemReserved) {
+                                    <i class="pi pi-lock phl-lock" pTooltip="System-reserved head"></i>
+                                }
+                            </div>
+                            <div class="phl-card-meta">
+                                <span class="phl-chip"><i class="pi" [ngClass]="calculationIcon(item.calculation_type)"></i>{{ calculationLabel(item.calculation_type) }}</span>
+                                @if (item.default_percentage != null) {
+                                    <span class="phl-chip phl-chip-value">{{ item.default_percentage }}%</span>
+                                }
+                                @if (!item.isActive) {
+                                    <span class="phl-chip phl-chip-inactive">Inactive</span>
+                                }
+                            </div>
+                        </div>
+                        @if (menuStore.hasPermission(contentKeyEnum.PayrollPayHeadTypes, permissionEnum.Write)) {
+                            <div class="phl-card-actions">
+                                <p-button icon="pi pi-pencil" size="small" [text]="true" severity="secondary" (onClick)="editItem(item)" />
+                                <p-button
+                                    icon="pi pi-trash"
+                                    size="small"
+                                    [text]="true"
+                                    severity="danger"
+                                    [disabled]="item.isSystemReserved"
+                                    [pTooltip]="item.isSystemReserved ? 'System-reserved heads cannot be deleted' : ''"
+                                    (onClick)="deleteItem(item)"
+                                />
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- ══════════ Deductions ══════════ -->
+    <div class="phl-panel phl-panel-deduction">
+        <div class="phl-panel-header">
+            <div class="phl-panel-title">
+                <span class="phl-panel-icon"><i class="pi pi-arrow-down-right"></i></span>
+                <div>
+                    <div class="phl-panel-name">Deductions</div>
+                    <div class="phl-panel-sub">{{ deductions().length }} head{{ deductions().length === 1 ? '' : 's' }} · applied when payroll is generated</div>
+                </div>
+            </div>
+            @if (menuStore.hasPermission(contentKeyEnum.PayrollPayHeadTypes, permissionEnum.Write)) {
+                <p-button icon="pi pi-plus" size="small" [text]="true" [rounded]="true" pTooltip="Add deduction head" tooltipPosition="left" (onClick)="openNew('Deduction')" />
+            }
+        </div>
+
+        @if (loading()) {
+            <div class="phl-skeleton" *ngFor="let i of [1, 2, 3]"></div>
+        } @else if (deductions().length === 0) {
+            <div class="phl-empty">
+                <i class="pi pi-arrow-down-right"></i>
+                <span>No deduction heads yet.</span>
+            </div>
+        } @else {
+            <div class="phl-list">
+                @for (item of deductions(); track item.id) {
+                    <div class="phl-card">
+                        <div class="phl-card-main">
+                            <div class="phl-card-title">
+                                {{ item.name }}
+                                @if (item.isSystemReserved) {
+                                    <i class="pi pi-lock phl-lock" pTooltip="System-reserved head"></i>
+                                }
+                            </div>
+                            <div class="phl-card-meta">
+                                <span class="phl-chip"><i class="pi" [ngClass]="calculationIcon(item.calculation_type)"></i>{{ calculationLabel(item.calculation_type) }}</span>
+                                @if (!item.isActive) {
+                                    <span class="phl-chip phl-chip-inactive">Inactive</span>
+                                }
+                            </div>
+                        </div>
+                        @if (menuStore.hasPermission(contentKeyEnum.PayrollPayHeadTypes, permissionEnum.Write)) {
+                            <div class="phl-card-actions">
+                                <p-button icon="pi pi-pencil" size="small" [text]="true" severity="secondary" (onClick)="editItem(item)" />
+                                <p-button
+                                    icon="pi pi-trash"
+                                    size="small"
+                                    [text]="true"
+                                    severity="danger"
+                                    [disabled]="item.isSystemReserved"
+                                    [pTooltip]="item.isSystemReserved ? 'System-reserved heads cannot be deleted' : ''"
+                                    (onClick)="deleteItem(item)"
+                                />
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Salary Component' : 'Add Salary Component'" [modal]="true" [style]="{ width: '560px', 'max-width': '95vw' }">
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <label class="block mb-1 text-sm font-medium">Name *</label>
+                <input pInputText formControlName="name" class="w-full" placeholder="e.g. Festival Allowance" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Category *</label>
+                <p-select class="w-full" formControlName="category" [options]="categoryOptions" optionLabel="label" optionValue="value" />
+            </div>
+            <div>
+                <label class="block mb-1 text-sm font-medium">Calculation Type *</label>
+                <p-select class="w-full" formControlName="calculation_type" [options]="calculationTypeOptions" optionLabel="label" optionValue="value" />
+            </div>
+            @if (form.value.calculation_type === 'Percentage') {
+                <div>
+                    <label class="block mb-1 text-sm font-medium">Default Percentage</label>
+                    <p-inputNumber formControlName="default_percentage" suffix="%" [min]="0" [max]="100" class="w-full" fluid />
+                </div>
+            }
+            <div>
+                <label class="block mb-1 text-sm font-medium">Sort Order</label>
+                <p-inputNumber formControlName="sort_order" [useGrouping]="false" class="w-full" fluid />
+            </div>
+        </div>
+        <div>
+            <label class="block mb-1 text-sm font-medium">Description</label>
+            <textarea pTextarea formControlName="description" class="w-full" rows="2" placeholder="Optional notes"></textarea>
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="form.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

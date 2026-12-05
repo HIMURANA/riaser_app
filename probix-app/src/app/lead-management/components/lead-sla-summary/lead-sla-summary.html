@@ -1,0 +1,99 @@
+@if (canView()) {
+<section class="sla-panel" [class.collapsed]="!open()">
+    <header class="sla-head">
+        <button type="button" class="sla-title" (click)="toggle()" [attr.aria-expanded]="open()" aria-controls="sla-body">
+            <span class="sla-icon"><i class="pi pi-stopwatch"></i></span>
+            <span class="sla-title-text">
+                <strong>Follow-up speed</strong>
+                <small>How fast sellers follow up assigned leads (office time)</small>
+            </span>
+            @if (!open() && rows().length) {
+            <span class="chip" [class.bad]="totals().missed > 0">{{ totals().missed }} missed</span>
+            }
+            <i class="pi chevron" [class.pi-chevron-up]="open()" [class.pi-chevron-down]="!open()"></i>
+        </button>
+
+        @if (open()) {
+        <div class="sla-actions">
+            <div class="period-toggles" role="group" aria-label="Follow-up speed period">
+                @for (p of periods; track p.value) {
+                <button type="button" [class.active]="period() === p.value" (click)="period.set(p.value)">{{ p.label }}</button>
+                }
+            </div>
+            <button type="button" class="icon-btn" (click)="showHelp.set(!showHelp())" pTooltip="How to read this" tooltipPosition="top"><i class="pi pi-info-circle"></i></button>
+            @if (canOpenReport()) {
+            <a class="icon-btn" routerLink="/reports/lead-sla" pTooltip="Open the full report" tooltipPosition="top"><i class="pi pi-external-link"></i> Full report</a>
+            }
+        </div>
+        }
+    </header>
+
+    @if (open()) {
+    <div id="sla-body" class="sla-body">
+        <p class="range-note">
+            <i class="pi pi-calendar"></i>
+            {{ range().from | date: 'mediumDate' }} @if (range().from.getTime() !== range().to.getTime()) { – {{ range().to | date: 'mediumDate' }} } · today is not included
+        </p>
+
+        @if (showHelp()) {
+        <ul class="help">
+            <li>A seller must follow up a newly assigned lead within the time limit in <em>Time Clock Settings</em>, counted in office hours only.</li>
+            <li><strong>In time</strong> = followed up before the deadline. <strong>Missed</strong> leads stay in the seller's list as view-only until a manager reassigns or transfers them.</li>
+            <li><strong>Avg. time</strong> is the office time from assignment to the seller's first follow-up. Lower is better.</li>
+            <li>Sellers with no assignments in the period are not listed.</li>
+        </ul>
+        }
+
+        @if (errorMessage()) {
+        <div class="state error"><i class="pi pi-exclamation-circle"></i> {{ errorMessage() }}</div>
+        } @else {
+        <p-table [value]="rows()" [loading]="summary.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '44rem' }" [scrollable]="true" scrollHeight="420px">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th class="text-center">Assigned</th>
+                    <th class="text-center">In time</th>
+                    <th class="text-center">Missed</th>
+                    <th class="text-center">Pending</th>
+                    <th class="text-center">Avg. time to follow up</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-row>
+                <tr>
+                    <td><app-employee-cell [userId]="row.userId" /></td>
+                    <td class="text-center">{{ row.totalAssigned }}</td>
+                    <td class="text-center">{{ row.followedUp }}</td>
+                    <td class="text-center">
+                        @if (row.missed > 0) {
+                        <p-tag severity="danger" [value]="row.missed + ' (' + missRate(row) + '%)'" />
+                        } @else {
+                        <span class="muted">0</span>
+                        }
+                    </td>
+                    <td class="text-center">{{ row.pending }}</td>
+                    <td class="text-center avg">{{ row.avgResponseMinutes | durationMinutes }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #footer>
+                @if (rows().length) {
+                <tr class="totals">
+                    <td>Team total</td>
+                    <td class="text-center">{{ totals().assigned }}</td>
+                    <td class="text-center"></td>
+                    <td class="text-center">{{ totals().missed }}</td>
+                    <td class="text-center"></td>
+                    <td class="text-center">{{ totals().avg | durationMinutes }}</td>
+                </tr>
+                }
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="6"><div class="state"><i class="pi pi-inbox"></i> No lead assignments in this period.</div></td>
+                </tr>
+            </ng-template>
+        </p-table>
+        }
+    </div>
+    }
+</section>
+}

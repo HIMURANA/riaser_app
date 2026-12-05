@@ -1,0 +1,209 @@
+<app-lead-assign-dialog [(visible)]="assignOpen" [mode]="assignMode()" [leadIds]="assignIds()" (done)="afterHandOver()" />
+<div class="sla-wrap">
+    <!-- Hero + filters -->
+    <div class="sla-hero">
+        <div class="hero-top">
+            <div>
+                <h1>Lead Follow-up SLA Report</h1>
+                <p class="hero-sub">
+                    @if (dates().from && dates().to) {
+                    <i class="pi pi-calendar"></i>
+                    {{ dates().from | date: 'mediumDate' }} @if (dates().from!.getTime() !== dates().to!.getTime()) { – {{ dates().to | date: 'mediumDate' }} } · completed days only } @else { Choose a period to see results }
+                </p>
+            </div>
+            <button type="button" class="help-toggle" (click)="showHelp.set(!showHelp())">
+                <i class="pi" [class.pi-info-circle]="!showHelp()" [class.pi-times]="showHelp()"></i>
+                {{ showHelp() ? 'Hide instructions' : 'How this report works' }}
+            </button>
+        </div>
+
+        <div class="filter-row">
+            <div class="period-toggles" role="group" aria-label="Report period">
+                @for (p of periods; track p.value) {
+                <button type="button" [class.active]="period() === p.value" [pTooltip]="p.hint" tooltipPosition="bottom" (click)="period.set(p.value)">{{ p.label }}</button>
+                }
+            </div>
+
+            @if (period() === 'custom') {
+            <p-datepicker
+                [ngModel]="customRange()"
+                (ngModelChange)="onCustomRange($event)"
+                selectionMode="range"
+                [maxDate]="yesterday"
+                [showIcon]="true"
+                [showButtonBar]="true"
+                [readonlyInput]="true"
+                dateFormat="dd M yy"
+                placeholder="Start date – end date"
+                class="range-picker"
+            />
+            } @if (canPickSeller()) {
+            <p-select [options]="sellerOptions()" optionLabel="label" optionValue="value" [ngModel]="sellerId()" (ngModelChange)="sellerId.set($event)" [showClear]="true" [filter]="true" filterPlaceholder="Search seller" placeholder="All sellers" class="seller-select" />
+            }
+            <button type="button" class="reset-btn" (click)="resetFilters()"><i class="pi pi-refresh"></i> Reset</button>
+        </div>
+
+        @if (dates().error) {
+        <p-message severity="warn" styleClass="mt-3" [text]="dates().error!" />
+        }
+    </div>
+
+    <!-- Instructions -->
+    @if (showHelp()) {
+    <div class="help-card">
+        <h3><i class="pi pi-info-circle"></i> How this report works</h3>
+        <ul>
+            <li>A seller must <strong>follow up</strong> a newly assigned lead within the time limit set in <em>Time Clock Settings</em>. The clock runs only during office hours on working days (off days and holidays are skipped).</li>
+            <li>A follow-up is recorded when the seller <strong>completes a follow-up</strong> or <strong>records progress</strong> on the lead.</li>
+            <li>If the deadline passes with no follow-up, the lead is <strong>missed</strong> and flagged. It stays in that seller's to-do list as view-only (and in this report) until a manager reassigns or transfers it.</li>
+            <li><strong>Avg. time to follow up</strong> is measured in office time from assignment to the seller's first follow-up.</li>
+            <li>Only <strong>completed days</strong> are included. Today and future dates are skipped, and a custom range can be at most 366 days.</li>
+            <li>Assignments made before this feature existed are judged from their history and marked <span class="tag-hist">Historical</span>; they are counted here but were not removed from anyone's panel.</li>
+        </ul>
+    </div>
+    }
+
+    @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+    }
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi kpi-total">
+            <div class="kpi-icon"><i class="pi pi-inbox"></i></div>
+            <div>
+                <span class="kpi-label">Leads assigned</span>
+                <span class="kpi-val">{{ totals().assigned }}</span>
+            </div>
+        </div>
+        <div class="kpi kpi-ok">
+            <div class="kpi-icon"><i class="pi pi-check-circle"></i></div>
+            <div>
+                <span class="kpi-label">Followed up in time</span>
+                <span class="kpi-val">{{ totals().followedUp }}</span>
+            </div>
+        </div>
+        <div class="kpi kpi-bad">
+            <div class="kpi-icon"><i class="pi pi-times-circle"></i></div>
+            <div>
+                <span class="kpi-label">Missed</span>
+                <span class="kpi-val">{{ totals().missed }} <small>({{ totals().missRate }}%)</small></span>
+            </div>
+        </div>
+        <div class="kpi kpi-avg">
+            <div class="kpi-icon"><i class="pi pi-stopwatch"></i></div>
+            <div>
+                <span class="kpi-label">Avg. time to follow up</span>
+                <span class="kpi-val">{{ totals().avg | durationMinutes }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Per seller -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Seller performance</h3>
+            <span class="panel-note">Office time · sorted by most missed</span>
+        </div>
+        <p-table [value]="rows()" [loading]="summary.isLoading()" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '52rem' }" [sortField]="'missed'" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th class="text-center" pSortableColumn="totalAssigned">Assigned <p-sortIcon field="totalAssigned" /></th>
+                    <th class="text-center" pSortableColumn="followedUp">In time <p-sortIcon field="followedUp" /></th>
+                    <th class="text-center" pSortableColumn="missed">Missed <p-sortIcon field="missed" /></th>
+                    <th class="text-center">Miss rate</th>
+                    <th class="text-center" pSortableColumn="avgResponseMinutes">Avg. time to follow up <p-sortIcon field="avgResponseMinutes" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-row>
+                <tr>
+                    <td><app-employee-cell [userId]="row.userId" /></td>
+                    <td class="text-center">{{ row.totalAssigned }}</td>
+                    <td class="text-center">{{ row.followedUp }}</td>
+                    <td class="text-center">
+                        @if (row.missed > 0) {
+                        <p-tag severity="danger" [value]="row.missed.toString()" />
+                        } @else {
+                        <span class="zero">0</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        <div class="rate" [pTooltip]="missRate(row) + '% of assigned leads were missed'">
+                            <div class="rate-bar"><span [style.width.%]="missRate(row)" [class.high]="missRate(row) >= 30"></span></div>
+                            <span>{{ missRate(row) }}%</span>
+                        </div>
+                    </td>
+                    <td class="text-center avg">{{ row.avgResponseMinutes | durationMinutes }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="6">
+                        <div class="empty"><i class="pi pi-inbox"></i><p>{{ dates().error ? 'Fix the date selection above to load data.' : 'No lead assignments in this period.' }}</p></div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- Missed log -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3>Missed follow-ups <span class="count">{{ missedRows().length }}</span></h3>
+            <span class="panel-note">Client contact details are hidden in this report</span>
+        </div>
+        <p-table [value]="missedRows()" [loading]="missed.isLoading()" [paginator]="missedRows().length > 10" [rows]="10" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '58rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Employee</th>
+                    <th>Lead</th>
+                    <th>Assigned</th>
+                    <th>Follow-up due</th>
+                    <th>Result</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-row>
+                <tr>
+                    <td><app-employee-cell [userId]="row.assignedTo" /></td>
+                    <td>
+                        <div class="lead-id">#{{ row.leadId }}</div>
+                        <div class="lead-name">{{ row.clientName }}</div>
+                    </td>
+                    <td>
+                        <div>{{ row.assignedAt | date: 'MMM dd, yyyy' }}</div>
+                        <div class="sub">{{ row.assignedAt | date: 'hh:mm a' }}</div>
+                    </td>
+                    <td>
+                        <div>{{ row.dueAt | date: 'MMM dd, yyyy' }}</div>
+                        <div class="sub">{{ row.dueAt | date: 'hh:mm a' }}</div>
+                    </td>
+                    <td>
+                        @if (row.followedUpAt) {
+                        <p-tag severity="warn" icon="pi pi-clock" value="Followed up late" [pTooltip]="'First follow-up: ' + (row.followedUpAt | date: 'MMM dd, hh:mm a')" />
+                        } @else {
+                        <p-tag severity="danger" icon="pi pi-times-circle" value="No follow-up" />
+                        } @if (row.isHistorical) {
+                        <span class="tag-hist" pTooltip="Assigned before the SLA feature; judged from lead history">Historical</span>
+                        }
+                    </td>
+                    <td class="text-right whitespace-nowrap">
+                        <p-button icon="pi pi-eye" size="small" severity="secondary" [text]="true" [rounded]="true" pTooltip="Open lead details" (onClick)="details(row)" />
+                        @if (canHandOver()) {
+                        <p-button icon="pi pi-refresh" size="small" severity="warn" [text]="true" [rounded]="true" pTooltip="Reassign: start a new follow-up deadline" (onClick)="hand('reassign', row)" />
+                        <p-button icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" [text]="true" [rounded]="true" pTooltip="Transfer to another seller" (onClick)="hand('transfer', row)" />
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="6">
+                        <div class="empty ok"><i class="pi pi-check-circle"></i><p>{{ dates().error ? 'Fix the date selection above to load data.' : 'No missed follow-ups in this period. 🎉' }}</p></div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>

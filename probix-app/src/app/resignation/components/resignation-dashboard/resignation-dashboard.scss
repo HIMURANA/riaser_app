@@ -1,0 +1,215 @@
+.widget-card {
+  background: var(--surface-card);
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.25s ease;
+
+  &:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+
+  .title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: -0.01em;
+
+    i {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #f43f5e 0%, #ef4444 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+      flex-shrink: 0;
+    }
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-color-secondary);
+    font-weight: 500;
+  }
+}
+
+.resignation-card {
+  background: var(--surface-section, var(--surface-ground));
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1.5px solid var(--surface-border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: background 0.15s, box-shadow 0.2s, transform 0.2s;
+
+  &:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  &.pending {
+    border-left: 3px solid #f59e0b;
+  }
+
+  .reason-preview {
+    margin: 0.4rem 0 0;
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--text-color-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hr-actions {
+    border-top: 1px solid var(--surface-border);
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.18s ease;
+
+    i { font-size: 0.7rem; }
+
+    &.btn-approve {
+      background: rgba(34, 197, 94, 0.08);
+      color: #16a34a;
+      border-color: rgba(34, 197, 94, 0.22);
+
+      &:hover {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        transform: translateY(-1px);
+      }
+    }
+
+    &.btn-reject {
+      background: rgba(239, 68, 68, 0.07);
+      color: #dc2626;
+      border-color: rgba(239, 68, 68, 0.18);
+
+      &:hover {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+.animate-pulse {
+  background: var(--surface-section, var(--surface-ground));
+  border-radius: 12px;
+  border: 1.5px solid var(--surface-border);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  color: var(--text-color-secondary);
+  text-align: center;
+  gap: 0.5rem;
+
+  i {
+    font-size: 2.5rem;
+    color: #fca5a5;
+    opacity: 0.6;
+  }
+
+  p { margin: 0.25rem 0 0; font-size: 0.85rem; }
+}
+
+.results-grid {
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--surface-border);
+    border-radius: 4px;
+    &:hover { background: var(--text-color-secondary); }
+  }
+}
+
+/* ── Mobile: filters, status tabs and cards ── */
+@media (max-width: 768px) {
+  .widget-card { padding-left: 0; padding-right: 0; }
+  .widget-header { padding: 0 1rem; flex-wrap: wrap; gap: 0.25rem; }
+
+  .filters-toolbar {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    gap: 0.625rem !important;
+
+    > div { width: 100%; }
+
+    /* Status tabs: one equal-width row, no overflow */
+    ::ng-deep .p-togglebutton-group,
+    ::ng-deep .p-selectbutton {
+      display: flex;
+      width: 100%;
+    }
+    ::ng-deep .p-togglebutton,
+    ::ng-deep .p-selectbutton .p-button {
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+      padding: 0.5rem 0.25rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    ::ng-deep p-datepicker,
+    ::ng-deep .p-datepicker { width: 100%; }
+    ::ng-deep .p-datepicker-input { width: 100%; }
+  }
+
+  .results-grid {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .hr-actions { gap: 0.5rem; }
+  .action-btn { flex: 1; justify-content: center; padding: 0.625rem 0.5rem; }
+}

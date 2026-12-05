@@ -1,0 +1,97 @@
+<div class="card">
+    <div class="mb-4">
+        <div class="text-xl sm:text-2xl font-semibold">{{ kindLabel }} Editing</div>
+        <div class="text-sm sm:text-base text-muted-color">
+            Give a start and finish estimate for each shot property, then mark the edit done.
+            @if (isVideo) { You can add the YouTube / Google Drive link of the edited video when you finish. }
+        </div>
+    </div>
+
+    <p-toolbar styleClass="mb-4 gap-3">
+        <ng-template #start>
+            <div class="w-full sm:w-auto">
+                <p-selectbutton fluid styleClass="w-full" [ngModel]="view()" (ngModelChange)="view.set($event)" [options]="viewOptions"
+                    optionLabel="label" optionValue="value" [allowEmpty]="false" />
+            </div>
+        </ng-template>
+        <ng-template #end>
+            <p-button icon="pi pi-refresh" [text]="true" [rounded]="true" pTooltip="Refresh" (onClick)="reload()" />
+        </ng-template>
+    </p-toolbar>
+
+    @if (error()) {
+    <p-message severity="error">Couldn't load editing tasks.</p-message>
+    } @else {
+    <app-media-request-table [rows]="rows()" [loading]="loading()" [actions]="canAct() ? rowActions : undefined"
+        (view)="openDetail($event)" [emptyMessage]="view() === 'todo' ? 'No ' + kindLabel.toLowerCase() + ' edits waiting.' : 'Nothing finished yet.'" />
+    }
+
+    <ng-template #rowActions let-r>
+        @if (isMineOrFree(taskOf(r)) && taskOf(r)?.status !== taskStatus.Done) {
+        <p-button icon="pi pi-clock" [rounded]="true" [text]="true"
+            [pTooltip]="taskOf(r)?.status === taskStatus.Pending ? 'Give estimate' : 'Change estimate'"
+            (onClick)="open('estimate', r)" />
+        @if (taskOf(r)?.status === taskStatus.Scheduled) {
+        <p-button icon="pi pi-check" [rounded]="true" [text]="true" severity="success" pTooltip="Mark done" (onClick)="open('done', r)" />
+        }
+        @if (r.kind !== 2) {
+        <p-button icon="pi pi-replay" [rounded]="true" [text]="true" severity="danger" pTooltip="Send back for re-shoot"
+            (onClick)="open('sendBack', r)" />
+        }
+        } @else if (taskOf(r)?.status !== taskStatus.Done) {
+        <span class="text-xs text-muted-color">{{ taskOf(r)?.assignee?.name }}</span>
+        }
+    </ng-template>
+</div>
+
+<p-dialog [header]="title" [modal]="true" [visible]="!!action" (visibleChange)="!$event && closeDialog()"
+    [style]="{ width: '32rem', 'max-width': '95vw' }" [breakpoints]="{ '640px': '100vw' }">
+    @if (target) {
+    <div class="flex flex-col gap-4">
+        <div class="p-3 rounded bg-surface-50 dark:bg-surface-800">
+            <div class="font-semibold">{{ target.piCode }} · {{ propertyLabel(target) }}</div>
+            <div class="text-sm text-muted-color">Shot {{ target.shootDoneAt | date: 'dd MMM yy' }}</div>
+        </div>
+
+        @if (action === 'estimate') {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block mb-1 font-medium">Start</label>
+                <p-datepicker fluid [(ngModel)]="estStart" [showTime]="true" hourFormat="12" showIcon iconDisplay="input" [touchUI]="isMobile" appendTo="body" />
+            </div>
+            <div>
+                <label class="block mb-1 font-medium">Finish by</label>
+                <p-datepicker fluid [(ngModel)]="finish" [showTime]="true" hourFormat="12" [minDate]="estStart" showIcon
+                    iconDisplay="input" [touchUI]="isMobile" appendTo="body" [invalid]="submitted && invalid" />
+            </div>
+        </div>
+        @if (submitted && invalid) {
+        <p-message severity="error" size="small" variant="simple">The finish time must be after the start.</p-message>
+        }
+        }
+
+        @if (action === 'done') {
+        <p class="text-sm text-muted-color m-0">The completion time is recorded automatically.</p>
+        <div>
+            <label class="block mb-1 font-medium">{{ isVideo ? 'Edited video link' : 'Edited photos folder' }}</label>
+            <input pInputText class="w-full" [(ngModel)]="link"
+                [placeholder]="isVideo ? 'YouTube or Google Drive link (optional)' : 'Google Drive folder (optional)'" />
+        </div>
+        }
+
+        <div>
+            <label class="block mb-1 font-medium">{{ action === 'sendBack' ? 'Reason' : 'Note' }}</label>
+            <textarea pTextarea class="w-full" rows="3" [(ngModel)]="text" maxlength="1000"
+                [placeholder]="action === 'sendBack' ? 'What needs re-shooting? (required)' : 'Optional'"></textarea>
+            @if (action === 'sendBack' && submitted && invalid) {
+            <p-message severity="error" size="small" variant="simple">A reason is required.</p-message>
+            }
+        </div>
+    </div>
+    }
+    <ng-template #footer>
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="closeDialog()" />
+        <p-button [label]="action === 'sendBack' ? 'Send back' : 'Save'" [severity]="action === 'sendBack' ? 'danger' : 'primary'"
+            [loading]="busy" (onClick)="submit()" />
+    </ng-template>
+</p-dialog>

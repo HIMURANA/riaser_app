@@ -1,0 +1,273 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+            <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" ariaLabel="Back" (onClick)="cancel()"></p-button>
+            <span class="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary shrink-0"><i class="pi pi-megaphone text-xl"></i></span>
+            <div class="min-w-0">
+                <h1 class="text-2xl font-semibold m-0">{{ isEdit() ? 'Edit job circular' : 'New job circular' }}</h1>
+                <p class="text-muted-color mt-1 mb-0 text-sm">
+                    @if (current(); as c) {
+                    <span class="font-mono">{{ c.code }}</span> · {{ c.status }} · } {{ isEdit() ? 'Update the details below, then save.' : 'Describe the opening. It is saved as a private draft until you publish it.' }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="card !mb-0 flex flex-col gap-3">
+        <p-skeleton height="2.5rem"></p-skeleton>
+        <p-skeleton height="2.5rem"></p-skeleton>
+        <p-skeleton height="8rem"></p-skeleton>
+    </div>
+    } @else {
+    <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+        <!-- ===== Main column ===== -->
+        <div class="xl:col-span-2 flex flex-col gap-5">
+            <!-- Position -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary shrink-0"><i class="pi pi-briefcase"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Position</h2>
+                        <p class="m-0 text-sm text-muted-color">The basics candidates see first: what the job is and where it is.</p>
+                    </div>
+                </header>
+
+                <div class="flex flex-col gap-2">
+                    <label for="title" class="font-medium">Job title <span class="text-red-500">*</span></label>
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-id-card" />
+                        <input pInputText id="title" formControlName="title" placeholder="e.g. Senior Sales Executive" class="w-full" [class.ng-invalid]="showError('title')" />
+                    </p-iconfield>
+                    @if (showError('title')) {
+                    <small class="text-red-500">Job title is required (max 255 characters).</small>
+                    } @else {
+                    <small class="text-muted-color">Use the title people would search for. It is also the heading on the job page.</small>
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label class="font-medium"><i class="pi pi-sitemap text-muted-color mr-2"></i>Department</label>
+                        <p-select formControlName="department_id" [options]="departments()" optionLabel="name" optionValue="id" placeholder="Select department" [showClear]="true" [filter]="true" filterBy="name" class="w-full"></p-select>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="font-medium"><i class="pi pi-building text-muted-color mr-2"></i>Branch</label>
+                        <p-select formControlName="branch_id" [options]="branches()" optionLabel="name" optionValue="id" placeholder="Select branch" [showClear]="true" [filter]="true" filterBy="name" class="w-full"></p-select>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="location" class="font-medium">Location</label>
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-map-marker" />
+                            <input pInputText id="location" formControlName="location" placeholder="e.g. Gulshan, Dhaka" class="w-full" />
+                        </p-iconfield>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="font-medium"><i class="pi pi-clock text-muted-color mr-2"></i>Employment type <span class="text-red-500">*</span></label>
+                        <p-select formControlName="employment_type" [options]="employmentTypes" optionLabel="label" optionValue="value" class="w-full"></p-select>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="vacancy" class="font-medium"><i class="pi pi-users text-muted-color mr-2"></i>Vacancies <span class="text-red-500">*</span></label>
+                        <p-inputnumber inputId="vacancy" formControlName="vacancy" [min]="1" [max]="10000" [showButtons]="true" buttonLayout="horizontal" class="w-full" inputStyleClass="w-full text-center"></p-inputnumber>
+                        @if (showError('vacancy')) {
+                        <small class="text-red-500">At least 1 vacancy is required.</small>
+                        } @else {
+                        <small class="text-muted-color">How many people you want to hire for this role.</small>
+                        }
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="deadline" class="font-medium"><i class="pi pi-calendar text-muted-color mr-2"></i>Application deadline</label>
+                        <p-datepicker
+                            inputId="deadline"
+                            formControlName="deadline"
+                            [minDate]="today"
+                            dateFormat="dd M yy"
+                            [showIcon]="true"
+                            [showClear]="true"
+                            placeholder="No deadline"
+                            appendTo="body"
+                            class="w-full"
+                            styleClass="w-full"
+                        ></p-datepicker>
+                        <small class="text-muted-color">Open through the whole deadline day. Leave empty to keep it open until you close it.</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Candidate profile -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-sky-500/10 text-sky-600 shrink-0"><i class="pi pi-user"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Candidate profile</h2>
+                        <p class="m-0 text-sm text-muted-color">Who you are looking for. Optional, but it helps applicants decide whether to apply.</p>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="experience_min" class="font-medium"><i class="pi pi-chart-line text-muted-color mr-2"></i>Experience from (years)</label>
+                        <p-inputnumber inputId="experience_min" formControlName="experience_min" [min]="0" [max]="60" placeholder="0" class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="experience_max" class="font-medium"><i class="pi pi-chart-line text-muted-color mr-2"></i>Experience to (years)</label>
+                        <p-inputnumber inputId="experience_max" formControlName="experience_max" [min]="0" [max]="60" placeholder="Any" class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                    </div>
+                    @if (form.hasError('experienceRange')) {
+                    <small class="text-red-500 md:col-span-2 -mt-3">Minimum experience cannot be greater than maximum.</small>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="education" class="font-medium">Education</label>
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-graduation-cap" />
+                        <input pInputText id="education" formControlName="education" placeholder="e.g. Bachelor's degree in any discipline" class="w-full" />
+                    </p-iconfield>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="skills" class="font-medium">Skills</label>
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-tags" />
+                        <input pInputText id="skills" formControlName="skills" placeholder="Negotiation, MS Excel, Bangla & English" class="w-full" />
+                    </p-iconfield>
+                    @if (skillTags().length) {
+                    <div class="flex flex-wrap gap-2">
+                        @for (s of skillTags(); track s) {
+                        <span class="px-2 py-1 rounded-md text-xs bg-primary/10 text-primary">{{ s }}</span>
+                        }
+                    </div>
+                    } @else {
+                    <small class="text-muted-color">Separate skills with commas. They appear as tags below as you type.</small>
+                    }
+                </div>
+            </section>
+
+            <!-- Compensation -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/10 text-green-600 shrink-0"><i class="pi pi-wallet"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Compensation</h2>
+                        <p class="m-0 text-sm text-muted-color">Monthly salary in BDT. Leave blank if you prefer not to show it.</p>
+                    </div>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="salary_min" class="font-medium">Salary from</label>
+                        <p-inputnumber inputId="salary_min" formControlName="salary_min" [min]="0" mode="decimal" [useGrouping]="true" prefix="৳ " class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="salary_max" class="font-medium">Salary to</label>
+                        <p-inputnumber inputId="salary_max" formControlName="salary_max" [min]="0" mode="decimal" [useGrouping]="true" prefix="৳ " class="w-full" inputStyleClass="w-full"></p-inputnumber>
+                    </div>
+                    @if (form.hasError('salaryRange')) {
+                    <small class="text-red-500 md:col-span-2 -mt-3">Minimum salary cannot be greater than maximum.</small>
+                    }
+                </div>
+                <label class="flex items-center gap-3 cursor-pointer">
+                    <p-toggleswitch formControlName="is_salary_negotiable"></p-toggleswitch>
+                    <span>Salary is negotiable</span>
+                </label>
+            </section>
+
+            <!-- Job details -->
+            <section class="card !mb-0 flex flex-col gap-5">
+                <header class="flex items-start gap-3">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-full bg-violet-500/10 text-violet-600 shrink-0"><i class="pi pi-align-left"></i></span>
+                    <div>
+                        <h2 class="text-lg font-semibold m-0">Job details</h2>
+                        <p class="m-0 text-sm text-muted-color">The write-up applicants read. Put one point per line in the lists — they become bullet points.</p>
+                    </div>
+                </header>
+                <div class="flex flex-col gap-2">
+                    <label for="description" class="font-medium"><i class="pi pi-info-circle text-muted-color mr-2"></i>About the role <span class="text-xs font-normal text-muted-color">(required to publish)</span></label>
+                    <textarea pTextarea id="description" formControlName="description" rows="5" [autoResize]="true" class="w-full" placeholder="What is this role about, and why would someone want it?"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label for="responsibilities" class="font-medium"><i class="pi pi-list-check text-muted-color mr-2"></i>Responsibilities</label>
+                        <textarea pTextarea id="responsibilities" formControlName="responsibilities" rows="6" [autoResize]="true" class="w-full" placeholder="One per line"></textarea>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="requirements" class="font-medium"><i class="pi pi-check-circle text-muted-color mr-2"></i>Requirements</label>
+                        <textarea pTextarea id="requirements" formControlName="requirements" rows="6" [autoResize]="true" class="w-full" placeholder="One per line"></textarea>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="benefits" class="font-medium"><i class="pi pi-gift text-muted-color mr-2"></i>Benefits</label>
+                    <textarea pTextarea id="benefits" formControlName="benefits" rows="3" [autoResize]="true" class="w-full" placeholder="One per line, e.g. Festival bonus, Health insurance"></textarea>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" (onClick)="cancel()" [disabled]="saving()" styleClass="w-full sm:w-auto"></p-button>
+                <p-button type="submit" [label]="isEdit() ? 'Save changes' : 'Save as draft'" icon="pi pi-save" [loading]="saving()" severity="secondary" styleClass="w-full sm:w-auto"></p-button>
+                @if (current()?.status !== 'Published') {
+                <p-button type="button" label="Save & publish" icon="pi pi-send" [loading]="saving()" (onClick)="save(true)" styleClass="w-full sm:w-auto"></p-button>
+                }
+            </div>
+        </div>
+
+        <!-- ===== Side panel: instructions ===== -->
+        <aside class="flex flex-col gap-5 xl:sticky xl:top-4">
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-1 flex items-center gap-2"><i class="pi pi-list-check text-primary"></i> Ready to publish?</h2>
+                <p class="text-muted-color text-xs mt-0 mb-3">Tick the required items to publish. Optional items make the circular more attractive.</p>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3">
+                    @for (item of checklist(); track item.label) {
+                    <li class="flex items-start gap-3 text-sm">
+                        <i [class]="item.done ? 'pi pi-check-circle text-green-600 mt-0.5' : item.required ? 'pi pi-circle text-amber-500 mt-0.5' : 'pi pi-circle text-muted-color mt-0.5'"></i>
+                        <span>
+                            <span class="font-medium">{{ item.label }}</span>
+                            <span class="text-xs ml-1" [class.text-amber-600]="item.required && !item.done" [class.text-muted-color]="!item.required || item.done">{{ item.required ? '(required)' : '(optional)' }}</span>
+                        </span>
+                    </li>
+                    }
+                </ul>
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-eye text-primary"></i> What the status means</h2>
+                <ul class="list-none m-0 p-0 flex flex-col gap-3 text-sm">
+                    <li class="flex gap-3">
+                        <i class="pi pi-pencil text-amber-500 mt-0.5"></i><span><strong>Draft</strong> — private. Only HR can see it. Save here while you are still writing.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-send text-green-600 mt-0.5"></i><span><strong>Published</strong> — open for applications. Applicants can apply by email or on the website.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i class="pi pi-lock text-muted-color mt-0.5"></i><span><strong>Closed</strong> — stops new applications. You can reopen it later.</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-envelope text-primary"></i> How people apply</h2>
+                <p class="m-0 text-sm text-muted-color leading-relaxed">
+                    Every circular gets a job code (like <span class="font-mono">JC-2026-001</span>) when you save it. Applicants who email your HR mailbox with that code in the subject are added to <strong>Candidates</strong> automatically, with
+                    their CV read for you.
+                </p>
+                @if (current(); as c) {
+                <p class="m-0 mt-3 text-sm">This circular's code: <span class="font-mono font-semibold">{{ c.code }}</span></p>
+                }
+            </section>
+
+            <section class="card !mb-0">
+                <h2 class="text-lg font-semibold mt-0 mb-3 flex items-center gap-2"><i class="pi pi-lightbulb text-primary"></i> Writing tips</h2>
+                <ul class="m-0 pl-5 text-sm text-muted-color leading-relaxed flex flex-col gap-1">
+                    <li>Keep the title short and specific.</li>
+                    <li>Start each responsibility with a verb.</li>
+                    <li>Be clear about must-have versus nice-to-have requirements.</li>
+                    <li>You can add the hiring steps (test, interviews) on the circular's page after saving.</li>
+                </ul>
+            </section>
+        </aside>
+    </form>
+    }
+</div>

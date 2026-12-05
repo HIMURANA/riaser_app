@@ -1,0 +1,467 @@
+<div class="card !px-0 fu-widget">
+
+    <!-- ── Header ──────────────────────────────────────────────────────────── -->
+    <div class="fu-header">
+
+        <!-- Title row -->
+        <div class="fu-title-row">
+            <div class="fu-title-group">
+                <span class="fu-title">{{ isLeadFollowUp ? 'Lead Follow-up' : 'Product Follow-up' }}</span>
+                <span class="fu-badge" *ngIf="filteredFollowUps().length > 0">{{ filteredFollowUps().length }}</span>
+            </div>
+            <p class="fu-subtitle">Track upcoming &amp; missed schedules</p>
+        </div>
+
+        <!-- Controls row -->
+        <div class="fu-controls">
+
+            <!-- Work queues: the same language is used for lead, product and query panels. -->
+            <!-- Grouped by what the person has to do: act now (New → Previous Due → Today) | plan ahead (Tomorrow, All). -->
+            <div class="fu-seg fu-seg--queues">
+                @if(isLeadFollowUp) {
+                <button type="button" class="fu-seg-btn" title="Assigned leads nobody has contacted yet" [class.fu-seg-btn--active]="selectedQueue() === 'new'" (click)="onQueueChange('new')">
+                    New @if(tabCounts().new > 0) { <span class="fu-count fu-count--blue">{{ tabCounts().new }}</span> }
+                </button>
+                }
+                <button type="button" class="fu-seg-btn fu-seg-btn--danger" title="Follow-ups that were due on earlier days and are still not done" [class.fu-seg-btn--active]="selectedQueue() === 'overdue'" (click)="onQueueChange('overdue')">
+                    Previous Due @if(tabCounts().overdue > 0) { <span class="fu-count fu-count--red">{{ tabCounts().overdue }}</span> }
+                </button>
+                <button type="button" class="fu-seg-btn" title="Everything due today, including slots whose time has passed" [class.fu-seg-btn--active]="selectedQueue() === 'today'" (click)="onQueueChange('today')">
+                    Today @if(tabCounts().today > 0) { <span class="fu-count fu-count--amber">{{ tabCounts().today }}</span> }
+                </button>
+                <span class="fu-seg-divider" aria-hidden="true"></span>
+                <button type="button" class="fu-seg-btn" title="Planned for tomorrow" [class.fu-seg-btn--active]="selectedQueue() === 'tomorrow'" (click)="onQueueChange('tomorrow')">
+                    Tomorrow @if(tabCounts().tomorrow > 0) { <span class="fu-count fu-count--gray">{{ tabCounts().tomorrow }}</span> }
+                </button>
+                <button type="button" class="fu-seg-btn" title="All scheduled follow-ups" [class.fu-seg-btn--active]="selectedQueue() === 'all'" (click)="onQueueChange('all')">
+                    All @if(tabCounts().all > 0) { <span class="fu-count fu-count--gray">{{ tabCounts().all }}</span> }
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="fu-search-wrap">
+                <i class="pi pi-search fu-search-icon"></i>
+                <input class="fu-search" type="text" placeholder="Search name, phone or ID…"
+                    [value]="searchText()" (input)="onSearchInput($any($event.target).value)" />
+            </div>
+
+            <!-- Product person filter -->
+            @if(!isLeadFollowUp && showBranchFilter() && productPersonOptions().length) {
+            <p-select [options]="productPersonOptions()" [ngModel]="selectedProductPersonId()"
+                (ngModelChange)="selectedProductPersonId.set($event || null)"
+                placeholder="All product persons" [showClear]="true" [filter]="true"
+                optionLabel="label" optionValue="value" styleClass="fu-seller-select"
+                (onChange)="onProductPersonChange()">
+            </p-select>
+            }
+
+            <!-- Seller filter (supervisors only, lead mode) -->
+            @if(isLeadFollowUp && isSupervisor()) {
+            <p-select [options]="sellerOptions()" [ngModel]="selectedSellerId()"
+                (ngModelChange)="selectedSellerId.set($event || null)"
+                placeholder="All sellers" [showClear]="true"
+                optionLabel="label" optionValue="value" styleClass="fu-seller-select"
+                (onChange)="onSellerChange()">
+            </p-select>
+            }
+
+            <!-- Branch filter (only for people who see every follow-up) -->
+            @if(showBranchFilter() && branchOptions().length > 1) {
+            <p-select [options]="branchOptions()" [ngModel]="selectedBranchId()"
+                (ngModelChange)="selectedBranchId.set($event || null)"
+                placeholder="All branches" [showClear]="true"
+                optionLabel="label" optionValue="value" styleClass="fu-seller-select"
+                (onChange)="onBranchChange()">
+            </p-select>
+            }
+        </div>
+    </div>
+
+    <!-- ── Loading skeleton ──────────────────────────────────────────────── -->
+    @if(panelLoading()) {
+    <div class="fu-list">
+        @for(_ of [1,2,3]; track $index) {
+        <div class="fu-row fu-row--skeleton">
+            <div class="sk-circle"></div>
+            <div class="sk-lines">
+                <div class="sk-line sk-line--lg"></div>
+                <div class="sk-line sk-line--sm"></div>
+            </div>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- ── Empty state ───────────────────────────────────────────────────── -->
+    @else if(filteredFollowUps().length === 0) {
+    <div class="fu-empty">
+        <span class="fu-empty-icon"><i class="pi pi-check-circle"></i></span>
+        <p class="fu-empty-title">{{ selectedQueue() === 'overdue' ? 'No previous dues' : selectedQueue() === 'new' ? 'No new leads' : selectedQueue() === 'all' ? 'No follow-ups scheduled' : 'All caught up' }}</p>
+        <p class="fu-empty-sub">{{ selectedQueue() === 'new' ? 'Assigned leads with no seller action yet.' : selectedQueue() === 'tomorrow' ? 'No follow-ups planned for tomorrow.' : selectedQueue() === 'today' ? 'No follow-ups due today.' : selectedQueue() === 'overdue' ? 'No missed first contacts or follow-ups from earlier days.' : 'New ones will appear here.' }}</p>
+    </div>
+    }
+
+    <!-- ── Lead follow-up list (compact rows) ───────────────────────────── -->
+    @else if(isLeadFollowUp) {
+    <div class="fu-list">
+        @for(followUp of filteredFollowUps(); track followUp.id || followUp.leadId) {
+        <div class="fu-row" [class.fu-row--overdue]="followUp.followUpDate < currentDateTime && !followUp.isCompleted"
+             [class.fu-row--sla]="followUp.isSlaMissed"
+             [class.fu-row--new]="followUp.isNewLead && !followUp.isSlaMissed"
+             [class.fu-row--primary]="!followUp.isNewLead && !followUp.isSlaMissed && !(followUp.followUpDate < currentDateTime && !followUp.isCompleted)"
+             (click)="onNavigate(followUp)">
+
+            <!-- Lead calls use a person avatar; other follow-up types keep their icon. -->
+            @if (followUp.followUpType == 1) {
+            <span class="fu-avatar" [pTooltip]="callTip(followUp) ?? ''" tooltipPosition="top" [title]="callTip(followUp) ? '' : (followUp.lead?.clientName ?? '')">{{ initials(followUp.lead?.clientName) }}</span>
+            } @else {
+            <div class="fu-type-pill" [pTooltip]="callTip(followUp) ?? ''" tooltipPosition="top" [title]="callTip(followUp) ? '' : typeLabel(followUp.followUpType)">
+                <i class="pi" [ngClass]="typeIcon(followUp.followUpType)"></i>
+            </div>
+            }
+
+            <!-- Main info: 1 name + id | 2 stage + owner | 3 type, date, status | 4 note -->
+            <div class="fu-info">
+                <div class="fu-top">
+                    <span class="fu-name">{{ followUp.lead?.clientName || followUp.lead?.clientInformation?.fullName || 'Lead #' + followUp.leadId }}</span>
+                    <span class="fu-id fu-id--copy" [title]="'Copy Lead ID ' + followUp.leadId" (click)="$event.stopPropagation(); copyId(followUp.leadId, 'Lead ID')">
+                        <i class="pi pi-copy"></i> #{{ followUp.leadId }}
+                    </span>
+                </div>
+                <div class="fu-sub">
+                    @if(followUp.lead?.latestStatusLabel || followUp.lead?.latestStatus || followUp.lead?.latestLeadActivity?.status) {
+                    @let leadStage = leadStageOption(followUp.lead?.latestStatus ?? followUp.lead?.latestLeadActivity?.status);
+                    <span class="fu-stage-label" [style.color]="leadStage?.color">
+                        <i class="pi" [ngClass]="leadStage?.icon"></i> {{ leadStage?.label || leadStageLabel(followUp.lead?.latestStatus) }}
+                    </span>
+                    }
+                    @if(followUp.lead?.assigneeName && isSupervisor()) {
+                    <span class="fu-assignee" title="Assigned seller"><i class="pi pi-user"></i> {{ followUp.lead.assigneeName }}</span>
+                    }
+                </div>
+                <div class="fu-meta">
+                    <span class="fu-type" [ngClass]="'fu-type--' + followUp.followUpType" [pTooltip]="callTip(followUp) ?? ''" tooltipPosition="top" [title]="callTip(followUp) ? '' : 'Next: ' + typeLabel(followUp.followUpType)">
+                        <i class="pi" [ngClass]="typeIcon(followUp.followUpType)"></i> {{ typeLabel(followUp.followUpType) }}
+                    </span>
+                    <span class="fu-date" [class.fu-date--late]="followUp.followUpDate < currentDateTime">
+                        <i class="pi pi-calendar"></i>
+                        {{ followUp.followUpDate | date: 'dd MMM, h:mm a' }}
+                    </span>
+                    @if(followUp.isSlaMissed) {
+                    <span class="fu-badge-sla">First contact overdue</span>
+                    } @else if(followUp.followUpDate < currentDateTime && !followUp.isCompleted) {
+                    <span class="fu-badge-overdue">Overdue</span>
+                    }
+                </div>
+                @if(followUp.isNewLead) {
+                <div class="fu-note fu-note--new">No seller action yet</div>
+                } @else if(followUp.remarks) {
+                <div class="fu-note">{{ followUp.remarks }}</div>
+                }
+            </div>
+
+            <!-- Actions -->
+            <div class="fu-actions" (click)="$event.stopPropagation()">
+                <button type="button" class="fu-action-btn fu-action-btn--history"
+                    pTooltip="View history" tooltipPosition="top"
+                    (click)="openLeadDetails(followUp)">
+                    <i class="pi pi-eye"></i>
+                </button>
+                @if(!followUp.isSlaMissed) {
+                <button type="button" class="fu-action-btn fu-action-btn--next" pTooltip="Open next step" tooltipPosition="top"
+                    (click)="openAdvanceStage(followUp)">
+                    <i class="pi pi-forward"></i>
+                </button>
+                <button type="button" class="fu-action-btn fu-action-btn--done"
+                    [class.fu-action-btn--loading]="isLoading()"
+                    pTooltip="Mark done" tooltipPosition="top"
+                    (click)="onCompleteSchedule(followUp)">
+                    <i class="pi pi-check"></i>
+                </button>
+                }
+                <!-- Junk is always available; for a real follow-up it completes the follow-up first -->
+                <button type="button" class="fu-action-btn fu-action-btn--junk"
+                    [pTooltip]="followUp.isSlaMissed ? 'Move to junk' : 'Complete follow-up & move to junk'" tooltipPosition="top"
+                    (click)="historyFollowUp.set(followUp); confirmJunk()">
+                    <i class="pi pi-trash"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- ── Product follow-up list (compact rows, same look as the lead list) ─ -->
+    @else {
+    <div class="fu-list">
+        @for(followUp of filteredFollowUps(); track followUp.id || followUp.propertyId) {
+        <div class="fu-row" [class.fu-row--overdue]="followUp.followUpDate < currentDateTime && !followUp.isCompleted"
+             [class.fu-row--new]="followUp.isNewLead"
+             [class.fu-row--primary]="!followUp.isNewLead && !(followUp.followUpDate < currentDateTime && !followUp.isCompleted)"
+             (click)="viewHistory(followUp)">
+
+            <!-- Product calls use a person avatar; other follow-up types keep their icon. -->
+            @if (followUp.followUpType == 1) {
+            <span class="fu-avatar" [title]="followUp.product?.sellerName || followUp.product?.referrerName">{{ initials(followUp.product?.sellerName || followUp.product?.referrerName) }}</span>
+            } @else {
+            <div class="fu-type-pill" [title]="typeLabel(followUp.followUpType)">
+                <i class="pi" [ngClass]="typeIcon(followUp.followUpType)"></i>
+            </div>
+            }
+
+            <!-- Main info: 1 name + id | 2 stage + owner | 3 type, date | 4 note -->
+            <div class="fu-info">
+                <div class="fu-top">
+                    <span class="fu-name">{{ followUp.product?.sellerName || followUp.product?.referrerName || 'Property' }}</span>
+                    <span class="fu-id fu-id--copy" [title]="'Copy Property ID ' + (followUp.product?.propertyId || followUp.product?.id || followUp.propertyId)"
+                        (click)="$event.stopPropagation(); copyId(followUp.product?.propertyId || followUp.product?.id || followUp.propertyId, 'Property ID')">
+                        <i class="pi pi-copy"></i> #{{ followUp.product?.propertyId || followUp.product?.id || followUp.propertyId }}
+                    </span>
+                </div>
+                <div class="fu-sub">
+                    @if(productStageLabel(followUp)) {
+                    @let productStage = productStageOption(followUp);
+                    <span class="fu-stage-label" [style.color]="productStage?.color">
+                        <i class="pi" [ngClass]="productStage?.icon"></i> {{ productStage?.label || productStageLabel(followUp) }}
+                    </span>
+                    } @else {
+                    <span class="fu-stage-label fu-stage-label--missing"><i class="pi pi-question-circle"></i> Stage not available</span>
+                    }
+                    @if(seesAllProducts() && userName(followUp.createdBy)) {
+                    <span class="fu-assignee" title="Created by"><i class="pi pi-user"></i> {{ userName(followUp.createdBy) }}</span>
+                    }
+                </div>
+                <div class="fu-meta">
+                    <span class="fu-type" [ngClass]="'fu-type--' + followUp.followUpType" [title]="'Next: ' + typeLabel(followUp.followUpType)">
+                        <i class="pi" [ngClass]="typeIcon(followUp.followUpType)"></i> {{ typeLabel(followUp.followUpType) }}
+                    </span>
+                    <span class="fu-date" [class.fu-date--late]="followUp.followUpDate < currentDateTime">
+                        <i class="pi pi-calendar"></i>
+                        {{ followUp.followUpDate | date: 'dd MMM, h:mm a' }}
+                    </span>
+                    @if(followUp.followUpDate < currentDateTime && !followUp.isCompleted) {
+                    <span class="fu-badge-overdue">Overdue</span>
+                    }
+                </div>
+                @if(followUp.isNewLead) {
+                <div class="fu-note fu-note--new">No seller action yet</div>
+                } @else if(followUp.remarks) {
+                <div class="fu-note">{{ followUp.remarks }}</div>
+                }
+            </div>
+
+            <!-- Actions -->
+            <div class="fu-actions" (click)="$event.stopPropagation()">
+                <button type="button" class="fu-action-btn fu-action-btn--history"
+                    pTooltip="View history" tooltipPosition="top"
+                    (click)="viewHistory(followUp)">
+                    <i class="pi pi-eye"></i>
+                </button>
+                <button type="button" class="fu-action-btn fu-action-btn--next" pTooltip="Open next step" tooltipPosition="top"
+                    (click)="openAdvanceStage(followUp)">
+                    <i class="pi pi-forward"></i>
+                </button>
+                <button type="button" class="fu-action-btn fu-action-btn--done"
+                    [class.fu-action-btn--loading]="isLoading()"
+                    pTooltip="Mark done" tooltipPosition="top"
+                    (click)="onCompleteSchedule(followUp)">
+                    <i class="pi pi-check"></i>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
+
+<!-- ── Schedule dialog ─────────────────────────────────────────────────────── -->
+<div>
+    <app-schedule-dialog
+        [leadId]="isLeadFollowUp ? (selectedSchedule?.leadId || selectedSchedule?.lead?.id || selectedSchedule?.lead_id) : undefined"
+        [propertyId]="!isLeadFollowUp ? (selectedSchedule?.propertyId || selectedSchedule?.product?.id || selectedSchedule?.property_id) : undefined"
+        [isFollowUpDone]="isFollowUpDone()"
+        [selectedSchedule]="selectedSchedule"
+        [visible]="scheduleDialogVisible()"
+        (visibleChange)="scheduleDialogVisible.set($event)"
+        (updated)="onScheduleUpdated()">
+    </app-schedule-dialog>
+</div>
+
+<!-- ══════════════ FOLLOW-UP HISTORY POPUP (chat style) ══════════════ -->
+<p-dialog [visible]="historyDialogVisible()" (visibleChange)="historyDialogVisible.set($event)" [modal]="true" [dismissableMask]="true" [draggable]="false" [resizable]="false" styleClass="fh-dialog" [style]="{ width: '720px', maxWidth: '96vw' }" [breakpoints]="{ '768px': '98vw' }" [contentStyle]="{ 'padding-top': '0' }">
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-3 min-w-0 w-full pr-2">
+            <span class="fh-avatar fh-avatar-lg">{{ initials(historyTitle()) }}</span>
+            <div class="min-w-0">
+                <h2 class="m-0 text-lg font-semibold leading-tight truncate">{{ historyTitle() }}</h2>
+                <p class="m-0 text-sm text-muted-color">
+                    {{ isLeadFollowUp ? 'Lead' : 'Property' }} #{{ isLeadFollowUp ? (historyFollowUp()?.leadId || historyFollowUp()?.lead?.id) : (historyFollowUp()?.product?.propertyId || historyFollowUp()?.product?.id || historyFollowUp()?.propertyId) }} &middot; follow-up history
+                </p>
+            </div>
+            @if (historyPhone(); as phone) {
+            <a [href]="'tel:' + phone" class="fh-contact ml-auto shrink-0" pTooltip="Call" tooltipPosition="left"><i class="pi pi-phone"></i><span class="hidden sm:inline">{{ phone }}</span></a>
+            }
+        </div>
+    </ng-template>
+
+    <!-- Summary: who + what they want / the property -->
+    @if (historyHighlightLoading()) {
+    <div class="fh-skeleton mb-3" style="height: 88px"></div>
+    } @else if (isLeadFollowUp && historyLead(); as lead) {
+    <section class="fh-info mb-3">
+        <div class="flex flex-wrap gap-2 text-sm">
+            @if (lead.clientInformation?.occupation) { <span class="fh-fact"><i class="pi pi-briefcase"></i>{{ lead.clientInformation.occupation }}</span> }
+            @if (lead.clientInformation?.companyName) { <span class="fh-fact"><i class="pi pi-building"></i>{{ lead.clientInformation.companyName }}</span> }
+            @if (lead.clientInformation?.email) { <a [href]="'mailto:' + lead.clientInformation.email" class="fh-fact"><i class="pi pi-envelope"></i>{{ lead.clientInformation.email }}</a> }
+            @if (lead.clientInformation?.address) { <span class="fh-fact"><i class="pi pi-home"></i>{{ lead.clientInformation.address }}</span> }
+        </div>
+        <div class="fh-label"><i class="pi pi-list-check"></i> Requirement</div>
+        <div class="flex flex-wrap gap-2 text-sm">
+            @if (lead.clientRequirement; as r) {
+                @if (r.purpose) { <span class="fh-fact"><i class="pi pi-tag"></i>{{ r.purpose | optionLabel: purposeOptions }}</span> }
+                @if (r.propertyTypeId) { <span class="fh-fact"><i class="pi pi-home"></i>{{ r.propertyTypeId | propertyTypeName }}</span> }
+                @if (requirementAddress(r) !== '—') { <span class="fh-fact"><i class="pi pi-map-marker"></i>{{ requirementAddress(r) }}</span> }
+                @if (budgetRange(r) !== '—') { <span class="fh-fact"><i class="pi pi-money-bill"></i>{{ budgetRange(r) }}</span> }
+                @if (sizeRange(r) !== '—') { <span class="fh-fact"><i class="pi pi-arrows-alt"></i>{{ sizeRange(r) }}</span> }
+                @if (r.bedRoom) { <span class="fh-fact"><i class="pi pi-moon"></i>{{ r.bedRoom }} bed / {{ r.bathRoom || '-' }} bath</span> }
+            } @else { <span class="text-muted-color">No requirement saved.</span> }
+        </div>
+    </section>
+    } @else if (!isLeadFollowUp && historyProduct(); as product) {
+    <section class="fh-info mb-3">
+        <div class="flex flex-wrap gap-2 text-sm">
+            @if (product.propertyId) { <span class="fh-fact"><i class="pi pi-hashtag"></i>{{ product.propertyId }}</span> }
+            @if (product.purpose) { <span class="fh-fact"><i class="pi pi-tag"></i>{{ product.purpose | optionLabel: purposeOptions }}</span> }
+            @if (product.propertyTypeId) { <span class="fh-fact"><i class="pi pi-home"></i>{{ product.propertyTypeId | propertyTypeName }}</span> }
+            @if (product.size) { <span class="fh-fact"><i class="pi pi-arrows-alt"></i>{{ product.size }} {{ product.measurementUnitName }}</span> }
+            @if (product.askingPrice) { <span class="fh-fact"><i class="pi pi-money-bill"></i>{{ product.askingPrice }}</span> }
+            @if (product.referrerName && product.sellerName) { <span class="fh-fact"><i class="pi pi-user"></i>Referrer: {{ product.referrerName }}</span> }
+        </div>
+        @if (productAddress(product) !== '—') { <div class="fh-address"><i class="pi pi-map-marker"></i>{{ productAddress(product) }}</div> }
+    </section>
+    }
+
+    <!-- Conversation -->
+    <section class="fh-chat">
+        <div class="fh-chat-head">
+            <h3 class="m-0 text-sm font-semibold flex items-center gap-2"><i class="pi pi-comments text-primary"></i> Conversation</h3>
+            <span class="text-xs text-muted-color">{{ historyItems().length }} {{ historyItems().length === 1 ? 'follow-up' : 'follow-ups' }}</span>
+        </div>
+
+        <div #thread class="fh-thread">
+            @if (historyLoading()) { @for (i of [1, 2, 3]; track i) {
+            <div class="flex gap-2" [class.justify-end]="i === 2"><div class="fh-skeleton" [style.width]="i === 2 ? '55%' : '70%'" style="height: 64px"></div></div>
+            } } @else if (historyItems().length === 0) {
+            <div class="m-auto text-center py-10 px-4 flex flex-col items-center gap-2">
+                <span class="fh-empty-icon"><i class="pi pi-comment"></i></span>
+                <p class="m-0 font-medium">No follow-ups yet</p>
+                <p class="m-0 text-sm text-muted-color">Use <b>Mark done</b> to log the first one.</p>
+            </div>
+            } @else { @for (item of historyItems(); track item.id; let i = $index) {
+            @if (i === 0 || !sameDay(historyItems()[i - 1].followUpDate, item.followUpDate)) {
+            <div class="fh-day"><span>{{ item.followUpDate | date: 'EEE, d MMM y' }}</span></div>
+            }
+            <!-- Plan bubble (left) -->
+            <div class="flex items-end gap-2 max-w-[92%]">
+                <span class="fh-avatar" [pTooltip]="userName(item.createdBy)">{{ initials(userName(item.createdBy)) }}</span>
+                <div class="fh-bubble fh-plan" [class.fh-current]="isOpened(item)">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                        <b class="text-primary">{{ userName(item.createdBy) || 'Staff' }}</b>
+                        <span class="text-muted-color">planned {{ item.createdAt | date: 'd MMM, h:mm a' }}</span>
+                        @if (item.isAutoCreated) { <span class="fh-chip fh-chip-neutral">Auto</span> }
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-2 font-semibold">
+                        <i class="pi" [ngClass]="typeIcon(item.followUpType)"></i>{{ typeLabel(item.followUpType) }}
+                        <span class="font-normal text-muted-color">&middot; {{ item.followUpDate | date: 'd MMM, h:mm a' }}</span>
+                    </div>
+                    @if (item.remarks) { <p class="m-0 mt-1 text-sm whitespace-pre-line break-words">{{ item.remarks }}</p> }
+                    <div class="mt-2 flex items-center gap-2">
+                        @if (item.isCompleted) { <span class="fh-chip fh-chip-done"><i class="pi pi-check"></i> Done</span> }
+                        @else if (item.followUpDate < currentDateTime) { <span class="fh-chip fh-chip-missed"><i class="pi pi-exclamation-circle"></i> Missed</span> }
+                        @else { <span class="fh-chip fh-chip-upcoming"><i class="pi pi-clock"></i> Upcoming</span> }
+                        @if (isOpened(item)) { <span class="fh-chip fh-chip-current">This follow-up</span> }
+                    </div>
+                </div>
+            </div>
+            <!-- Result bubble (right) -->
+            @if (item.isCompleted) {
+            <div class="flex items-end gap-2 max-w-[92%] self-end flex-row-reverse">
+                <span class="fh-avatar fh-avatar-me" [pTooltip]="userName(item.updatedBy)">{{ initials(userName(item.updatedBy)) }}</span>
+                <div class="fh-bubble fh-result">
+                    <div class="flex flex-wrap items-center gap-x-2 text-xs opacity-90">
+                        <b>{{ userName(item.updatedBy) || 'Staff' }}</b>
+                        <span>{{ item.completedDate || item.updatedAt | date: 'd MMM, h:mm a' }}</span>
+                    </div>
+                    @if (item.completedNote) { <p class="m-0 mt-1 text-sm whitespace-pre-line break-words">{{ item.completedNote }}</p> }
+                    @else { <p class="m-0 mt-1 text-sm italic opacity-80">Marked done without a note.</p> }
+                    @if (item.url) { @if (isImage(item.url)) {
+                    <a [href]="mediaUrl(item.url)" target="_blank" rel="noopener" class="block mt-2"><img [src]="mediaUrl(item.url)" alt="Attachment" class="rounded-lg max-h-40 w-auto border border-white/30" /></a>
+                    } @else {
+                    <a [href]="mediaUrl(item.url)" target="_blank" rel="noopener" class="fh-file"><i class="pi pi-paperclip"></i> Open attachment</a>
+                    } }
+                </div>
+            </div>
+            } } }
+        </div>
+    </section>
+
+    <ng-template pTemplate="footer">
+        <div class="fh-footer">
+            <div class="flex gap-2 flex-wrap">
+                @if (isLeadFollowUp && menuStore.hasPermission(contentKeyEnum.LeadFollowUp, permissionEnum.Write)) {
+                <button pButton type="button" label="Move to Junk" icon="pi pi-trash" severity="danger" [text]="true" size="small" (click)="confirmJunk()"></button>
+                } @if (!isLeadFollowUp && menuStore.hasPermission(contentKeyEnum.FollowUp, permissionEnum.Write)) {
+                <button pButton type="button" label="Sold Out" icon="pi pi-shield" severity="warn" [text]="true" size="small" (click)="confirmSoldOut()"></button>
+                }
+            </div>
+            <div class="flex gap-2">
+                <button pButton type="button" label="Close" severity="secondary" [outlined]="true" (click)="closeHistory()"></button>
+                @if (!historyFollowUp()?.isCompleted) {
+                <button pButton type="button" label="Mark done" icon="pi pi-check" severity="success" (click)="markDoneFromHistory()"></button>
+                }
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- ══════════════ ADVANCE STAGE ═════════════════════════════════════════════ -->
+<p-dialog header="Advance stage" [visible]="stageDialogVisible()" (visibleChange)="stageDialogVisible.set($event)" [modal]="true" [draggable]="false" [style]="{ width: '380px', maxWidth: '95vw' }">
+    <p class="text-sm text-muted-color mt-0">Choose the next step for this {{ isLeadFollowUp ? 'lead' : 'property' }}.</p>
+    <p-select class="w-full" [options]="stageOptions()" [ngModel]="selectedStage()" (ngModelChange)="selectedStage.set($event)" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"></p-select>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" severity="secondary" [outlined]="true" (click)="stageDialogVisible.set(false)"></button>
+        <button pButton type="button" label="Save stage" icon="pi pi-check" [loading]="stageSaving()" (click)="saveAdvanceStage()"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- ══════════════ FULL REMARK ══════════════ -->
+<p-dialog header="Remark" [visible]="remarkDialogVisible()" (visibleChange)="remarkDialogVisible.set($event)" [modal]="true" [dismissableMask]="true" [draggable]="false" [resizable]="false" [style]="{ width: '34rem', maxWidth: '95vw' }">
+    <p class="whitespace-pre-wrap break-words text-sm m-0">{{ selectedRemark() }}</p>
+</p-dialog>
+
+<!-- ═══════════════════ SOLD OUT CONFIRM (product) ═══════════════════ -->
+<p-dialog [visible]="soldOutConfirmVisible()" (visibleChange)="soldOutConfirmVisible.set($event)" [style]="{ width: '420px' }" header="" [modal]="true">
+    <div class="flex items-center gap-4">
+        <i class="pi pi-shield !text-2xl text-orange-800"></i>
+        <span class="text-orange-800">Are you sure you want to mark this property as Sold Out?</span>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="No" icon="pi pi-times" [text]="true" (click)="soldOutConfirmVisible.set(false)"></button>
+        <button pButton type="button" label="Yes, Sold Out" icon="pi pi-check" severity="warn" [loading]="isSoldOutSaving()" (click)="soldOutProduct()"></button>
+    </ng-template>
+</p-dialog>
+
+<!-- ═══════════════════ MOVE TO JUNK CONFIRM (lead) ═══════════════════ -->
+<p-dialog [visible]="junkConfirmVisible()" (visibleChange)="junkConfirmVisible.set($event)" [style]="{ width: '420px' }" header="" [modal]="true">
+    <div class="flex items-center gap-4">
+        <i class="pi pi-trash !text-2xl text-orange-800"></i>
+        <span class="text-orange-800">Are you sure you want to move this Lead to Junk?</span>
+    </div>
+    <div class="my-3">
+        <textarea class="w-full" pTextarea [ngModel]="junkRemark()" (ngModelChange)="junkRemark.set($event)" placeholder="Reason for Junk!" rows="4"></textarea>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="No" icon="pi pi-times" [text]="true" (click)="junkConfirmVisible.set(false)"></button>
+        <button pButton type="button" label="Yes, Move to Junk" icon="pi pi-check" severity="warn" [disabled]="!junkRemark()" [loading]="isJunkSaving()" (click)="junkLeadFromHistory()"></button>
+    </ng-template>
+</p-dialog>

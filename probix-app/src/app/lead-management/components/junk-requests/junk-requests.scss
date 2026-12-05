@@ -1,0 +1,168 @@
+.jr-head {
+    margin-bottom: 1rem;
+}
+
+.jr-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--p-orange-500);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.jr-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.jr-search {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.jr-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    transition: opacity 0.15s;
+}
+
+.jr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--p-content-border-color);
+    border-left: 4px solid var(--p-orange-400);
+    border-radius: 0.75rem;
+    background: var(--p-content-background);
+
+    &.jr-due {
+        border-left-color: var(--p-red-500);
+    }
+}
+
+.jr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.jr-lead {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--p-text-color);
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--p-primary-color);
+    }
+}
+
+.jr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--p-text-muted-color);
+
+    i {
+        font-size: 0.75rem;
+        margin-right: 0.2rem;
+    }
+}
+
+.jr-reason {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--p-content-hover-background);
+    font-size: 0.9rem;
+    white-space: pre-line;
+}
+
+.jr-call {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--p-primary-color);
+
+    &.late {
+        color: var(--p-red-500);
+        font-weight: 600;
+    }
+}
+
+.jr-decided {
+    padding-top: 0.25rem;
+    border-top: 1px dashed var(--p-content-border-color);
+}
+
+/* Buttons keep their label on one line; on a narrow card they wrap as whole buttons instead. */
+.jr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+
+    > p-button {
+        flex: 1 1 auto;
+    }
+}
+
+:host ::ng-deep .jr-actions .p-button {
+    white-space: nowrap;
+}
+
+.jr-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--p-text-muted-color);
+
+    i {
+        font-size: 2rem;
+        color: var(--p-green-500);
+    }
+
+    h3 {
+        margin: 0.75rem 0 0.25rem;
+        color: var(--p-text-color);
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+:host ::ng-deep .jr-seg {
+    display: flex;
+
+    .p-togglebutton {
+        flex: 1;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .jr-bar > * {
+        flex: 1 1 100%;
+    }
+}

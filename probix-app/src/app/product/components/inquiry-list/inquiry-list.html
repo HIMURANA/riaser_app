@@ -1,0 +1,128 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <div>
+        <h1 class="text-2xl font-semibold m-0">Property Inquiries</h1>
+        <p class="text-muted-color mt-1 mb-0 text-sm">Visitors who asked about a listing on the website. Call them back, then update the status.</p>
+    </div>
+
+    <!-- Status tiles -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        @for (s of statusOptions; track s.value) {
+        <button
+            type="button"
+            (click)="setStatus(status() === s.value ? null : s.value)"
+            class="text-left card !mb-0 !p-4 cursor-pointer border transition-colors"
+            [class.!border-primary]="status() === s.value"
+            [class.border-transparent]="status() !== s.value"
+        >
+            <span class="block text-2xl font-semibold leading-none">{{ counts()[s.value] || 0 }}</span>
+            <span class="block text-xs text-muted-color mt-1">{{ s.label }}</span>
+        </button>
+        }
+    </div>
+
+    <div class="card !mb-0">
+        <p-iconfield class="block mb-4">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText type="text" class="w-full" placeholder="Search name, phone, property ID or code" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search inquiries" />
+        </p-iconfield>
+
+        <p-table
+            [value]="items()"
+            [lazy]="true"
+            (onLazyLoad)="onLazy($event)"
+            [paginator]="true"
+            [rows]="rows()"
+            [first]="first()"
+            [totalRecords]="total()"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            [loading]="loading()"
+            [rowHover]="true"
+            dataKey="id"
+            [tableStyle]="{ 'min-width': '70rem' }"
+            responsiveLayout="scroll"
+            currentPageReportTemplate="{first}–{last} of {totalRecords}"
+            [showCurrentPageReport]="true"
+        >
+            <ng-template #header>
+                <tr>
+                    <th style="width: 9rem">Received</th>
+                    <th>Visitor</th>
+                    <th>Property</th>
+                    <th>Request</th>
+                    <th style="width: 11rem">Status</th>
+                    <th>Note</th>
+                </tr>
+            </ng-template>
+
+            <ng-template #body let-row>
+                <tr>
+                    <td>
+                        <div class="font-medium text-sm">{{ row.created_at | date: 'd MMM y' }}</div>
+                        <div class="text-xs text-muted-color">{{ row.created_at | date: 'h:mm a' }}</div>
+                        <div class="text-xs text-muted-color mt-1 font-mono">{{ row.code }}</div>
+                    </td>
+                    <td>
+                        <div class="font-semibold">{{ row.name }}</div>
+                        <div class="flex items-center gap-3 mt-1 text-sm">
+                            <a class="text-primary no-underline" [href]="'tel:' + row.phone"><i class="pi pi-phone mr-1"></i>{{ row.phone }}</a>
+                            <a class="text-green-600 no-underline" [href]="whatsapp(row.phone)" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="pi pi-whatsapp"></i></a>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm font-semibold">{{ row.property_id }}</div>
+                        <div class="text-xs text-muted-color truncate" style="max-width: 18rem">{{ row.property_title || '—' }}</div>
+                    </td>
+                    <td>
+                        <p-tag [value]="kindLabel[row.kind]" severity="secondary"></p-tag>
+                        @if (row.preferred_time) {
+                        <div class="text-xs text-muted-color mt-1"><i class="pi pi-clock mr-1"></i>{{ row.preferred_time }}</div>
+                        } @if (row.message) {
+                        <div class="text-xs mt-1" style="max-width: 18rem">{{ row.message }}</div>
+                        }
+                    </td>
+                    <td>
+                        @if (canEdit()) {
+                        <p-select
+                            [options]="statusOptions"
+                            optionLabel="label"
+                            optionValue="value"
+                            [ngModel]="row.status"
+                            (ngModelChange)="changeStatus(row, $event)"
+                            styleClass="w-full"
+                            appendTo="body"
+                            [attr.aria-label]="'Status of ' + row.code"
+                        ></p-select>
+                        } @else {
+                        <p-tag [value]="row.status" [severity]="severity(row.status)"></p-tag>
+                        }
+                    </td>
+                    <td>
+                        @if (canEdit()) {
+                        <input
+                            pInputText
+                            type="text"
+                            class="w-full"
+                            maxlength="1000"
+                            placeholder="Add a note"
+                            [value]="row.note || ''"
+                            (blur)="saveNote(row, $any($event.target).value)"
+                            (keydown.enter)="$any($event.target).blur()"
+                            [attr.aria-label]="'Note for ' + row.code"
+                        />
+                        } @else {
+                        <span class="text-sm">{{ row.note || '—' }}</span>
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template #emptymessage>
+                <tr>
+                    <td colspan="6" class="text-center text-muted-color py-8">No inquiries yet.</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>

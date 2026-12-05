@@ -1,0 +1,338 @@
+<div class="sr-wrap">
+    <!-- Hero + filters -->
+    <div class="sr-hero">
+        <div class="hero-top">
+            <div>
+                <h1>Marketing Report</h1>
+                <p class="hero-sub">What each marketing member did, and where work slipped: missed follow-ups, late shoots and edits, undone plans.</p>
+            </div>
+            <div class="hero-buttons">
+                @if (canExportPdf()) {
+                <button type="button" class="pill-btn" (click)="exportPdf()" [disabled]="exportingPdf() || !range().from"><i class="pi" [class.pi-file-pdf]="!exportingPdf()" [class.pi-spinner]="exportingPdf()" [class.pi-spin]="exportingPdf()"></i> Export PDF</button>
+                }
+                <button type="button" class="pill-btn" (click)="showHelp.set(!showHelp())"><i class="pi" [class.pi-info-circle]="!showHelp()" [class.pi-times]="showHelp()"></i> {{ showHelp() ? 'Hide help' : 'How to read this' }}</button>
+                <a routerLink="/media/calendar" class="pill-btn"><i class="pi pi-calendar-plus"></i> Plan work</a>
+                <button type="button" class="pill-btn" (click)="exportCsv()" [disabled]="!data()?.members?.length"><i class="pi pi-file-excel"></i> Export scorecard</button>
+            </div>
+        </div>
+
+        <div class="filter-row">
+            <div class="mode-toggles" role="group" aria-label="Report period">
+                @for (m of modes; track m.value) {
+                <button type="button" [class.active]="mode() === m.value" (click)="setMode(m.value)">{{ m.label }}</button>
+                }
+            </div>
+
+            @if (mode() !== 'custom') {
+            <div class="stepper">
+                <button type="button" (click)="step(-1)" aria-label="Previous period"><i class="pi pi-angle-left"></i></button>
+                <span class="period-label"><i class="pi pi-calendar"></i> {{ periodLabel() }}</span>
+                <button type="button" (click)="step(1)" [disabled]="!canGoNext()" aria-label="Next period"><i class="pi pi-angle-right"></i></button>
+            </div>
+            } @else {
+            <p-datepicker [ngModel]="customRange()" (ngModelChange)="customRange.set($event)" selectionMode="range" [maxDate]="today" [showIcon]="true" [showButtonBar]="true" [readonlyInput]="true" dateFormat="dd M yy" placeholder="Start date – end date" class="range-picker" />
+            } @if (isTeam() || memberOptions().length) {
+            <p-select [options]="memberOptions()" optionLabel="label" optionValue="value" [ngModel]="memberId()" (ngModelChange)="memberId.set($event)" [showClear]="true" [filter]="true" filterPlaceholder="Search member" placeholder="Whole team" class="sel" />
+            }
+            <button type="button" class="pill-btn ghost" (click)="reset()"><i class="pi pi-refresh"></i> Reset</button>
+        </div>
+
+        @if (range().error) {
+        <p-message severity="warn" styleClass="mt-3" [text]="range().error!" />
+        }
+    </div>
+
+    @if (showHelp()) {
+    <div class="help-card">
+        <h3><i class="pi pi-info-circle"></i> How to read this report</h3>
+        <ul>
+            <li>Everything here is read from what people already do in Probix. Nobody fills in a form for this report.</li>
+            <li><strong>Actions</strong> are finished things: shoots done, edits finished, planned tasks marked done, form-query calls and decisions, lead follow-ups completed, products, leads and onboarding entered. <strong>Active days</strong> are days with at least one action.</li>
+            <li><strong>Needs attention</strong> lists what slipped, worst first: form queries and lead follow-ups not done by their deadline, shoots not done on their booked day, editing past its estimate (or finished late), planned work never marked done, edits nobody has planned, requests nobody has approved.</li>
+            <li><strong>Plan your day on the Media Calendar.</strong> Design, content, posts, ads, lives, calls and entries only show up in this report when they are planned and marked done there. Anything else is invisible to the report.</li>
+            <li>Lead follow-ups are counted for the person who scheduled them. Query and SLA response times use office hours from Settings.</li>
+            <li>Managers see the whole team. Everyone else sees only their own row.</li>
+        </ul>
+    </div>
+    }
+
+    @if (errorMessage()) {
+    <p-message severity="error" [text]="errorMessage()!" />
+    }
+
+    @if (report.isLoading() && !data()) {
+    <div class="loading"><i class="pi pi-spin pi-spinner"></i> Loading report…</div>
+    } @if (data(); as d) {
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+        <div class="kpi c-indigo">
+            <div class="kpi-icon"><i class="pi pi-check-circle"></i></div>
+            <div>
+                <span class="kpi-label">Work done</span>
+                <span class="kpi-val">{{ d.kpi.actions }}</span>
+                <span class="kpi-sub" [class.bad]="d.kpi.members > d.kpi.activeMembers">{{ d.kpi.activeMembers }} of {{ d.kpi.members }} members active</span>
+            </div>
+        </div>
+        <div class="kpi c-rose">
+            <div class="kpi-icon"><i class="pi pi-exclamation-triangle"></i></div>
+            <div>
+                <span class="kpi-label">Needs attention</span>
+                <span class="kpi-val">{{ d.kpi.issues }}</span>
+                <span class="kpi-sub" [class.bad]="d.kpi.issues > 0">things that slipped</span>
+            </div>
+        </div>
+        <div class="kpi c-amber">
+            <div class="kpi-icon"><i class="pi pi-phone"></i></div>
+            <div>
+                <span class="kpi-label">Missed follow-ups</span>
+                <span class="kpi-val">{{ d.kpi.queriesOverdue + d.kpi.followUpsOverdue }}</span>
+                <span class="kpi-sub" [class.bad]="d.kpi.queriesOverdue + d.kpi.followUpsOverdue > 0">{{ d.kpi.queriesOverdue }} queries · {{ d.kpi.followUpsOverdue }} lead calls</span>
+            </div>
+        </div>
+        <div class="kpi c-sky">
+            <div class="kpi-icon"><i class="pi pi-camera"></i></div>
+            <div>
+                <span class="kpi-label">Shoots & editing</span>
+                <span class="kpi-val">{{ d.kpi.shootsDone }} <small>shot</small> · {{ d.kpi.editsDone }} <small>edited</small></span>
+                <span class="kpi-sub" [class.bad]="d.kpi.shootsLate + d.kpi.editsOverdue > 0">{{ d.kpi.shootsLate }} late shoots · {{ d.kpi.editsOverdue }} edits overdue</span>
+            </div>
+        </div>
+        <div class="kpi c-green">
+            <div class="kpi-icon"><i class="pi pi-briefcase"></i></div>
+            <div>
+                <span class="kpi-label">Planned work</span>
+                <span class="kpi-val">{{ d.kpi.workDone }} <small>done</small></span>
+                <span class="kpi-sub" [class.bad]="d.kpi.workOverdue > 0">{{ d.kpi.workOverdue }} not marked done</span>
+            </div>
+        </div>
+    </div>
+
+    @if (d.kpi.idleMembers.length && isTeam() && memberId() == null) {
+    <div class="idle-note"><i class="pi pi-moon"></i> <strong>Nothing recorded</strong> for {{ d.kpi.idleMembers.join(', ') }} in this period. If they worked, the work wasn't planned or finished in Probix.</div>
+    }
+
+    <div class="panel">
+        <div class="view-tabs" role="tablist">
+            @for (v of views(); track v.value) {
+            <button type="button" role="tab" [class.active]="view() === v.value" (click)="view.set(v.value)">
+                <i [class]="v.icon"></i> {{ v.label }}@if (v.count) { <span class="tab-count">{{ v.count }}</span> }
+            </button>
+            }
+        </div>
+
+        <!-- ================= NEEDS ATTENTION ================= -->
+        @if (view() === 'attention') {
+        @if (issueChips().length) {
+        <div class="issue-chips">
+            @for (c of issueChips(); track c.type) {
+            <button type="button" class="issue-chip" [ngClass]="c.tone" [class.active]="typeFilter() === c.type" (click)="toggleType(c.type)">
+                <i [class]="c.icon"></i> {{ c.label }} <b>{{ c.count }}</b>
+            </button>
+            }
+        </div>
+        }
+        <p-table [value]="exceptions()" [paginator]="exceptions().length > 15" [rows]="15" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '60rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>What</th>
+                    <th>Who</th>
+                    <th>Was due</th>
+                    <th class="text-center">Late by</th>
+                    <th class="text-right"></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-e>
+                <tr>
+                    <td>
+                        <span class="issue-dot" [ngClass]="issueOf(e.type).tone"><i [class]="issueOf(e.type).icon"></i></span>
+                        <span class="strong">{{ e.title }}</span>
+                        <div class="muted small">{{ issueOf(e.type).label }}@if (e.detail) { · {{ e.detail }} }</div>
+                    </td>
+                    <td>@if (e.memberId) { <app-employee-cell [userId]="e.memberId" /> } @else { <span class="muted">Nobody assigned</span> }</td>
+                    <td>
+                        <div>{{ e.dueAt | date: 'dd MMM yyyy' }}</div>
+                        <div class="muted small">{{ e.dueAt | date: 'hh:mm a' }}</div>
+                    </td>
+                    <td class="text-center"><span class="late" [class.late-hard]="e.lateMinutes > 1440">{{ lateText(e.lateMinutes) }}</span></td>
+                    <td class="text-right"><a class="open-link" [routerLink]="link(e).path" [queryParams]="link(e).query">Open <i class="pi pi-angle-right"></i></a></td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="5"><div class="empty good"><i class="pi pi-check-circle"></i><p>Nothing slipped in this period. Every deadline in the report was met.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        @if (d.exceptions.length >= 300) {
+        <p class="foot-note">Showing the 300 latest-running items.</p>
+        } }
+
+        <!-- ================= TEAM SCORECARD ================= -->
+        @if (view() === 'team') {
+        <p-table [value]="d.members" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '88rem' }" sortField="actions" [sortOrder]="-1">
+            <ng-template #header>
+                <tr>
+                    <th class="sticky-col">Member</th>
+                    <th class="text-center" pSortableColumn="actions" pTooltip="Finished things in the period">Actions <p-sortIcon field="actions" /></th>
+                    <th class="text-center" pSortableColumn="activeDays" pTooltip="Days with at least one action">Active days <p-sortIcon field="activeDays" /></th>
+                    <th class="text-center grp" pTooltip="Shoots done / shoots that ran late"><i class="pi pi-camera"></i> Shoots</th>
+                    <th class="text-center grp" pTooltip="Edits finished / past their estimate / average hours from start to finish"><i class="pi pi-pencil"></i> Editing</th>
+                    <th class="text-center grp" pTooltip="Planned tasks done of planned / not marked done / hours planned"><i class="pi pi-briefcase"></i> Planned work</th>
+                    <th class="text-center grp" pTooltip="Form queries given to them / called / missed deadline / average time to first call"><i class="pi pi-inbox"></i> Queries</th>
+                    <th class="text-center grp" pTooltip="Lead follow-ups done / missed / SLA in time vs missed"><i class="pi pi-phone"></i> Lead calls</th>
+                    <th class="text-center grp" pTooltip="Products entered / leads entered / onboarding actions"><i class="pi pi-database"></i> Entries</th>
+                    <th class="text-center" pSortableColumn="issues">Slipped <p-sortIcon field="issues" /></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-m>
+                <tr>
+                    <td class="sticky-col">
+                        <app-employee-cell [userId]="m.userId" />
+                    </td>
+                    <td class="text-center"><span class="score" [ngClass]="m.actions ? 'ok' : 'warn'">{{ m.actions }}</span></td>
+                    <td class="text-center">{{ m.activeDays }}</td>
+                    <td class="text-center"><span class="strong">{{ m.shoots.done }}</span>@if (m.shoots.late) { <span class="bad-t"> · {{ m.shoots.late }} late</span> }</td>
+                    <td class="text-center">
+                        <span class="strong">{{ m.edits.done }}</span>@if (m.edits.overdue) { <span class="bad-t"> · {{ m.edits.overdue }} over</span> }
+                        @if (m.edits.avgHours != null) { <div class="muted small">avg {{ m.edits.avgHours }} h</div> }
+                    </td>
+                    <td class="text-center">
+                        <span class="strong">{{ m.work.done }}</span><span class="muted"> / {{ m.work.planned }}</span>@if (m.work.overdue) { <span class="bad-t"> · {{ m.work.overdue }} over</span> }
+                        @if (m.work.hours) { <div class="muted small">{{ m.work.hours }} h planned</div> }
+                    </td>
+                    <td class="text-center">
+                        <span class="strong">{{ m.queries.contacted }}</span><span class="muted"> / {{ m.queries.assigned }}</span>@if (m.queries.overdue) { <span class="bad-t"> · {{ m.queries.overdue }} over</span> }
+                        @if (m.queries.avgResponseMinutes != null) { <div class="muted small">first call {{ m.queries.avgResponseMinutes | durationMinutes }}</div> }
+                    </td>
+                    <td class="text-center">
+                        <span class="strong">{{ m.followUps.done }}</span><span class="muted"> / {{ m.followUps.scheduled }}</span>@if (m.followUps.overdue) { <span class="bad-t"> · {{ m.followUps.overdue }} missed</span> }
+                        @if (m.followUps.slaOnTime || m.followUps.slaMissed) { <div class="muted small">SLA <span class="ok">{{ m.followUps.slaOnTime }}</span> / <span [class.bad-t]="m.followUps.slaMissed">{{ m.followUps.slaMissed }}</span></div> }
+                    </td>
+                    <td class="text-center"><span class="muted small">{{ m.entries.products }} · {{ m.entries.leads }} · {{ m.entries.onboard }}</span></td>
+                    <td class="text-center">@if (m.issues) { <p-tag [severity]="m.lateIssues ? 'danger' : 'warn'" [value]="m.issues.toString()" /> } @else { <span class="ok">0</span> }</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="10"><div class="empty"><i class="pi pi-inbox"></i><p>No marketing members found.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">Format: done / total · slipped. Entries = products entered · leads entered · onboarding actions. Click a column to sort.</p>
+        }
+
+        <!-- ================= DAY BY DAY ================= -->
+        @if (view() === 'daily') {
+        <div class="heat-wrap">
+            <table class="heat">
+                <thead>
+                    <tr>
+                        <th class="sticky-col">Member</th>
+                        @for (day of d.daily.days; track day) {
+                        <th class="day"><span>{{ weekday(day) }}</span>{{ day.slice(8) }}</th>
+                        }
+                        <th class="day tot">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (r of dailyRows(); track r.userId) {
+                    <tr>
+                        <td class="sticky-col"><app-employee-cell [userId]="r.userId" /></td>
+                        @for (c of r.cells; track $index) {
+                        <td class="cell" [ngClass]="cellShade(c)" [pTooltip]="cellTip(c, d.daily.days[$index])">{{ c.total || '' }}</td>
+                        }
+                        <td class="cell tot"><strong>{{ r.total }}</strong>@if (r.idleDays) { <span class="muted small"> · {{ r.idleDays }} idle</span> }</td>
+                    </tr>
+                    } @empty {
+                    <tr><td [attr.colspan]="d.daily.days.length + 2"><div class="empty"><i class="pi pi-inbox"></i><p>No marketing members found.</p></div></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="foot-note">Each square is the number of finished things that day. Hover for the breakdown. Empty squares are days nothing was recorded (Fridays are not counted as idle).</p>
+        }
+
+        <!-- ================= PLANNED WORK ================= -->
+        @if (view() === 'work') {
+        <div class="two-col">
+            <div>
+                <h4 class="sub-h">Planned work by kind</h4>
+                @for (k of d.workByKind; track k.kind) {
+                <div class="req-row">
+                    <span class="req-name">{{ k.name }}</span>
+                    <div class="bar"><span [style.width.%]="(k.planned / maxPlanned()) * 100"></span></div>
+                    <strong>{{ k.done }}<span class="muted"> / {{ k.planned }}</span></strong>
+                </div>
+                } @empty {
+                <div class="empty"><i class="pi pi-calendar-plus"></i><p>No work was planned on the Media Calendar in this period.</p></div>
+                }
+            </div>
+            <div>
+                <h4 class="sub-h">Time and volume</h4>
+                <p-table [value]="d.workByKind" styleClass="p-datatable-sm">
+                    <ng-template #header>
+                        <tr><th>Kind</th><th class="text-center">Done</th><th class="text-center">Hours planned</th><th class="text-center">Quantity</th></tr>
+                    </ng-template>
+                    <ng-template #body let-k>
+                        <tr>
+                            <td>{{ k.name }}</td>
+                            <td class="text-center strong">{{ k.done }} / {{ k.planned }}</td>
+                            <td class="text-center">{{ k.hours || '-' }}</td>
+                            <td class="text-center">{{ k.quantity || '-' }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+                <p class="foot-note">Quantity is what people typed in "How many" (for example 10 designs). Shoots and editing of property requests are counted in the scorecard, not here.</p>
+            </div>
+        </div>
+        }
+
+        <!-- ================= ADS & QUERIES ================= -->
+        @if (view() === 'ads' && d.ads; as ads) {
+        <div class="ads-kpis">
+            <div class="mini"><span>Spend</span><strong>{{ ads.spend | currency: 'USD' : 'symbol' : '1.0-2' }}</strong></div>
+            <div class="mini"><span>Clicks</span><strong>{{ ads.clicks | number }}</strong></div>
+            <div class="mini"><span>Form submissions (Meta)</span><strong>{{ ads.submissions | number }}</strong></div>
+            <div class="mini"><span>Queries in Probix</span><strong>{{ ads.queries | number }}</strong></div>
+            <div class="mini"><span>Junk</span><strong>{{ ads.junk | number }}</strong></div>
+            <div class="mini" pTooltip="Buyer ads: queries a sales person took over. Owner ads: owners who became a property."><span>Became leads / properties</span><strong>{{ ads.leads | number }}</strong></div>
+            <div class="mini" pTooltip="Leads from these ads that reached Registration in the period"><span>Registrations</span><strong>{{ ads.registrations | number }}</strong></div>
+        </div>
+        <p-table [value]="ads.campaigns" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '60rem' }">
+            <ng-template #header>
+                <tr>
+                    <th>Ad</th>
+                    <th class="text-center">Spend</th>
+                    <th class="text-center">Clicks</th>
+                    <th class="text-center" pTooltip="Forms Meta counted">Submissions</th>
+                    <th class="text-center" pTooltip="Forms received in Probix">Queries</th>
+                    <th class="text-center">Waiting</th>
+                    <th class="text-center">Junk</th>
+                    <th class="text-center">Leads</th>
+                    <th class="text-center" pTooltip="Shown only when Probix has received nearly every form Meta counted">Cost / query</th>
+                    <th class="text-center" pTooltip="Spend ÷ leads (buyer ads) or ÷ properties added (owner ads)">Cost / lead</th>
+                    <th class="text-center" pTooltip="Leads of this ad that reached Registration in the period">Registered</th>
+                    <th class="text-center" pTooltip="Spend ÷ registrations">Cost / registration</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-c>
+                <tr>
+                    <td class="strong">{{ c.name }}@if (c.goal === 2) { <span class="muted small"> · owners</span> }</td>
+                    <td class="text-center">{{ c.spend | currency: 'USD' : 'symbol' : '1.0-2' }}</td>
+                    <td class="text-center">{{ c.clicks | number }}</td>
+                    <td class="text-center">{{ c.submissions }}</td>
+                    <td class="text-center strong">{{ c.queries }}</td>
+                    <td class="text-center">{{ c.waiting }}</td>
+                    <td class="text-center">{{ c.junk }}</td>
+                    <td class="text-center strong">{{ c.leads }}</td>
+                    <td class="text-center">{{ c.costPerQuery != null ? (c.costPerQuery | currency: 'USD' : 'symbol' : '1.2-2') : '-' }}</td>
+                    <td class="text-center">{{ c.costPerLead != null ? (c.costPerLead | currency: 'USD' : 'symbol' : '1.2-2') : '-' }}</td>
+                    <td class="text-center">{{ c.registrations || 0 }}</td>
+                    <td class="text-center">{{ c.costPerRegistration != null ? (c.costPerRegistration | currency: 'USD' : 'symbol' : '1.2-2') : '-' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="12"><div class="empty"><i class="pi pi-inbox"></i><p>No ad spend or queries in this period.</p></div></td></tr>
+            </ng-template>
+        </p-table>
+        <p class="foot-note">Queries are people who filled the form; leads are the queries a sales person took over after follow-up. Only forms received since Meta was connected are counted as queries.</p>
+        }
+    </div>
+    }
+</div>

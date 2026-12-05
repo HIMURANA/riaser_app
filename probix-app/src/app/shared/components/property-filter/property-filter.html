@@ -1,0 +1,345 @@
+<!-- Trigger: sits next to the list's search box -->
+<div class="w-full md:w-auto">
+<p-button
+    [label]="'Filters'"
+    icon="pi pi-sliders-h"
+    [severity]="activeCount() ? 'primary' : 'secondary'"
+    [outlined]="!activeCount()"
+    [badge]="activeCount() ? '' + activeCount() : undefined"
+    badgeSeverity="contrast"
+    styleClass="w-full md:w-auto whitespace-nowrap"
+    (onClick)="open.set(true)"
+/>
+
+<p-drawer
+    [visible]="open()"
+    (visibleChange)="open.set($event)"
+    [position]="isMobile() ? 'bottom' : 'right'"
+    [modal]="true"
+    [blockScroll]="true"
+    [styleClass]="isMobile() ? 'pf-drawer pf-drawer-mobile' : 'pf-drawer pf-drawer-desktop'"
+>
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-sliders-h text-primary"></i>
+            <span class="text-lg font-semibold">Filters</span>
+            @if (activeCount()) {
+            <p-badge [value]="activeCount()" />
+            }
+        </div>
+    </ng-template>
+
+    <div class="flex flex-col gap-6 pb-4">
+        <!-- Location -->
+        <section>
+            <h3 class="pf-title"><i class="pi pi-map-marker"></i> Location</h3>
+            <div class="flex flex-col gap-3">
+                <p-multiselect
+                    [options]="areaOptions()"
+                    [ngModel]="state().areaIds"
+                    (ngModelChange)="onAreasChange($event)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterPlaceHolder="Search area"
+                    placeholder="Area (e.g. Bashundhara)"
+                    display="chip"
+                    [showClear]="true"
+                    [maxSelectedLabels]="3"
+                    appendTo="body"
+                    styleClass="w-full"
+                >
+                    <ng-template #item let-o>
+                        <div class="flex justify-between w-full gap-3"><span>{{ o.label }}</span><span class="text-muted-color text-sm">{{ o.count }}</span></div>
+                    </ng-template>
+                </p-multiselect>
+                <p-multiselect
+                    [options]="zoneOptions()"
+                    [ngModel]="state().zoneIds"
+                    (ngModelChange)="patch({ zoneIds: $event })"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterPlaceHolder="Search block / zone"
+                    [placeholder]="state().areaIds.length ? 'Block / zone (e.g. I Block)' : 'Block / zone (pick an area first to narrow)'"
+                    display="chip"
+                    [showClear]="true"
+                    [maxSelectedLabels]="3"
+                    appendTo="body"
+                    styleClass="w-full"
+                >
+                    <ng-template #item let-o>
+                        <div class="flex justify-between w-full gap-3"><span>{{ o.label }}</span><span class="text-muted-color text-sm">{{ o.count }}</span></div>
+                    </ng-template>
+                </p-multiselect>
+            </div>
+        </section>
+
+        <!-- Size -->
+        <section>
+            <h3 class="pf-title"><i class="pi pi-arrows-alt"></i> Size ({{ sizeUnit() }})</h3>
+            <div class="flex flex-wrap gap-2">
+                @for (b of sizeBandList(); track b.key) {
+                <button type="button" class="pf-chip" [class.pf-chip-on]="isOn('sizeBands', b.key)" [attr.aria-pressed]="isOn('sizeBands', b.key)" (click)="toggle('sizeBands', b.key)">{{ b.label }}</button>
+                }
+            </div>
+            <p class="text-xs text-muted-color mt-2 mb-2">Pick several bands to join them (1000–1500 + 1500–2000 = 1000–2000), or type your own range.</p>
+            <div class="grid grid-cols-2 gap-3">
+                <p-inputnumber [ngModel]="state().sizeMin" (ngModelChange)="setRange('size', 'min', $event)" [min]="0" [maxFractionDigits]="2" [placeholder]="'Min ' + sizeUnit()" [showClear]="true" inputStyleClass="w-full" styleClass="w-full" />
+                <p-inputnumber [ngModel]="state().sizeMax" (ngModelChange)="setRange('size', 'max', $event)" [min]="0" [maxFractionDigits]="2" [placeholder]="'Max ' + sizeUnit()" [showClear]="true" inputStyleClass="w-full" styleClass="w-full" />
+            </div>
+        </section>
+
+        <!-- Price -->
+        <section>
+            <h3 class="pf-title"><i class="pi pi-wallet"></i> {{ priceTitle() }}</h3>
+            <div class="flex flex-wrap gap-2">
+                @for (b of priceBandList(); track b.key) {
+                <button type="button" class="pf-chip" [class.pf-chip-on]="isOn('priceBands', b.key)" [attr.aria-pressed]="isOn('priceBands', b.key)" (click)="toggle('priceBands', b.key)">{{ b.label }}</button>
+                }
+            </div>
+            <div class="flex flex-col gap-2 mt-3">
+                @if (!rent()) {
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm text-muted-color">Custom range in</span>
+                    <p-selectbutton [options]="priceUnitOptions" [ngModel]="state().priceUnit" (ngModelChange)="patch({ priceUnit: $event })" optionLabel="label" optionValue="value" [allowEmpty]="false" size="small" />
+                </div>
+                }
+                <div class="grid grid-cols-2 gap-3">
+                    <p-inputnumber
+                        [ngModel]="state().priceMin"
+                        (ngModelChange)="setRange('price', 'min', $event)"
+                        [min]="0"
+                        [maxFractionDigits]="2"
+                        [placeholder]="rent() ? 'Min BDT' : 'Min (' + (state().priceUnit === 'crore' ? 'crore' : 'lakh') + ')'"
+                        [showClear]="true"
+                        inputStyleClass="w-full"
+                        styleClass="w-full"
+                    />
+                    <p-inputnumber
+                        [ngModel]="state().priceMax"
+                        (ngModelChange)="setRange('price', 'max', $event)"
+                        [min]="0"
+                        [maxFractionDigits]="2"
+                        [placeholder]="rent() ? 'Max BDT' : 'Max (' + (state().priceUnit === 'crore' ? 'crore' : 'lakh') + ')'"
+                        [showClear]="true"
+                        inputStyleClass="w-full"
+                        styleClass="w-full"
+                    />
+                </div>
+                @if (!rent()) {
+                <p class="text-xs text-muted-color m-0">1 crore = 100 lakh. Example: 1 – 1.2 crore, or 100 – 120 lakh.</p>
+                }
+                <p-selectbutton [options]="hasPriceOptions" [ngModel]="state().hasPrice" (ngModelChange)="patch({ hasPrice: $event })" optionLabel="label" optionValue="value" [allowEmpty]="false" size="small" styleClass="pf-seg mt-1" />
+            </div>
+        </section>
+
+        @if (!land()) {
+        <!-- Rooms -->
+        <section>
+            <h3 class="pf-title"><i class="pi pi-home"></i> Rooms & parking</h3>
+            <div class="flex flex-col gap-3">
+                <div>
+                    <div class="text-sm font-medium mb-2">Bedrooms</div>
+                    <div class="flex flex-wrap gap-2">
+                        @for (c of countChips; track c) {
+                        <button type="button" class="pf-chip pf-chip-round" [class.pf-chip-on]="isOn('beds', c)" [attr.aria-pressed]="isOn('beds', c)" (click)="toggle('beds', c)">{{ c }}</button>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm font-medium mb-2">Bathrooms</div>
+                    <div class="flex flex-wrap gap-2">
+                        @for (c of countChips; track c) {
+                        <button type="button" class="pf-chip pf-chip-round" [class.pf-chip-on]="isOn('baths', c)" [attr.aria-pressed]="isOn('baths', c)" (click)="toggle('baths', c)">{{ c }}</button>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <div class="text-sm font-medium mb-2">Parking</div>
+                    <div class="flex flex-wrap gap-2">
+                        @for (c of parkingChips; track c) {
+                        <button type="button" class="pf-chip pf-chip-round" [class.pf-chip-on]="isOn('parkings', c)" [attr.aria-pressed]="isOn('parkings', c)" (click)="toggle('parkings', c)">{{ c === '0' ? 'None' : c }}</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Developer -->
+        <section>
+            <h3 class="pf-title"><i class="pi pi-building"></i> Developer</h3>
+            <p-multiselect
+                [options]="developerOptions()"
+                [ngModel]="state().developerIds"
+                (ngModelChange)="patch({ developerIds: $event })"
+                optionLabel="label"
+                optionValue="value"
+                [filter]="true"
+                filterPlaceHolder="Search developer"
+                [placeholder]="developerOptions().length ? 'Any developer' : 'No developer on these products'"
+                [disabled]="!developerOptions().length"
+                display="chip"
+                [showClear]="true"
+                [maxSelectedLabels]="3"
+                appendTo="body"
+                styleClass="w-full"
+            >
+                <ng-template #item let-o>
+                    <div class="flex justify-between w-full gap-3"><span>{{ o.label }}</span><span class="text-muted-color text-sm">{{ o.count }}</span></div>
+                </ng-template>
+            </p-multiselect>
+        </section>
+        }
+
+        <!-- More -->
+        <section>
+            <h3 class="pf-title"><i class="pi pi-filter"></i> More</h3>
+            <div class="flex flex-col gap-4">
+                @if (propertyTypeOptions().length > 1) {
+                <p-multiselect
+                    [options]="propertyTypeOptions()"
+                    [ngModel]="state().propertyTypeIds"
+                    (ngModelChange)="patch({ propertyTypeIds: $event })"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Property type"
+                    display="chip"
+                    [showClear]="true"
+                    appendTo="body"
+                    styleClass="w-full"
+                >
+                    <ng-template #item let-o>
+                        <div class="flex justify-between w-full gap-3"><span>{{ o.label }}</span><span class="text-muted-color text-sm">{{ o.count }}</span></div>
+                    </ng-template>
+                </p-multiselect>
+                }
+
+                @if (facingOptions().length) {
+                <p-multiselect
+                    [options]="facingOptions()"
+                    [ngModel]="state().facings"
+                    (ngModelChange)="patch({ facings: $event })"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Facing"
+                    display="chip"
+                    [showClear]="true"
+                    appendTo="body"
+                    styleClass="w-full"
+                >
+                    <ng-template #item let-o>
+                        <div class="flex justify-between w-full gap-3"><span>{{ o.label }}</span><span class="text-muted-color text-sm">{{ o.count }}</span></div>
+                    </ng-template>
+                </p-multiselect>
+                }
+
+                @if (!land()) {
+                <div>
+                    <div class="text-sm font-medium mb-2">Construction status</div>
+                    <div class="flex flex-wrap gap-2">
+                        @for (o of constructionOptions; track o.value) {
+                        <button type="button" class="pf-chip" [class.pf-chip-on]="isOn('constructionStatuses', o.value)" [attr.aria-pressed]="isOn('constructionStatuses', o.value)" (click)="toggle('constructionStatuses', o.value)">
+                            {{ o.label }}
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                @if (handoverYearOptions().length) {
+                <p-multiselect
+                    [options]="handoverYearOptions()"
+                    [ngModel]="state().handoverYears"
+                    (ngModelChange)="patch({ handoverYears: $event })"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Handover year"
+                    display="chip"
+                    [showClear]="true"
+                    appendTo="body"
+                    styleClass="w-full"
+                >
+                    <ng-template #item let-o>
+                        <div class="flex justify-between w-full gap-3"><span>{{ o.label }}</span><span class="text-muted-color text-sm">{{ o.count }}</span></div>
+                    </ng-template>
+                </p-multiselect>
+                }
+                }
+
+                <div>
+                    <div class="text-sm font-medium mb-2">Registration</div>
+                    <div class="flex flex-wrap gap-2">
+                        @for (o of registrationOptions; track o.value) {
+                        <button type="button" class="pf-chip" [class.pf-chip-on]="isOn('registrationStatuses', o.value)" [attr.aria-pressed]="isOn('registrationStatuses', o.value)" (click)="toggle('registrationStatuses', o.value)">
+                            {{ o.label }}
+                        </button>
+                        }
+                    </div>
+                </div>
+
+                @if (!land()) {
+                <div>
+                    <div class="text-sm font-medium mb-2">Occupancy</div>
+                    <p-selectbutton [options]="occupancyOptions" [ngModel]="state().occupancy" (ngModelChange)="patch({ occupancy: $event })" optionLabel="label" optionValue="value" [allowEmpty]="false" size="small" styleClass="pf-seg" />
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <span class="text-sm">Servant room</span>
+                        <p-toggleswitch [ngModel]="state().servantRoom" (ngModelChange)="patch({ servantRoom: $event })" />
+                    </label>
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <span class="text-sm">Titas gas</span>
+                        <p-toggleswitch [ngModel]="state().titasGas" (ngModelChange)="patch({ titasGas: $event })" />
+                    </label>
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <span class="text-sm">Power backup</span>
+                        <p-toggleswitch [ngModel]="state().electricityBackup" (ngModelChange)="patch({ electricityBackup: $event })" />
+                    </label>
+                </div>
+                }
+
+                <div>
+                    <div class="text-sm font-medium mb-2">Date added</div>
+                    <p-datepicker
+                        [ngModel]="addedRange()"
+                        (ngModelChange)="onAddedRange($event)"
+                        selectionMode="range"
+                        [readonlyInput]="true"
+                        [showIcon]="true"
+                        iconDisplay="input"
+                        [showButtonBar]="true"
+                        dateFormat="dd M yy"
+                        placeholder="Any date"
+                        [touchUI]="isMobile()"
+                        appendTo="body"
+                        styleClass="w-full"
+                        inputStyleClass="w-full"
+                    />
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <ng-template #footer>
+        <div class="flex gap-3">
+            <p-button label="Clear all" severity="secondary" [text]="true" [disabled]="!activeCount()" (onClick)="clearAll()" styleClass="flex-1" />
+            <p-button [label]="'Show ' + resultCount() + ' result' + (resultCount() === 1 ? '' : 's')" icon="pi pi-check" (onClick)="open.set(false)" styleClass="flex-[2] w-full" />
+        </div>
+    </ng-template>
+</p-drawer>
+</div>
+
+<!-- Active filters: tap a chip to remove it. basis-full puts the row on its own line in the parent's flex caption. -->
+@if (activeChips().length) {
+<div class="pf-chips basis-full flex flex-wrap items-center gap-2 w-full">
+    <span class="text-sm text-muted-color">{{ resultCount() }} of {{ rows().length }}</span>
+    @for (chip of activeChips(); track chip.label) {
+    <button type="button" class="pf-active-chip" (click)="clearChip(chip)" [attr.aria-label]="'Remove filter ' + chip.label">
+        <span class="truncate">{{ chip.label }}</span>
+        <i class="pi pi-times text-xs"></i>
+    </button>
+    }
+    <button type="button" class="text-sm text-primary font-medium px-2 py-1 hover:underline" (click)="clearAll()">Clear all</button>
+</div>
+}

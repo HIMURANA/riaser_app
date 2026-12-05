@@ -1,0 +1,158 @@
+<p-toast position="top-right" />
+<p-confirmDialog />
+
+<div class="card">
+    <app-page-guide guideKey="blog-post" />
+    <p-toolbar styleClass="mb-6">
+        <ng-template #start>
+            @if (menuStore.hasPermission(contentKeyEnum.WebsiteBlogPost, permissionEnum.Write)) {
+            <p-button label="New Post" icon="pi pi-plus" severity="secondary" (onClick)="openNew()" />
+            }
+        </ng-template>
+    </p-toolbar>
+
+    <p-table
+        #dt
+        [value]="items"
+        [rows]="10"
+        [paginator]="true"
+        [loading]="loading"
+        [globalFilterFields]="['title_en', 'title_bn', 'author_name']"
+        dataKey="id"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [rowsPerPageOptions]="[10, 20, 30]"
+    >
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Blog Posts</h5>
+                <p-iconfield>
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
+                </p-iconfield>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th style="width: 6rem">Image</th>
+                <th pSortableColumn="title_en" style="min-width: 16rem">Title (En) <p-sortIcon field="title_en" /></th>
+                <th style="min-width: 10rem">Category</th>
+                <th style="width: 8rem">Published</th>
+                <th style="width: 6rem">Views</th>
+                <th style="width: 8rem">Status</th>
+                <th style="width: 10rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-item>
+            <tr>
+                <td>
+                    @if (item.image_url) {
+                    <img [src]="imageUrl(item.image_url)" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px" />
+                    }
+                </td>
+                <td>{{ item.title_en }}</td>
+                <td>{{ item.category_name_en }}</td>
+                <td>{{ item.published_at ? (item.published_at | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>{{ item.views }}</td>
+                <td>
+                    <p-tag [severity]="isScheduled(item) ? 'warn' : item.status ? 'success' : 'danger'" [value]="isScheduled(item) ? 'Scheduled' : item.status ? 'Active' : 'Inactive'" />
+                    @if (item.featured) {
+                    <p-tag class="ml-1" severity="info" value="Featured" />
+                    }
+                </td>
+                <td>
+                    @if (menuStore.hasPermission(contentKeyEnum.WebsiteBlogPost, permissionEnum.Write)) {
+                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (onClick)="editItem(item)" />
+                    } @if (menuStore.hasPermission(contentKeyEnum.WebsiteBlogPost, permissionEnum.Delete)) {
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="deleteItem(item)" />
+                    }
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+            <tr>
+                <td colspan="7" class="text-center">No blog posts found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Blog Post' : 'Add Blog Post'" [modal]="true" [style]="{ width: '750px' }" styleClass="p-fluid max-sm:!h-dvh max-sm:!max-h-none max-sm:!w-screen max-sm:!max-w-none max-sm:!rounded-none">
+    <form [formGroup]="itemForm" class="grid grid-cols-1 items-start gap-4 pt-2 md:grid-cols-2 [&>div:has(app-rich-text)]:md:col-span-2 [&>div:has(app-image-upload)]:md:col-span-2 [&>div:has(p-multiselect)]:md:col-span-2 [&>div:has(label.flex)]:md:col-span-1">
+        <div>
+            <label class="block font-bold mb-2">Image</label>
+            <app-image-upload formControlName="image_url" spec="blog" />
+        </div>
+        <div>
+            <label for="category_id" class="block font-bold mb-2">Category</label>
+            <p-select id="category_id" formControlName="category_id" [options]="categories" optionLabel="name_en" optionValue="id" placeholder="Select a category" fluid />
+            <small class="p-error block mt-1" *ngIf="itemForm.controls['category_id'].invalid && itemForm.controls['category_id'].touched"> Category is required. </small>
+        </div>
+        <div>
+            <label for="title_en" class="block font-bold mb-2">Title (English)</label>
+            <input id="title_en" type="text" pInputText formControlName="title_en" fluid />
+            <small class="p-error block mt-1" *ngIf="itemForm.controls['title_en'].invalid && itemForm.controls['title_en'].touched"> Title (English) is required. </small>
+        </div>
+        <div>
+            <label for="title_bn" class="block font-bold mb-2">Title (Bengali)</label>
+            <input id="title_bn" type="text" pInputText formControlName="title_bn" fluid />
+        </div>
+        <div>
+            <label for="author_name" class="block font-bold mb-2">Author Name</label>
+            <input id="author_name" type="text" pInputText formControlName="author_name" fluid />
+        </div>
+        <div>
+            <label for="content_en" class="block font-bold mb-2">Content (English)</label>
+            <app-rich-text formControlName="content_en" height="22rem" />
+        </div>
+        <div>
+            <label for="content_bn" class="block font-bold mb-2">Content (Bengali)</label>
+            <app-rich-text formControlName="content_bn" height="22rem" />
+        </div>
+        <div>
+            <label for="excerpt_en" class="block font-bold mb-2">Short summary (English)</label>
+            <textarea id="excerpt_en" pTextarea rows="2" formControlName="excerpt_en" fluid></textarea>
+            <small class="text-muted-color">Shown on the blog cards. Leave empty to use the first words of the article.</small>
+        </div>
+        <div>
+            <label for="excerpt_bn" class="block font-bold mb-2">Short summary (Bengali)</label>
+            <textarea id="excerpt_bn" pTextarea rows="2" formControlName="excerpt_bn" fluid></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="tags" class="block font-bold mb-2">Tags</label>
+                <input id="tags" type="text" pInputText formControlName="tags" fluid placeholder="flat, legal, bashundhara" />
+            </div>
+            <div>
+                <label for="reading_minutes" class="block font-bold mb-2">Reading time (minutes)</label>
+                <input id="reading_minutes" type="number" min="1" pInputText formControlName="reading_minutes" fluid placeholder="Automatic" />
+            </div>
+            <div>
+                <label for="published_local" class="block font-bold mb-2">Publish date and time</label>
+                <input id="published_local" type="datetime-local" pInputText formControlName="published_local" fluid />
+                <small class="text-muted-color">Empty = now. A future time schedules the post.</small>
+            </div>
+            <div>
+                <label for="seo_title" class="block font-bold mb-2">SEO title</label>
+                <input id="seo_title" type="text" pInputText formControlName="seo_title" fluid />
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="font-bold">Featured (big card on top of the blog)</label>
+            <p-toggleSwitch formControlName="featured" />
+        </div>
+        <div>
+            <label for="meta_description" class="block font-bold mb-2">Meta Description</label>
+            <textarea id="meta_description" pTextarea rows="3" formControlName="meta_description" fluid></textarea>
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="font-bold">Status</label>
+            <p-toggleSwitch formControlName="status" />
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="itemForm.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

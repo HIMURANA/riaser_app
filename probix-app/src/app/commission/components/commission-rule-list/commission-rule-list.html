@@ -1,0 +1,129 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="flex items-center justify-between mb-4">
+    <div>
+        <h5 class="m-0 font-semibold text-lg">Commission Structure</h5>
+        <p class="m-0 text-sm text-surface-500">Configure commission percentages by Role, Department, or a specific individual override.</p>
+    </div>
+    @if (menuStore.hasPermission(contentKeyEnum.CommissionStructure, permissionEnum.Write)) {
+        <p-button label="Add Rule" icon="pi pi-plus" (onClick)="openNew()" />
+    }
+</div>
+
+<p-table [value]="items()" [loading]="loading()" [paginator]="true" [rows]="10" styleClass="p-datatable-sm">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Participant</th>
+            <th>Purpose</th>
+            <th>Scope</th>
+            <th>Rate</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th style="width: 140px"></th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+        <tr>
+            <td>{{ participantLabel(item.participant_type) }}</td>
+            <td>{{ purposeLabel(item.purpose) }}</td>
+            <td>{{ scopeLabel(item) }}</td>
+            <td>
+                @if (item.mode === 'FixedAmount') {
+                    {{ item.fixed_amount | number: '1.0-2' }} / sale
+                } @else {
+                    {{ item.percentage }}%{{ item.self_generated_bonus_percentage ? ' (+' + item.self_generated_bonus_percentage + '% self-lead)' : '' }}
+                }
+            </td>
+            <td>{{ item.description || '-' }}</td>
+            <td>
+                <p-tag [severity]="item.isActive ? 'success' : 'danger'" [value]="item.isActive ? 'Active' : 'Inactive'" (click)="menuStore.hasPermission(contentKeyEnum.CommissionStructure, permissionEnum.Write) && toggleActive(item)" style="cursor: pointer" />
+            </td>
+            <td>
+                @if (menuStore.hasPermission(contentKeyEnum.CommissionStructure, permissionEnum.Write)) {
+                    <p-button icon="pi pi-pencil" size="small" [text]="true" severity="secondary" (onClick)="editItem(item)" />
+                    <p-button icon="pi pi-trash" size="small" [text]="true" severity="danger" (onClick)="deleteItem(item)" />
+                }
+            </td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr>
+            <td colspan="7" class="text-center py-4">No commission rules configured yet.</td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Commission Rule' : 'Add Commission Rule'" [modal]="true" [style]="{ width: '560px', 'max-width': '95vw' }">
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-2">
+        <div>
+            <label class="block mb-1 text-sm font-medium">Participant Type *</label>
+            <p-select class="w-full" formControlName="participant_type" [options]="participantTypeOptions" optionLabel="label" optionValue="value" />
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Purpose</label>
+            <p-select class="w-full" formControlName="purpose" [options]="purposeOptionsWithAll" optionLabel="label" optionValue="value" />
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Scope *</label>
+            <p-select class="w-full" formControlName="scope" [options]="scopeOptions" optionLabel="label" optionValue="value" />
+        </div>
+
+        @if (form.value.scope === 'role_department' || form.value.scope === 'role_only') {
+            <div>
+                <label class="block mb-1 text-sm font-medium">Role *</label>
+                <p-select class="w-full" formControlName="role_id" [options]="roleOptions()" optionLabel="label" optionValue="value" [filter]="true" placeholder="Select role" />
+            </div>
+        }
+
+        @if (form.value.scope === 'role_department' || form.value.scope === 'department_only') {
+            <div>
+                <label class="block mb-1 text-sm font-medium">Department *</label>
+                <p-select class="w-full" formControlName="department_id" [options]="departmentOptions()" optionLabel="label" optionValue="value" [filter]="true" placeholder="Select department" />
+            </div>
+        }
+
+        @if (form.value.scope === 'individual') {
+            <div>
+                <label class="block mb-1 text-sm font-medium">Individual *</label>
+                <p-select class="w-full" formControlName="user_id" [options]="userOptions()" optionLabel="label" optionValue="value" [filter]="true" placeholder="Select employee" />
+            </div>
+        }
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Mode *</label>
+            <p-select class="w-full" formControlName="mode" [options]="modeOptions" optionLabel="label" optionValue="value" />
+        </div>
+
+        @if (form.value.mode === 'Percentage') {
+            <div>
+                <label class="block mb-1 text-sm font-medium">Percentage *</label>
+                <p-inputNumber formControlName="percentage" suffix="%" [min]="0" [max]="100" class="w-full" fluid />
+            </div>
+
+            @if (selfGeneratedBonusApplicable(form.value.participant_type)) {
+                <div>
+                    <label class="block mb-1 text-sm font-medium">Self-Generated Lead Bonus %</label>
+                    <p-inputNumber formControlName="self_generated_bonus_percentage" suffix="%" [min]="0" [max]="100" class="w-full" fluid placeholder="Extra % when this person sourced their own lead" />
+                </div>
+            }
+        } @else {
+            <div>
+                <label class="block mb-1 text-sm font-medium">Fixed Amount per Sale *</label>
+                <p-inputNumber formControlName="fixed_amount" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2" [min]="0" class="w-full" fluid />
+            </div>
+        }
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Description</label>
+            <textarea pTextarea formControlName="description" class="w-full" rows="2" placeholder="Optional notes"></textarea>
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="form.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

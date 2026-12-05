@@ -1,0 +1,280 @@
+<p-toast position="top-right"></p-toast>
+<p-confirmDialog [style]="{ width: '30rem' }" [breakpoints]="{ '640px': '94vw' }"></p-confirmDialog>
+
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold m-0">Email Applications</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">People who apply by email. Your HR mailbox is read automatically: every email with a job code in the subject adds that applicant to Candidates, CV included.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <p-button label="Refresh" icon="pi pi-refresh" severity="secondary" [outlined]="true" [loading]="loading()" (onClick)="load()" styleClass="w-full sm:w-auto"></p-button>
+            @if (canClear() && status() && status()!.recent.length > 0) {
+                <p-button label="Clear history" icon="pi pi-trash" severity="danger" [outlined]="true" [loading]="clearing()" (onClick)="confirmClear()" styleClass="w-full sm:w-auto"></p-button>
+            }
+            @if (canRun()) {
+                <p-button label="Check mailbox now" icon="pi pi-inbox" [loading]="running()" [disabled]="!status()?.configured || running()" (onClick)="runNow()" styleClass="w-full sm:w-auto"></p-button>
+            }
+        </div>
+    </div>
+
+    @if (loading() && !status()) {
+        <div class="card !mb-0 flex flex-col gap-3"><p-skeleton height="4rem"></p-skeleton></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            @for (i of [1, 2, 3, 4]; track i) {
+                <div class="card !mb-0 !p-4"><p-skeleton height="2.5rem"></p-skeleton></div>
+            }
+        </div>
+    } @else if (error() && !status()) {
+        <div class="card !mb-0 text-center py-10">
+            <i class="pi pi-exclamation-circle text-4xl text-muted-color"></i>
+            <p class="font-medium mt-3 mb-1">Couldn't load the status</p>
+            <p class="text-muted-color text-sm m-0">{{ error() }}</p>
+            <p-button label="Try again" icon="pi pi-refresh" class="mt-3" (onClick)="load()"></p-button>
+        </div>
+    } @else if (status(); as s) {
+        <!-- Reading the mailbox -->
+        @if (running()) {
+            <section class="card !mb-0 flex items-center gap-4 border-l-4 !border-l-primary">
+                <i class="pi pi-spin pi-spinner text-2xl text-primary"></i>
+                <div>
+                    <p class="m-0 font-semibold">Reading your mailbox…</p>
+                    <p class="m-0 mt-1 text-sm text-muted-color">This can take up to a minute while CVs are read. The result appears below.</p>
+                </div>
+            </section>
+        }
+
+        <!-- Health -->
+        @if (health(); as h) {
+            @if (h.tone !== 'ok') {
+                <section class="card !mb-0 flex items-start gap-4 border-l-4" [class.!border-l-amber-500]="h.tone === 'warn' || h.tone === 'off'" [class.!border-l-red-500]="h.tone === 'bad'">
+                    <span class="flex items-center justify-center w-11 h-11 rounded-full shrink-0" [ngClass]="h.tone === 'bad' ? 'bg-red-500/10' : 'bg-amber-500/10'">
+                        <i [class]="(h.tone === 'bad' ? 'pi pi-times-circle text-red-500' : 'pi pi-info-circle text-amber-500') + ' text-xl'"></i>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="m-0 text-lg font-semibold">{{ h.title }}</p>
+                        <p class="m-0 mt-1 text-sm text-muted-color break-words">{{ h.text }}</p>
+                        @if (h.action) {
+                            <p class="m-0 mt-2 text-sm break-words"><strong>What to do:</strong> {{ h.action }}</p>
+                        }
+                    </div>
+                </section>
+            } @else {
+                <p class="m-0 text-sm flex items-center gap-2 text-green-700 dark:text-green-400"><i class="pi pi-check-circle"></i><span><strong>{{ h.title }}.</strong> <span class="text-muted-color">{{ h.text }}</span></span></p>
+            }
+        }
+
+        <!-- Result of the last check -->
+        @if (lastCheck(); as c) {
+            <section #resultCard class="card !mb-0 flex flex-col gap-4 scroll-mt-4">
+                <div class="flex items-start gap-4">
+                    <span class="flex items-center justify-center w-12 h-12 rounded-full shrink-0" [ngClass]="c.tone === 'good' ? 'bg-green-500/10' : c.tone === 'bad' ? 'bg-red-500/10' : 'bg-surface-100 dark:bg-surface-800'">
+                        <i [class]="c.icon + ' text-xl ' + (c.tone === 'good' ? 'text-green-600' : c.tone === 'bad' ? 'text-red-500' : 'text-muted-color')"></i>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="m-0 text-xs font-medium uppercase tracking-wide text-muted-color">Result of the last check @if (c.at) { · {{ relative(c.at) }} }</p>
+                        <h2 class="text-xl font-semibold mt-1 mb-1">{{ c.title }}</h2>
+                        <p class="m-0 text-sm text-muted-color">{{ c.text }}</p>
+                    </div>
+                </div>
+
+                <!-- How the mailbox was narrowed down -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-3">
+                        <span class="block text-2xl font-semibold leading-none">{{ c.r.scanned }}</span>
+                        <span class="block text-xs text-muted-color mt-1">Emails scanned</span>
+                    </div>
+                    <div class="rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-3">
+                        <span class="block text-2xl font-semibold leading-none">{{ c.r.examined }}</span>
+                        <span class="block text-xs text-muted-color mt-1">With a job code</span>
+                    </div>
+                    <div class="rounded-lg bg-green-500/10 px-4 py-3">
+                        <span class="block text-2xl font-semibold leading-none text-green-700 dark:text-green-400">{{ c.r.imported }}</span>
+                        <span class="block text-xs text-muted-color mt-1">New candidates</span>
+                    </div>
+                    <div class="rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-3">
+                        <span class="block text-2xl font-semibold leading-none" [class.text-red-500]="c.r.failed > 0">{{ c.r.failed }}</span>
+                        <span class="block text-xs text-muted-color mt-1">Need attention</span>
+                    </div>
+                </div>
+
+                <!-- What it just did -->
+                @if (lastCheckItems().length > 0) {
+                    <div class="flex flex-col gap-2">
+                        <p class="m-0 text-sm font-semibold">Handled in this check</p>
+                        @for (item of lastCheckItems(); track item.id) {
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-lg border border-surface-200 dark:border-surface-700 px-4 py-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <p-tag [value]="item.outcome === 'Imported' ? 'New candidate' : 'Needs attention'" [severity]="outcomeSeverity(item.outcome)"></p-tag>
+                                        <span class="font-semibold break-words">{{ item.candidate_name || item.from_email || 'Unknown sender' }}</span>
+                                    </div>
+                                    <p class="m-0 mt-1 text-sm text-muted-color break-words">
+                                        @if (item.job_circular_title) {
+                                            Applied for {{ item.job_circular_title }} <span class="font-mono text-xs">({{ item.job_circular_code }})</span>
+                                        } @else {
+                                            {{ item.subject || '(no subject)' }}
+                                        }
+                                    </p>
+                                    @if (item.outcome === 'Failed' && friendly(item); as why) {
+                                        <p class="m-0 mt-1 text-xs text-red-500 break-words">{{ why }}</p>
+                                    }
+                                </div>
+                                @if (canOpen(item)) {
+                                    <p-button label="Open candidate" icon="pi pi-arrow-right" iconPos="right" size="small" [outlined]="true" severity="secondary" (onClick)="openCandidate(item)" styleClass="w-full sm:w-auto"></p-button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        } @else if (s.configured && !s.last_error) {
+            <section class="card !mb-0 flex items-center gap-4">
+                <span class="flex items-center justify-center w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 shrink-0"><i class="pi pi-inbox text-xl text-muted-color"></i></span>
+                <div class="min-w-0">
+                    <p class="m-0 font-semibold">Nothing checked yet</p>
+                    <p class="m-0 mt-1 text-sm text-muted-color">Press <strong>Check mailbox now</strong>. This page then shows exactly what was found and imported.</p>
+                </div>
+            </section>
+        }
+
+        <!-- Applications received -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+            <section class="lg:col-span-2 flex flex-col gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="sm:flex-1">
+                        <h2 class="text-lg font-semibold m-0">Applications received by email</h2>
+                        <p class="m-0 mt-1 text-xs text-muted-color">Everything that matched a job circular, newest first.</p>
+                    </div>
+                    <p-iconfield class="w-full sm:w-72">
+                        <p-inputicon class="pi pi-search" />
+                        <input pInputText type="text" class="w-full" placeholder="Search name, email or job" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+                    </p-iconfield>
+                </div>
+
+                <!-- Filter chips -->
+                <div class="flex flex-wrap gap-2">
+                    @for (t of tiles(); track t.key) {
+                        <button
+                            type="button"
+                            (click)="outcomeFilter.set(t.key)"
+                            class="inline-flex items-center gap-2 px-3 py-2 rounded-full border text-sm cursor-pointer transition-colors"
+                            [class.border-primary]="outcomeFilter() === t.key"
+                            [class.bg-primary/10]="outcomeFilter() === t.key"
+                            [class.border-surface-300]="outcomeFilter() !== t.key"
+                            [attr.aria-pressed]="outcomeFilter() === t.key"
+                        >
+                            <i [class]="t.icon + ' ' + t.tone"></i>
+                            <span class="font-medium">{{ t.label }}</span>
+                            <span class="text-xs rounded-full bg-surface-100 dark:bg-surface-800 px-2 py-0.5">{{ t.count }}</span>
+                        </button>
+                    }
+                </div>
+
+                @if (s.recent.length === 0) {
+                    <div class="card !mb-0 text-center py-12 flex flex-col items-center gap-2">
+                        <i class="pi pi-inbox text-5xl text-muted-color"></i>
+                        <p class="text-lg font-medium m-0">No applications yet</p>
+                        <p class="text-muted-color text-sm m-0 max-w-md">An email appears here when its subject contains the code of one of your job circulars, like <span class="font-mono">JC-2026-001</span>. Send yourself a test application, then press <em>Check mailbox now</em>.</p>
+                    </div>
+                } @else if (filtered().length === 0) {
+                    <div class="card !mb-0 text-center py-10 flex flex-col items-center gap-2">
+                        <i class="pi pi-filter text-4xl text-muted-color"></i>
+                        <p class="font-medium m-0">Nothing matches your filters</p>
+                        <p-button label="Clear filters" icon="pi pi-filter-slash" severity="secondary" [outlined]="true" size="small" (onClick)="clearFilters()"></p-button>
+                    </div>
+                } @else {
+                    @for (item of filtered(); track item.id) {
+                        <article class="card !mb-0 flex flex-col sm:flex-row sm:items-center gap-3 border-l-4" [class.!border-l-primary]="item.in_last_check" [class.!border-l-transparent]="!item.in_last_check">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-semibold break-words">{{ item.candidate_name || item.from_email || 'Unknown sender' }}</span>
+                                    <p-tag [value]="item.outcome === 'Imported' ? 'Imported' : 'Failed'" [severity]="outcomeSeverity(item.outcome)"></p-tag>
+                                    @if (item.in_last_check) {
+                                        <span class="text-xs font-medium text-primary">From the last check</span>
+                                    }
+                                </div>
+                                <p class="m-0 mt-1 text-sm text-muted-color break-words">
+                                    @if (item.job_circular_title) {
+                                        {{ item.job_circular_title }} <span class="font-mono text-xs">({{ item.job_circular_code }})</span> ·
+                                    }
+                                    {{ item.from_email }}
+                                </p>
+                                <p class="m-0 mt-1 text-xs text-muted-color break-words">Subject: {{ item.subject || '(no subject)' }}</p>
+                                @if (item.outcome === 'Failed' && friendly(item); as why) {
+                                    <p class="m-0 mt-1 text-xs text-red-500 break-words">{{ why }}</p>
+                                }
+                            </div>
+                            <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0">
+                                <span class="text-xs text-muted-color" [title]="item.created_at | date: 'medium'">{{ relative(item.created_at) }}</span>
+                                @if (canOpen(item)) {
+                                    <p-button label="Open" icon="pi pi-arrow-right" iconPos="right" size="small" severity="secondary" [outlined]="true" (onClick)="openCandidate(item)"></p-button>
+                                }
+                            </div>
+                        </article>
+                    }
+                }
+            </section>
+
+            <!-- Side help -->
+            <aside class="flex flex-col gap-5 lg:sticky lg:top-4">
+                <section class="card !mb-0 flex flex-col gap-3">
+                    <h2 class="text-lg font-semibold m-0">Mailbox</h2>
+                    <dl class="m-0 flex flex-col gap-3 text-sm">
+                        <div class="flex justify-between gap-3">
+                            <dt class="text-muted-color">Address</dt>
+                            <dd class="m-0 font-medium text-right break-all">
+                                @if (s.mailbox) {
+                                    {{ s.mailbox }}
+                                    <p-button icon="pi pi-copy" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Copy address" (onClick)="copy(s.mailbox!, 'Address')"></p-button>
+                                } @else {
+                                    <span class="text-muted-color">Not set</span>
+                                }
+                            </dd>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <dt class="text-muted-color">Login</dt>
+                            <dd class="m-0 font-medium text-right">{{ s.configured ? 'Configured' : 'Missing' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <dt class="text-muted-color">Automatic checking</dt>
+                            <dd class="m-0 font-medium text-right" [class.text-green-600]="s.enabled" [class.text-amber-600]="!s.enabled">{{ s.enabled ? 'On · every ~2 min' : 'Off' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <dt class="text-muted-color">Reads mail from</dt>
+                            <dd class="m-0 font-medium text-right">the last {{ s.lookback_days }} {{ s.lookback_days === 1 ? 'day' : 'days' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <dt class="text-muted-color">Last successful check</dt>
+                            <dd class="m-0 font-medium text-right">{{ s.last_success_at ? relative(s.last_success_at) : 'Never' }}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="card !mb-0">
+                    <h2 class="text-lg font-semibold mt-0 mb-1">Tell applicants how to apply</h2>
+                    <p class="text-muted-color text-xs mt-0 mb-3">The <strong>job code in the subject is required</strong>: emails without it are ignored. Each job's code is shown on its Job Circular page.</p>
+                    <div class="flex items-center justify-between gap-2 rounded-md bg-surface-100 dark:bg-surface-800 px-3 py-2">
+                        <span class="text-xs break-all">{{ exampleSubject }}</span>
+                        <p-button icon="pi pi-copy" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Copy example subject" (onClick)="copy(exampleSubject, 'Example subject')"></p-button>
+                    </div>
+                </section>
+
+                <section class="card !mb-0">
+                    <h2 class="text-lg font-semibold mt-0 mb-3">How it decides</h2>
+                    <ul class="list-none m-0 p-0 flex flex-col gap-3 text-sm">
+                        <li class="flex gap-3"><i class="pi pi-eye text-primary mt-0.5"></i><span><strong>Read-only.</strong> Emails are never marked read, moved or deleted.</span></li>
+                        <li class="flex gap-3">
+                            <i class="pi pi-user-plus text-green-600 mt-0.5"></i
+                            ><span><strong>Only matching mail is imported.</strong> The subject must contain the code of an existing job circular, like <span class="font-mono">JC-2026-001</span>. The CV (PDF, DOCX, JPG or PNG) is read automatically.</span>
+                        </li>
+                        <li class="flex gap-3"><i class="pi pi-forward text-muted-color mt-0.5"></i><span><strong>Everything else is ignored</strong> and not listed: mail without a code, an unknown code, automatic mail, your own messages.</span></li>
+                        <li class="flex gap-3"><i class="pi pi-shield text-primary mt-0.5"></i><span><strong>Never twice.</strong> A person who already applied for a job is not added again.</span></li>
+                    </ul>
+                    <p-button label="View candidates" icon="pi pi-users" severity="secondary" [outlined]="true" size="small" class="mt-4" (onClick)="goCandidates()"></p-button>
+                </section>
+            </aside>
+        </div>
+    }
+</div>

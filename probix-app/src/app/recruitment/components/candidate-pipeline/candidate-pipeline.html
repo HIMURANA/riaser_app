@@ -1,0 +1,149 @@
+<p-toast position="top-right"></p-toast>
+<p-confirmDialog [style]="{ width: '420px' }" [breakpoints]="{ '640px': '92vw' }"></p-confirmDialog>
+
+<section class="card !mb-0">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div>
+            <h2 class="text-lg font-semibold m-0">Hiring process</h2>
+            <p class="text-muted-color text-sm mt-1 mb-0">Where this candidate is in the steps set for the job circular.</p>
+        </div>
+        @if (canWrite() && steps().length > 0 && !isRejected()) {
+        <p-button label="Sync steps" icon="pi pi-sync" size="small" severity="secondary" [text]="true" [loading]="busy()" (onClick)="start()" title="Add steps that were added to the circular after hiring started"></p-button>
+        }
+    </div>
+
+    @if (loading()) {
+    <p-skeleton height="5rem"></p-skeleton>
+    } @else if (steps().length === 0) {
+    <div class="flex flex-col items-center text-center gap-2 py-6">
+        <i class="pi pi-sitemap text-3xl text-muted-color"></i>
+        @if (!hasCircular()) {
+        <p class="font-medium m-0">Not linked to a job circular</p>
+        <p class="text-muted-color text-sm m-0">Edit the candidate and choose the position they applied for to start the hiring process.</p>
+        } @else {
+        <p class="font-medium m-0">Hiring hasn't started</p>
+        <p class="text-muted-color text-sm m-0">Start the process to begin the steps defined on the job circular.</p>
+        @if (canWrite() && !isRejected()) {
+        <p-button label="Start hiring process" icon="pi pi-play" class="mt-2" [loading]="busy()" (onClick)="start()"></p-button>
+        } }
+    </div>
+    } @else { @if (allPassed()) {
+    <div class="flex items-start gap-3 rounded-lg border border-green-300 bg-green-50 dark:bg-green-500/10 dark:border-green-500/40 px-4 py-3 mb-4">
+        <i class="pi pi-check-circle text-green-600 mt-0.5"></i>
+        <span class="text-sm"><strong>All steps passed.</strong> This candidate is ready for the offer stage.</span>
+    </div>
+    }
+
+    <ol class="list-none m-0 p-0 flex flex-col gap-3">
+        @for (s of steps(); track s.id; let i = $index) {
+        <li class="rounded-lg border p-3 flex flex-col gap-3" [class.border-primary]="isCurrent(s) && !isRejected()" [class.border-surface-200]="!isCurrent(s) || isRejected()" [class.dark:border-surface-700]="!isCurrent(s) || isRejected()">
+            <div class="flex items-start gap-3">
+                <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary shrink-0"><i [class]="stepTypeIcon(s.step_type)"></i></span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="m-0 font-medium break-words">{{ i + 1 }}. {{ s.step_name }}</p>
+                        <p-tag [value]="s.status" [severity]="stepStatusSeverity(s.status)"></p-tag>
+                    </div>
+
+                    @if (s.pass_mark != null || s.condition_note) {
+                    <p class="m-0 mt-1 text-xs text-muted-color break-words">
+                        @if (s.pass_mark != null) {
+                        <span class="mr-2"><i class="pi pi-check-circle mr-1"></i>Pass mark {{ s.pass_mark }}</span>
+                        } {{ s.condition_note }}
+                    </p>
+                    } @if (s.scheduled_at && (s.status === 'Scheduled' || s.status === 'Passed' || s.status === 'Failed')) {
+                    <p class="m-0 mt-2 text-sm flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span><i class="pi pi-calendar mr-1 text-muted-color"></i>{{ s.scheduled_at | date: 'EEE, d MMM y · h:mm a' }}</span>
+                        @if (s.venue) {
+                        <span class="break-all"><i class="pi pi-map-marker mr-1 text-muted-color"></i>{{ s.venue }}</span>
+                        } @if (s.interviewer) {
+                        <span><i class="pi pi-user mr-1 text-muted-color"></i>{{ s.interviewer }}</span>
+                        }
+                    </p>
+                    } @if (s.score != null || s.remark) {
+                    <p class="m-0 mt-2 text-sm break-words">
+                        @if (s.score != null) {
+                        <strong>Score {{ s.score }}</strong>
+                        } @if (s.remark) {
+                        <span class="text-muted-color"> {{ s.score != null ? '· ' : '' }}{{ s.remark }}</span>
+                        }
+                    </p>
+                    }
+                </div>
+            </div>
+
+            @if (canWrite() && !isRejected()) {
+            <div class="flex flex-wrap gap-2">
+                @if (s.status === 'Pending' || s.status === 'Scheduled') {
+                <p-button [label]="s.status === 'Scheduled' ? 'Reschedule' : 'Schedule'" icon="pi pi-calendar-plus" size="small" severity="secondary" [outlined]="true" (onClick)="openSchedule(s)"></p-button>
+                <p-button label="Record result" icon="pi pi-check-square" size="small" (onClick)="openResult(s)"></p-button>
+                <p-button label="Message" icon="pi pi-send" size="small" severity="secondary" [text]="true" (onClick)="contact.emit(s)"></p-button>
+                <p-button label="Skip" icon="pi pi-forward" size="small" severity="secondary" [text]="true" (onClick)="skip(s)"></p-button>
+                } @else {
+                <p-button label="Edit result" icon="pi pi-pencil" size="small" severity="secondary" [outlined]="true" (onClick)="openResult(s)" [disabled]="s.status === 'Skipped'"></p-button>
+                <p-button label="Reset" icon="pi pi-replay" size="small" severity="secondary" [text]="true" (onClick)="reset(s)"></p-button>
+                }
+            </div>
+            }
+        </li>
+        }
+    </ol>
+    }
+</section>
+
+<!-- Schedule dialog -->
+<p-dialog [(visible)]="scheduleOpen" [modal]="true" [header]="'Schedule · ' + (scheduleStep?.step_name ?? '')" [style]="{ width: '30rem' }" [breakpoints]="{ '640px': '94vw' }" [draggable]="false">
+    <form [formGroup]="scheduleForm" (ngSubmit)="saveSchedule()" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+            <label class="font-medium">Date and time <span class="text-red-500">*</span></label>
+            <p-datepicker formControlName="when" [showTime]="true" hourFormat="12" [showIcon]="true" dateFormat="dd M yy" appendTo="body" class="w-full" styleClass="w-full" placeholder="Pick date & time"></p-datepicker>
+            @if (scheduleForm.controls.when.invalid && scheduleForm.controls.when.touched) {
+            <small class="text-red-500">Choose a date and time.</small>
+            }
+        </div>
+        <div class="flex flex-col gap-2">
+            <label for="sch-venue" class="font-medium">Venue or meeting link</label>
+            <input pInputText id="sch-venue" formControlName="venue" class="w-full" placeholder="Office address or https://meet…" />
+        </div>
+        <div class="flex flex-col gap-2">
+            <label for="sch-int" class="font-medium">Interviewer / evaluator</label>
+            <input pInputText id="sch-int" formControlName="interviewer" class="w-full" placeholder="e.g. Head of Sales" />
+        </div>
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-2">
+            <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" (onClick)="scheduleOpen = false" styleClass="w-full sm:w-auto"></p-button>
+            <p-button type="submit" label="Save schedule" icon="pi pi-check" [loading]="busy()" styleClass="w-full sm:w-auto"></p-button>
+        </div>
+    </form>
+</p-dialog>
+
+<!-- Result dialog -->
+<p-dialog [(visible)]="resultOpen" [modal]="true" [header]="'Result · ' + (resultStep?.step_name ?? '')" [style]="{ width: '30rem' }" [breakpoints]="{ '640px': '94vw' }" [draggable]="false">
+    <form [formGroup]="resultForm" class="flex flex-col gap-4">
+        @if (resultStep?.pass_mark != null || resultStep?.condition_note) {
+        <div class="rounded-lg bg-surface-100 dark:bg-surface-800 px-3 py-2 text-sm">
+            @if (resultStep?.pass_mark != null) {
+            <p class="m-0"><strong>Pass condition:</strong> score of at least {{ resultStep?.pass_mark }}</p>
+            } @if (resultStep?.condition_note) {
+            <p class="m-0 text-muted-color">{{ resultStep?.condition_note }}</p>
+            }
+        </div>
+        }
+        <div class="flex flex-col gap-2">
+            <label for="res-score" class="font-medium">Score @if (resultStep?.pass_mark != null) { <span class="text-red-500">*</span> }</label>
+            <p-inputnumber inputId="res-score" formControlName="score" [min]="0" [maxFractionDigits]="2" class="w-full" inputStyleClass="w-full"></p-inputnumber>
+            @if (scoreVerdict() === 'meets') {
+            <small class="text-green-600"><i class="pi pi-check-circle mr-1"></i>Meets the pass mark.</small>
+            } @else if (scoreVerdict() === 'below') {
+            <small class="text-red-500"><i class="pi pi-times-circle mr-1"></i>Below the pass mark — this candidate can't be passed on this step.</small>
+            }
+        </div>
+        <div class="flex flex-col gap-2">
+            <label for="res-remark" class="font-medium">Remarks</label>
+            <textarea pTextarea id="res-remark" formControlName="remark" rows="3" [autoResize]="true" class="w-full" placeholder="Feedback for the hiring team"></textarea>
+        </div>
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-2">
+            <p-button type="button" label="Mark failed" icon="pi pi-times" severity="danger" [outlined]="true" [loading]="busy()" (onClick)="submitResult('Failed')" styleClass="w-full sm:w-auto"></p-button>
+            <p-button type="button" label="Mark passed" icon="pi pi-check" severity="success" [loading]="busy()" [disabled]="!canPass()" (onClick)="submitResult('Passed')" styleClass="w-full sm:w-auto"></p-button>
+        </div>
+    </form>
+</p-dialog>

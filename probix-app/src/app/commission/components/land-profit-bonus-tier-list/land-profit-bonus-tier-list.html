@@ -1,0 +1,67 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<div class="flex items-center justify-between mb-4">
+    <div>
+        <h5 class="m-0 font-semibold text-lg">Land Profit Bonus Tiers</h5>
+        <p class="m-0 text-sm text-surface-500">Flat bonus paid to the sale-closer on a Land deal, based on the deal's total profit bracket.</p>
+    </div>
+    @if (menuStore.hasPermission(contentKeyEnum.CommissionStructure, permissionEnum.Write)) {
+        <p-button label="Add Tier" icon="pi pi-plus" (onClick)="openNew()" />
+    }
+</div>
+
+<p-table [value]="items()" [loading]="loading()" [paginator]="true" [rows]="10" styleClass="p-datatable-sm">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Profit Range</th>
+            <th>Bonus Amount</th>
+            <th>Status</th>
+            <th style="width: 140px"></th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+        <tr>
+            <td>{{ profitRangeLabel(item) }}</td>
+            <td>{{ item.bonus_amount | number: '1.0-2' }}</td>
+            <td>
+                <p-tag [severity]="item.isActive ? 'success' : 'danger'" [value]="item.isActive ? 'Active' : 'Inactive'" (click)="menuStore.hasPermission(contentKeyEnum.CommissionStructure, permissionEnum.Write) && toggleActive(item)" style="cursor: pointer" />
+            </td>
+            <td>
+                @if (menuStore.hasPermission(contentKeyEnum.CommissionStructure, permissionEnum.Write)) {
+                    <p-button icon="pi pi-pencil" size="small" [text]="true" severity="secondary" (onClick)="editItem(item)" />
+                    <p-button icon="pi pi-trash" size="small" [text]="true" severity="danger" (onClick)="deleteItem(item)" />
+                }
+            </td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr>
+            <td colspan="4" class="text-center py-4">No land profit bonus tiers configured yet.</td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-dialog [(visible)]="itemDialog" [header]="isEditMode ? 'Edit Land Profit Bonus Tier' : 'Add Land Profit Bonus Tier'" [modal]="true" [style]="{ width: '480px', 'max-width': '95vw' }">
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-2">
+        <div>
+            <label class="block mb-1 text-sm font-medium">Min Profit *</label>
+            <p-inputNumber formControlName="min_profit" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2" [min]="0" class="w-full" fluid />
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Max Profit</label>
+            <p-inputNumber formControlName="max_profit" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2" [min]="0" class="w-full" fluid placeholder="Blank = open-ended (e.g. 3 crore+)" />
+        </div>
+
+        <div>
+            <label class="block mb-1 text-sm font-medium">Bonus Amount *</label>
+            <p-inputNumber formControlName="bonus_amount" mode="decimal" [minFractionDigits]="0" [maxFractionDigits]="2" [min]="0" class="w-full" fluid />
+        </div>
+    </form>
+
+    <ng-template #footer>
+        <p-button label="Cancel" icon="pi pi-times" text (onClick)="hideDialog()" />
+        <p-button label="Save" icon="pi pi-check" [disabled]="form.invalid" (onClick)="saveItem()" />
+    </ng-template>
+</p-dialog>

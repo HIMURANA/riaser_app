@@ -1,0 +1,105 @@
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+*.pyc
+obj/
+
+# Visual Studio Code
+.vscode
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+**/[Oo]bj/
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# Visual Studio 2015
+.vs/
+
+# Generated PDFs served only through the signed public-document links (never committed)
+private-storage/
+
+# ---------------------------------------------------------------------------
+# Added after a repository audit (Oct 2026)
+# ---------------------------------------------------------------------------
+
+# SECRETS: real configuration values, signing keys and certificates never belong in git.
+# appsettings.json stays tracked but must only hold placeholders; real values come from the server
+# (environment variables such as ConnectionStrings__DefaultConnection, OpenAI__ApiKey, Public__InternalKey,
+#  or an untracked appsettings.Production.json).
+appsettings.Production.json
+appsettings.*.local.json
+appsettings.Development.json
+rsa_key.xml
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# RUNTIME USER CONTENT: property photos / videos / documents uploaded by staff and visitors are data, not source.
+# Only the seeded website images (legacy import, project images) are versioned.
+/uploads/*
+!/uploads/website/
+/uploads/website/*
+!/uploads/website/legacy/
+!/uploads/website/projects/
+
+# publish output and packages
+publish/
+PublishOutput/
+*.pubxml.user
+*.nupkg
+*.snupkg
+artifacts/
+*.zip
+*.rar
+*.7z
+
+# logs and dumps
+*.log
+logs/
+*.dmp
+*.bak
+# database dumps (versioned SQL scripts under scripts/ are fine)
+*.dump
+*dump*.sql
+*backup*.sql
+
+# test output
+TestResults/
+[Tt]est[Rr]esult*/
+coverage/
+
+# Visual Studio / Rider / ReSharper
+*.rsuser
+*.DotSettings.user
+_ReSharper*/
+*.vsidx
+.idea/
+*.iml
+.dotnet/
+
+# OS files
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,107 @@
+<div class="flex flex-col gap-4 sm:gap-5">
+    @if (!editing && !config.data?.requestId) {
+    <div>
+        <label class="block mb-2 text-sm font-medium">What do you need?</label>
+        <p-selectbutton fluid styleClass="w-full" [ngModel]="kind()" (ngModelChange)="setKind($event)" [options]="kindOptions" optionLabel="label" optionValue="value" [allowEmpty]="false" />
+        @if (isEditOnly) {
+        <p-message severity="info" size="small" variant="simple" class="mt-2">
+            For a listing-approved property whose media is already shot. The request goes straight to the photo / video editors — no shoot approval.
+        </p-message>
+        }
+    </div>
+    }
+
+    <div>
+        <label class="block mb-2 text-sm font-medium">Property <span class="text-red-500">*</span></label>
+        @if (editing) {
+        <div class="p-3 rounded-lg border border-surface-200 dark:border-surface-700 break-words">
+            {{ editing.piCode || ('#' + editing.productId) }} · House {{ editing.houseNo }}, {{ editing.road }}, {{ editing.areaName }}
+        </div>
+        } @else if (presetProductId) {
+        <div class="p-3 rounded-lg border border-surface-200 dark:border-surface-700 break-words">{{ presetLabel }}</div>
+        } @else if (config.data?.requestId) {
+        <div class="p-3 text-muted-color">Loading…</div>
+        } @else {
+        <p-autocomplete fluid [(ngModel)]="selectedProperty" (ngModelChange)="onPropertyChange($event)"
+            [suggestions]="suggestions()" (completeMethod)="onSearch($event)" optionLabel="label"
+            [dropdown]="true" dropdownMode="blank" [completeOnFocus]="true" [minQueryLength]="0" [delay]="200"
+            [forceSelection]="true" [showClear]="true" appendTo="body" scrollHeight="50vh"
+            placeholder="Search PI code, ID, area, type…"
+            [showEmptyMessage]="true" emptyMessage="No matching listing-approved property without an open request"
+            [invalid]="submitted && !productId">
+            <ng-template #item let-p>
+                <div class="flex flex-col gap-0.5 py-1 w-full min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                            @if (p.piCode) {
+                            <span class="font-semibold">{{ p.piCode }}</span>
+                            } @else {
+                            <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-green-100 text-green-800 dark:bg-green-400/20 dark:text-green-300 whitespace-nowrap">Listing ID: {{ p.id }}</span>
+                            }
+                            <span class="break-words">· {{ p.propertyType }}</span>
+                        </span>
+                        <span class="flex items-center gap-1 shrink-0">
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary whitespace-nowrap">{{ p.purpose === 1 ? 'Sell' : p.purpose === 2 ? 'Rent' : 'Land' }}</span>
+                            <button type="button" class="pi pi-copy text-xs text-muted-color hover:text-green-600 cursor-pointer bg-transparent border-0 p-2"
+                                title="Copy" aria-label="Copy" (click)="copyCode($event, p.piCode || p.id)" (mousedown)="$event.stopPropagation()"></button>
+                        </span>
+                    </div>
+                    <div class="text-sm text-muted-color break-words">
+                        {{ p.size }}{{ p.bedRoom ? ' · ' + p.bedRoom + ' bed' : '' }}{{ priceNumber(p.askingPrice) ? ' · ' + (priceNumber(p.askingPrice) | bdtAmount) : '' }}
+                    </div>
+                    <div class="text-sm text-muted-color break-words">
+                        {{ p.houseNo ? 'House ' + p.houseNo + ', ' : '' }}{{ p.road }}, {{ p.zoneName ? p.zoneName + ', ' : '' }}{{ p.areaName }}
+                    </div>
+                </div>
+            </ng-template>
+        </p-autocomplete>
+        @if (properties.isLoading()) {
+        <div class="mt-1 text-xs text-muted-color"><i class="pi pi-spin pi-spinner !text-xs"></i> Searching…</div>
+        }
+        @if (submitted && !productId) {
+        <p-message severity="error" size="small" variant="simple" class="mt-1">Select a property from the list.</p-message>
+        }
+        }
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+            <label class="block mb-2 text-sm font-medium">Priority</label>
+            <p-selectbutton fluid styleClass="w-full" [(ngModel)]="priority" [options]="priorityOptions" optionLabel="label" optionValue="value"
+                [allowEmpty]="false" />
+        </div>
+        <div>
+            <label class="block mb-2 text-sm font-medium">{{ isEditOnly ? 'What to edit' : 'Shoot type' }}</label>
+            <p-selectbutton fluid styleClass="w-full" [(ngModel)]="shootType" [options]="shootTypeOptions" optionLabel="label" optionValue="value"
+                [allowEmpty]="false" />
+        </div>
+    </div>
+
+    <div>
+        <label class="block mb-2 text-sm font-medium">{{ isEditOnly ? 'Needed by' : 'Preferred schedule' }} <span class="text-red-500">*</span></label>
+        <p-datepicker fluid [(ngModel)]="preferredDate" [showTime]="true" hourFormat="12" [minDate]="minDate"
+            showIcon iconDisplay="input" [touchUI]="isMobile" [placeholder]="isEditOnly ? 'When do you need the edited media?' : 'When can the flat be shot?'" appendTo="body"
+            [invalid]="submitted && !preferredDate" />
+        @if (submitted && !preferredDate) {
+        <p-message severity="error" size="small" variant="simple" class="mt-1">Pick a date and time.</p-message>
+        }
+    </div>
+
+    <div>
+        <label class="block mb-2 text-sm font-medium">{{ isEditOnly ? 'What needs editing' : 'Plan' }} <span class="font-normal text-muted-color">(optional)</span></label>
+        <textarea pTextarea class="w-full" rows="4" [(ngModel)]="planNote" maxlength="2000"
+            [placeholder]="isEditOnly ? 'Describe the changes: colour correction, crop, new music, add logo, remove object…' : 'Shot list: rooms, view, amenities, drone, key holder contact…'"></textarea>
+    </div>
+
+    <div>
+        <label class="block mb-2 text-sm font-medium">Remarks <span class="font-normal text-muted-color">(optional)</span></label>
+        <textarea pTextarea class="w-full" rows="2" [(ngModel)]="remarks" maxlength="1000"
+            placeholder="Anything else the team should know"></textarea>
+    </div>
+
+    <!-- Stays in view on phones while the form scrolls -->
+    <div class="sticky bottom-0 -mx-1 px-1 pt-3 pb-1 bg-surface-0 dark:bg-surface-900 border-t border-surface-200 dark:border-surface-700 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+        <p-button label="Cancel" icon="pi pi-times" severity="secondary" [text]="true" styleClass="w-full sm:w-auto" (onClick)="close()" />
+        <p-button [label]="editing ? 'Save' : isEditOnly ? 'Send to editors' : 'Send request'" icon="pi pi-send" styleClass="w-full sm:w-auto" [loading]="saving" (onClick)="save()" />
+    </div>
+</div>

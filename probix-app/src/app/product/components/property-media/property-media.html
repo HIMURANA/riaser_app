@@ -1,0 +1,135 @@
+<p-dialog header="Picture & Vedio" [modal]="true" [closable]="false" [resizable]="true" [draggable]="false" [(visible)]="visible" [style]="{ 'max-width': '90vw', 'max-height': '90vh', overflow: 'auto' }" [styleClass]="'responsive-dialog'">
+    <!-- Overlay Loader -->
+    @if (isUploading) {
+    <div class="absolute inset-0 z-50 flex items-center justify-center bg-black/40">
+        <p-progress-spinner strokeWidth="8" fill="transparent" animationDuration=".5s" [style]="{ width: '60px', height: '60px' }"></p-progress-spinner>
+    </div>
+    }
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+        <div>
+            <p-card header="Thumbnail">
+                <div class="flex flex-col items-center gap-3 p-4">
+                    <p-image class="rounded" src="{{thumbnail}}" alt="Image" width="300" [preview]="thumbnail != defaultImg" />
+                    @if (submit && (thumbnail == defaultImg || thumbnail == null)) {
+                    <div class="">
+                        <p-message severity="error" size="small" variant="simple">Thumbnail upload is required</p-message>
+                    </div>
+                    }
+                    <p-fileupload
+                        mode="basic"
+                        name="thumbnail"
+                        [url]="fakeUploadUrl"
+                        chooseIcon="pi pi-upload"
+                        accept="image/*"
+                        (onError)="onError($event)"
+                        (onBeforeUpload)="onBeforeUpload()"
+                        (onUpload)="onUploadAuto($event, mediaType.Thumbnail)"
+                        [maxFileSize]="maxFileSize"
+                        [auto]="true"
+                        chooseLabel="Browse"
+                    />
+                </div>
+            </p-card>
+        </div>
+
+        <div>
+            <p-card header="Floor Plan">
+                <div class="flex flex-col items-center gap-3 p-4">
+                    <p-image class="rounded" src="{{floorPlan}}" alt="Image" width="300" [preview]="floorPlan!= defaultImg" />
+                    <p-fileupload
+                        mode="basic"
+                        name="floorPlan"
+                        [url]="fakeUploadUrl"
+                        chooseIcon="pi pi-upload"
+                        accept="image/*"
+                        (onError)="onError($event)"
+                        (onBeforeUpload)="onBeforeUpload()"
+                        (onUpload)="onUploadAuto($event, mediaType.FloorPlan)"
+                        [maxFileSize]="maxFileSize"
+                        [auto]="true"
+                        chooseLabel="Browse"
+                    />
+                </div>
+            </p-card>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 mb-4">
+        <div>
+            <p-card header="Property Image">
+                <div class="flex items-start flex-wrap gap-4 p-3 m-1">
+                    @if(propertyImages.length) { @for (img of propertyImages; track $index) {
+                    <div class="border-1 border-gray-200 rounded p-2">
+                        <div class="flex flex-col items-center">
+                            <p-image class="rounded" src="{{img.previewUrl}}" alt="Image" width="150" [preview]="true" />
+                            <p-button class="mt-2" icon="pi pi-times" size="small" label="Remove" (onClick)="removeImage($index)" severity="danger" />
+                        </div>
+                    </div>
+                    } } @else {
+                    <div class="mx-auto">
+                        <p-image class="rounded" src="{{defaultNoImg}}" alt="Image" width="150" [preview]="false" />
+                    </div>
+                    }
+                </div>
+                @if(submit && !propertyImages.length) {
+                <div class="flex justify-center mb-2">
+                    <p-message severity="error" size="small" variant="simple">At least one image is required</p-message>
+                </div>
+                }
+                <div class="flex justify-center mb-4">
+                    <p-fileupload
+                        mode="basic"
+                        chooseIcon="pi pi-upload"
+                        accept="image/*"
+                        name="propertyImages"
+                        (onError)="onError($event)"
+                        (onBeforeUpload)="onBeforeUpload()"
+                        multiple="true"
+                        (onUpload)="onUploadAuto($event, mediaType.Image)"
+                        [maxFileSize]="maxFileSize"
+                        [url]="fakeUploadUrl"
+                        [auto]="true"
+                        chooseLabel="Click to upload file"
+                    />
+                </div>
+            </p-card>
+        </div>
+    </div>
+
+    <p-card header="Property Video">
+        <div class="p-4">
+            <div class="grid grid-cols-12 gap-2 mb-4">
+                <label for="vedioUrl1" class="flex items-center col-span-12 mb-2 md:col-span-2 md:mb-0">1st vedio url :</label>
+                <div class="col-span-12 md:col-span-10">
+                    <input class="w-full" [(ngModel)]="vedioUrl1" pInputText id="vedioUrl1" type="text" />
+                    <!-- [invalid]="submit && !vedioUrl1" -->
+                    <!-- @if(submit && !vedioUrl1) {
+                    <div class="mt-2">
+                        <p-message severity="error" size="small" variant="simple">1st vedio url is required.</p-message>
+                    </div>
+                    } -->
+                </div>
+            </div>
+            <div class="grid grid-cols-12 gap-2 mb-4">
+                <label for="vedioUrl2" class="flex items-center col-span-12 mb-2 md:col-span-2 md:mb-0">2nd vedio url :</label>
+                <div class="col-span-12 md:col-span-10">
+                    <input class="w-full" [(ngModel)]="vedioUrl2" pInputText id="vedioUrl2" type="text" />
+                </div>
+            </div>
+            <div class="grid grid-cols-12 gap-2 mb-4">
+                <label for="vedioUrl3" class="flex items-center col-span-12 mb-2 md:col-span-2 md:mb-0">3rd vedio url :</label>
+                <div class="col-span-12 md:col-span-10">
+                    <input class="w-full" [(ngModel)]="vedioUrl3" pInputText id="vedioUrl3" type="text" />
+                </div>
+            </div>
+        </div>
+    </p-card>
+    <!-- Footer -->
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-3 mr-4">
+            <p-button class="mt-4" variant="outlined" severity="secondary" label="Cancel" icon="pi pi-times" (click)="onCancel()" />
+            <p-button class="mt-4" iconPos="right" severity="secondary" [disabled]="" label="Next" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSkip()" />
+            <p-button class="mt-4" iconPos="right" [disabled]="" label="Submit" icon="pi pi-arrow-circle-right" [loading]="" (click)="onSave()" />
+        </div>
+    </ng-template>
+</p-dialog>

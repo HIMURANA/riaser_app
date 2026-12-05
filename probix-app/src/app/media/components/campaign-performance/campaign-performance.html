@@ -1,0 +1,170 @@
+@if (campaign.isLoading() && !c()) {
+<div class="flex flex-col gap-3">
+    <p-skeleton height="3rem" />
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        @for (i of [1, 2, 3, 4, 5]; track i) { <p-skeleton height="5rem" /> }
+    </div>
+    <p-skeleton height="16rem" />
+</div>
+} @else if (campaign.error()) {
+<p-message severity="error">Couldn't load this campaign.</p-message>
+} @else if (c(); as c) {
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <div class="text-xl font-semibold">{{ c.name }}</div>
+            <div class="text-muted-color">
+                @if (c.piCode || c.road) { {{ c.piCode }} · {{ c.road }}{{ c.areaName ? ', ' + c.areaName : '' }} · } @else { <span class="text-orange-500">Not attached to a property</span> · }
+                <i [class]="platform()?.icon" class="!text-xs"></i> {{ platform()?.label }}
+                @if (c.metaAdId) { · Ad {{ c.metaAdId }} }
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <p-tag [value]="status()?.label" [severity]="status()?.severity" [icon]="status()?.icon" />
+            @if (canWrite() && c.metaAdId && p()?.syncConfigured) {
+            <p-button label="Sync from Meta" icon="pi pi-sync" size="small" severity="secondary" [loading]="syncing()" (onClick)="sync()" />
+            }
+        </div>
+    </div>
+
+    @if (c.lastError) {
+    <p-message severity="warn">Last Meta sync problem: {{ c.lastError }}</p-message>
+    }
+    @if (!c.metaAdId) {
+    <p-message severity="info">No Meta ad is linked yet — link the ad you made in Meta Ads Manager to see its numbers here.</p-message>
+    } @else if (p() && !p()!.syncConfigured) {
+    <p-message severity="info">Meta access isn't configured on the server yet, so spend and reach aren't synced. Queries and leads are still counted.</p-message>
+    }
+
+    <!-- KPIs -->
+    @if (p(); as p) {
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Cost (spend)</div>
+            <div class="text-xl font-semibold">{{ p.spend | currency: currency() : 'symbol' : '1.0-2' }}</div>
+            <div class="text-xs text-muted-color">
+                @if (c.budgetAmount) { of {{ c.budgetAmount | currency: currency() : 'symbol' : '1.0-2' }} {{ c.budgetType === budgetTypeEnum.Daily ? '/ day' : 'total' }} }
+                @if (bdt(p.spend); as b) { · ≈ {{ b | currency: 'BDT' : 'code' : '1.0-0' }} }
+            </div>
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Impressions · Reach</div>
+            <div class="text-xl font-semibold">{{ p.impressions | number }}</div>
+            <div class="text-xs text-muted-color">{{ p.reach | number }} reached@if (p.avgFrequency) { · freq {{ p.avgFrequency }} }</div>
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Clicks · CTR</div>
+            <div class="text-xl font-semibold">{{ p.clicks | number }}</div>
+            <div class="text-xs text-muted-color">{{ p.ctr != null ? (p.ctr + '%') : '—' }} CTR</div>
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">CTA clicks@if (p.cta || c.cta) { <span class="text-xs">({{ p.cta || c.cta }})</span> }</div>
+            <div class="text-xl font-semibold">{{ p.linkClicks | number }}</div>
+            <div class="text-xs text-muted-color">Link / button clicks</div>
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Cost per click</div>
+            <div class="text-xl font-semibold">{{ p.cpc != null ? (p.cpc | currency: currency() : 'symbol' : '1.2-2') : '—' }}</div>
+            <div class="text-xs text-muted-color">CPM {{ p.cpm != null ? (p.cpm | currency: currency() : 'symbol' : '1.2-2') : '—' }}</div>
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Results</div>
+            <div class="text-xl font-semibold">{{ p.results | number }}</div>
+            <div class="text-xs text-muted-color">{{ p.messages ? (p.messages + ' messages · ') : '' }}{{ p.metaLeads }} form submissions (Meta)</div>
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Cost per result</div>
+            <div class="text-xl font-semibold">{{ p.costPerResult != null ? (p.costPerResult | currency: currency() : 'symbol' : '1.2-2') : '—' }}</div>
+            @if (bdt(p.costPerResult); as b) { <div class="text-xs text-muted-color">≈ {{ b | currency: 'BDT' : 'code' : '1.0-0' }}</div> }
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Form queries</div>
+            <div class="text-xl font-semibold">{{ p.queries }}</div>
+            <div class="text-xs text-muted-color">{{ p.queriesOpen }} waiting · {{ p.queriesJunk }} junk@if (p.costPerQuery != null) { · {{ p.costPerQuery | currency: currency() : 'symbol' : '1.2-2' }} each }</div>
+            @if (p.queries < p.metaLeads) {
+            <div class="text-xs text-orange-500" pTooltip="Probix receives forms filled after Meta was connected, so older submissions are only counted by Meta.">Meta counts {{ p.metaLeads }}, Probix received {{ p.queries }}</div>
+            }
+        </div>
+        <div class="p-3 rounded border border-surface-200 dark:border-surface-700">
+            <div class="text-sm text-muted-color">Leads <span class="text-xs">(after follow-up)</span></div>
+            <div class="text-xl font-semibold">{{ p.crmLeads }}</div>
+            <div class="text-xs text-muted-color">{{ p.costPerLead != null ? ((p.costPerLead | currency: currency() : 'symbol' : '1.2-2') + ' each') : 'none yet' }}</div>
+        </div>
+    </div>
+
+    @if (p.days.length) {
+    <div class="h-72">
+        <p-chart type="bar" [data]="chartData()" [options]="chartOptions()" height="18rem" />
+    </div>
+    }
+    @if (p.lastSyncedAt) {
+    <div class="text-xs text-muted-color -mt-3">Last synced {{ p.lastSyncedAt | date: 'dd MMM yy, h:mm a' }}</div>
+    }
+
+    <!-- Queries and leads -->
+    <div>
+        <p-selectbutton [ngModel]="tab()" (ngModelChange)="tab.set($event)" [allowEmpty]="false" size="small" optionLabel="label" optionValue="value"
+            [options]="[{ label: 'Form queries (' + p.queries + ')', value: 'queries' }, { label: 'Leads (' + p.crmLeads + ')', value: 'leads' }]" />
+        <div class="text-xs text-muted-color mt-2 mb-2">
+            @if (tab() === 'queries') { Everyone who filled this ad's form. The call center follows them up; promising ones become leads. }
+            @else { Clients a sales person took over after follow-up. }
+        </div>
+        @if (tab() === 'queries') {
+        <p-table [value]="p.queryRows" [paginator]="p.queryRows.length > 10" [rows]="10" size="small">
+            <ng-template #header>
+                <tr><th>Client</th><th>Phone</th><th>Received</th><th>Follow-up by</th><th>Now</th></tr>
+            </ng-template>
+            <ng-template #body let-q>
+                <tr>
+                    <td>{{ q.clientName }}</td><td>{{ q.phone }}</td><td>{{ q.receivedAt | date: 'dd MMM yy, h:mm a' }}</td>
+                    <td>{{ q.assigneeName || '—' }}</td>
+                    <td>
+                        @switch (q.status) {
+                        @case (2) { <p-tag value="Became a lead" severity="success" /> }
+                        @case (3) { <p-tag value="Junk" severity="secondary" /> }
+                        @default { <p-tag [value]="q.stage === 3 ? 'High prospect' : q.stage === 2 ? 'Prospect' : 'Waiting'" [severity]="q.stage ? 'info' : 'warn'" /> }
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="5" class="text-center text-muted-color py-4">No one has filled this ad's form yet.</td></tr>
+            </ng-template>
+        </p-table>
+        } @else {
+        <p-table [value]="p.leads" [paginator]="p.leads.length > 10" [rows]="10" size="small">
+            <ng-template #header>
+                <tr><th>Client</th><th>Phone</th><th>Became a lead</th></tr>
+            </ng-template>
+            <ng-template #body let-l>
+                <tr><td>{{ l.clientName }}</td><td>{{ l.phone }}</td><td>{{ l.createdAt | date: 'dd MMM yy, h:mm a' }}</td></tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="3" class="text-center text-muted-color py-4">No query from this ad has become a lead yet.</td></tr>
+            </ng-template>
+        </p-table>
+        }
+    </div>
+    }
+
+    <!-- What the ad says -->
+    @if (c.headline || c.primaryText) {
+    <div class="rounded border border-surface-200 dark:border-surface-700 overflow-hidden text-sm">
+        <div class="flex items-center gap-2 px-3 py-2 bg-surface-50 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700">
+            <i class="pi pi-megaphone text-primary"></i>
+            <span class="font-semibold">Ad text</span>
+            @if (c.cta) { <p-tag [value]="c.cta" severity="secondary" /> }
+        </div>
+        <div class="p-3 flex flex-col gap-1">
+            @if (c.headline) { <div class="font-semibold">{{ c.headline }}</div> }
+            @if (c.primaryText) { <div class="whitespace-pre-line text-muted-color">{{ c.primaryText }}</div> }
+        </div>
+    </div>
+    }
+
+    <div class="flex justify-end">
+        <p-button label="Close" severity="secondary" [text]="true" (onClick)="close()" />
+    </div>
+</div>
+}

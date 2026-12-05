@@ -1,0 +1,110 @@
+<div class="flex flex-col gap-6">
+    <div>
+        <h1 class="text-2xl font-semibold m-0">Offer Letters</h1>
+        <p class="text-muted-color mt-1 mb-0 text-sm">Make offers to candidates who passed every step, then issue their appointment letter once they accept.</p>
+    </div>
+
+    @if (error()) {
+    <div class="card !mb-0 text-center py-8">
+        <i class="pi pi-exclamation-circle text-3xl text-muted-color"></i>
+        <p class="m-0 mt-2">{{ error() }}</p>
+    </div>
+    } @else {
+    <!-- Ready for offer -->
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-muted-color m-0">Ready for offer · {{ ready().length }}</h2>
+
+        @if (loading()) {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            @for (i of [1, 2]; track i) {
+            <div class="card !mb-0 flex flex-col gap-2"><p-skeleton width="50%" height="1.2rem"></p-skeleton><p-skeleton height="3rem"></p-skeleton></div>
+            }
+        </div>
+        } @else if (ready().length === 0) {
+        <div class="card !mb-0 text-center py-8">
+            <i class="pi pi-check-circle text-3xl text-muted-color"></i>
+            <p class="font-medium mt-2 mb-1">No one is waiting for an offer</p>
+            <p class="text-muted-color text-sm m-0">Candidates appear here after they pass every step of the hiring process.</p>
+        </div>
+        } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            @for (c of ready(); track c.id) {
+            <article class="card !mb-0 flex flex-col gap-3">
+                <div class="flex items-center gap-3 cursor-pointer" (click)="openCandidate(c)" (keydown.enter)="openCandidate(c)" tabindex="0">
+                    <span class="flex items-center justify-center w-11 h-11 rounded-full bg-green-500/10 text-green-600 font-semibold shrink-0">{{ initials(c.name) }}</span>
+                    <div class="min-w-0">
+                        <p class="m-0 font-semibold truncate">{{ c.name }}</p>
+                        <p class="m-0 text-xs text-muted-color truncate">{{ c.job_circular_title || c.current_position || '—' }}@if (c.job_circular_code) { · {{ c.job_circular_code }} }</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    @if (c.expected_salary) {
+                    <span class="px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800">Expects {{ formatSalary(c.expected_salary) }}</span>
+                    } @if (c.experience_years != null) {
+                    <span class="px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800">{{ c.experience_years }} yrs experience</span>
+                    }
+                </div>
+                @if (canWrite()) {
+                <p-button label="Create offer letter" icon="pi pi-file-edit" size="small" (onClick)="createOffer(c)" styleClass="w-full"></p-button>
+                }
+            </article>
+            }
+        </div>
+        }
+    </section>
+
+    <!-- Accepted offers waiting for an appointment letter -->
+    @if (awaitingAppointment().length > 0) {
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-muted-color m-0">Offer accepted — appointment letter due · {{ awaitingAppointment().length }}</h2>
+        @for (l of awaitingAppointment(); track l.id) {
+        <article class="card !mb-0 flex flex-col sm:flex-row sm:items-center gap-3 border-l-4 !border-l-green-500">
+            <div class="min-w-0 flex-1">
+                <p class="m-0 font-semibold">{{ l.candidate_name }}</p>
+                <p class="m-0 text-sm text-muted-color">{{ l.designation }} · accepted offer {{ l.reference_no }}</p>
+            </div>
+            @if (canWrite()) {
+            <p-button label="Create appointment letter" icon="pi pi-file-edit" size="small" (onClick)="createAppointment(l, $event)" styleClass="w-full sm:w-auto"></p-button>
+            }
+        </article>
+        }
+    </section>
+    }
+
+    <!-- All letters -->
+    <section class="flex flex-col gap-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-muted-color m-0">All letters · {{ letters().length }}</h2>
+
+        <div class="flex flex-col lg:flex-row gap-3">
+            <p-iconfield class="flex-1">
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" class="w-full" placeholder="Search candidate, reference or designation" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+            </p-iconfield>
+            <div class="overflow-x-auto">
+                <p-selectbutton [options]="statusOptions" optionLabel="label" optionValue="value" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event ?? 'All')" [allowEmpty]="false"></p-selectbutton>
+            </div>
+        </div>
+
+        @if (loading()) {
+        <p-skeleton height="5rem"></p-skeleton>
+        } @else if (filtered().length === 0) {
+        <div class="card !mb-0 text-center py-8">
+            <i class="pi pi-file text-3xl text-muted-color"></i>
+            <p class="font-medium mt-2 mb-1">{{ letters().length === 0 ? 'No letters yet' : 'No letters match your filters' }}</p>
+        </div>
+        } @else { @for (l of filtered(); track l.id) {
+        <article class="card !mb-0 flex flex-col sm:flex-row sm:items-center gap-3 cursor-pointer hover:shadow-lg transition-shadow" (click)="open(l)" (keydown.enter)="open(l)" tabindex="0">
+            <span class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-primary/10 text-primary shrink-0"><i [class]="l.type === 'Offer' ? 'pi pi-file-edit' : 'pi pi-verified'"></i></span>
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <p class="m-0 font-semibold truncate">{{ l.candidate_name }}</p>
+                    <p-tag [value]="l.status" [severity]="statusSeverity(l.status)"></p-tag>
+                </div>
+                <p class="m-0 mt-1 text-sm text-muted-color truncate">{{ typeLabel[l.type] }} · {{ l.designation }} · {{ formatSalary(l.salary) }}</p>
+                <p class="m-0 mt-1 text-xs text-muted-color"><span class="font-mono">{{ l.reference_no }}</span> · {{ l.created_at | date: 'd MMM y' }}</p>
+            </div>
+        </article>
+        } }
+    </section>
+    }
+</div>

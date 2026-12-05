@@ -1,0 +1,8 @@
+// Reuses the compact-widget styles from follow-up-widget.scss. Component styles are scoped, so they must be pulled in here
+// (fu-widget, fu-header, fu-list, fu-row, fu-type-pill, fu-info, fu-actions, fu-action-btn, etc.). Query-specific overrides go below.
+@use '../follow-up-widget/follow-up-widget';
+
+.fu-type-pill {
+    background: color-mix(in srgb, #6366f1 12%, transparent);
+    color: #4f46e5;
+}

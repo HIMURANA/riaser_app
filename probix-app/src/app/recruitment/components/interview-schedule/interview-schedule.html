@@ -1,0 +1,174 @@
+<p-toast position="top-right"></p-toast>
+
+<div class="flex flex-col gap-5">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold m-0">Interview Schedule</h1>
+            <p class="text-muted-color mt-1 mb-0 text-sm">Every test and interview that is booked and still waiting for a result.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            @if (helpHidden()) {
+            <p-button label="How it works" icon="pi pi-question-circle" severity="secondary" [text]="true" (onClick)="showHelp()" styleClass="w-full sm:w-auto"></p-button>
+            }
+            <p-button label="Refresh" icon="pi pi-refresh" severity="secondary" [outlined]="true" [loading]="loading()" (onClick)="load()" styleClass="w-full sm:w-auto"></p-button>
+        </div>
+    </div>
+
+    <!-- How it works -->
+    @if (!helpHidden()) {
+    <section class="card !mb-0 flex flex-col gap-3 border border-primary/20 bg-primary/5">
+        <div class="flex items-start justify-between gap-3">
+            <h2 class="text-base font-semibold m-0 flex items-center gap-2"><i class="pi pi-info-circle text-primary"></i> How this page works</h2>
+            <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Hide this help" (onClick)="hideHelp()"></p-button>
+        </div>
+        <ol class="m-0 pl-5 text-sm leading-relaxed grid grid-cols-1 lg:grid-cols-3 gap-x-8 gap-y-2">
+            <li><strong>Book it.</strong> Open a candidate, go to <em>Hiring process</em> and press <em>Schedule</em> on a step. It appears here at once.</li>
+            <li><strong>Contact them.</strong> Use the call and WhatsApp buttons on each card, or copy the meeting link.</li>
+            <li><strong>Record the result.</strong> After the interview press <em>Record result</em>. The step then leaves this list and the candidate moves on (or is rejected).</li>
+        </ol>
+    </section>
+    }
+
+    <!-- Summary tiles (also filters) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (t of tiles(); track t.key) {
+        <button
+            type="button"
+            (click)="whenFilter.set(t.key)"
+            class="text-left card !mb-0 !p-4 flex items-center gap-3 cursor-pointer border transition-colors"
+            [class.!border-primary]="whenFilter() === t.key"
+            [class.border-transparent]="whenFilter() !== t.key"
+            [attr.aria-pressed]="whenFilter() === t.key"
+        >
+            <span class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-100 dark:bg-surface-800 shrink-0">
+                <i [class]="t.icon + ' text-lg ' + t.tone"></i>
+            </span>
+            <span class="min-w-0">
+                <span class="block text-2xl font-semibold leading-none">{{ t.count }}</span>
+                <span class="block text-xs font-medium mt-1 truncate">{{ t.label }}</span>
+                <span class="hidden sm:block text-xs text-muted-color truncate">{{ t.hint }}</span>
+            </span>
+        </button>
+        }
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-col lg:flex-row gap-3">
+        <p-iconfield class="flex-1">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText type="text" class="w-full" placeholder="Search candidate, step, circular, interviewer or venue" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+        </p-iconfield>
+        <p-select class="w-full lg:w-56" [options]="typeOptions" optionLabel="label" optionValue="value" [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)" ariaLabel="Filter by type"></p-select>
+        <p-select
+            class="w-full lg:w-72"
+            [options]="circularOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            filterBy="label"
+            [ngModel]="circularFilter()"
+            (ngModelChange)="circularFilter.set($event)"
+            ariaLabel="Filter by job circular"
+        ></p-select>
+        @if (hasFilters()) {
+        <p-button label="Clear" icon="pi pi-filter-slash" severity="secondary" [text]="true" (onClick)="clearFilters()" styleClass="w-full lg:w-auto"></p-button>
+        }
+    </div>
+
+    <!-- Content -->
+    @if (loading()) {
+    <div class="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
+        @for (i of [1, 2, 3]; track i) {
+        <div class="card !mb-0 flex flex-col gap-3"><p-skeleton width="35%" height="1rem"></p-skeleton><p-skeleton height="4rem"></p-skeleton></div>
+        }
+    </div>
+    } @else if (error()) {
+    <div class="card !mb-0 text-center py-10">
+        <i class="pi pi-exclamation-circle text-4xl text-muted-color"></i>
+        <p class="font-medium mt-3 mb-1">Couldn't load the schedule</p>
+        <p class="text-muted-color text-sm m-0">{{ error() }}</p>
+        <p-button label="Try again" icon="pi pi-refresh" class="mt-3" (onClick)="load()"></p-button>
+    </div>
+    } @else if (items().length === 0) {
+    <div class="card !mb-0 text-center py-14 flex flex-col items-center gap-2">
+        <i class="pi pi-calendar text-5xl text-muted-color"></i>
+        <p class="text-lg font-medium m-0">Nothing is scheduled</p>
+        <p class="text-muted-color text-sm m-0 max-w-md">Book a test or interview from a candidate's <em>Hiring process</em> section and it will appear here with the date, venue and interviewer.</p>
+        <p-button label="Go to candidates" icon="pi pi-users" class="mt-3" (onClick)="goCandidates()"></p-button>
+    </div>
+    } @else if (groups().length === 0) {
+    <div class="card !mb-0 text-center py-12 flex flex-col items-center gap-2">
+        <i class="pi pi-filter text-4xl text-muted-color"></i>
+        <p class="font-medium m-0">No interviews match your filters</p>
+        <p-button label="Clear filters" icon="pi pi-filter-slash" severity="secondary" [outlined]="true" class="mt-2" (onClick)="clearFilters()"></p-button>
+    </div>
+    } @else { @for (g of groups(); track g.key) {
+    <section class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 class="text-base font-semibold m-0" [class.text-red-500]="g.tone === 'overdue'" [class.text-primary]="g.tone === 'today'">{{ g.title }}</h2>
+            <span class="text-xs text-muted-color">{{ g.items.length }} {{ g.items.length === 1 ? 'item' : 'items' }}</span>
+            @if (g.hint) {
+            <span class="text-xs text-muted-color">· {{ g.hint }}</span>
+            }
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
+            @for (it of g.items; track it.candidate_step_id) {
+            <article class="card !mb-0 flex flex-col gap-3 border-l-4" [class.!border-l-red-500]="g.tone === 'overdue'" [class.!border-l-primary]="g.tone === 'today'" [class.!border-l-surface-300]="g.tone === 'later'">
+                <!-- When -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="m-0 text-xl font-semibold leading-none">{{ it.scheduled_at | date: 'h:mm a' }}</p>
+                        <p class="m-0 mt-1 text-xs text-muted-color">
+                            {{ it.scheduled_at | date: 'EEE, d MMM y' }} · <span [class.text-red-500]="g.tone === 'overdue'" [class.font-medium]="g.tone === 'overdue'">{{ relative(it.scheduled_at) }}</span>
+                        </p>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium shrink-0"><i [class]="stepTypeIcon(it.step_type)"></i>{{ it.step_name }}</span>
+                </div>
+
+                <!-- Who -->
+                <div class="min-w-0">
+                    <p class="m-0 font-semibold break-words">{{ it.candidate_name }}</p>
+                    @if (it.job_circular_code) {
+                    <p class="m-0 mt-1 text-sm text-muted-color break-words">{{ it.job_circular_title }} <span class="font-mono text-xs">· {{ it.job_circular_code }}</span></p>
+                    }
+                </div>
+
+                <!-- Where / who interviews -->
+                @if (it.venue || it.interviewer) {
+                <div class="flex flex-col gap-1 text-sm">
+                    @if (it.venue) {
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="pi pi-map-marker text-muted-color"></i>
+                        @if (isLink(it.venue)) {
+                        <a [href]="it.venue" target="_blank" rel="noopener" class="text-primary hover:underline truncate">Open meeting link</a>
+                        <p-button icon="pi pi-copy" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Copy link" (onClick)="copy(it.venue, 'Link')"></p-button>
+                        } @else {
+                        <span class="break-words">{{ it.venue }}</span>
+                        }
+                    </div>
+                    } @if (it.interviewer) {
+                    <div class="flex items-center gap-2"><i class="pi pi-user text-muted-color"></i><span class="break-words">{{ it.interviewer }}</span></div>
+                    }
+                </div>
+                }
+
+                <!-- Actions -->
+                <div class="flex flex-wrap items-center gap-2 mt-auto pt-3 border-t border-surface-200 dark:border-surface-700">
+                    <p-button label="Record result" icon="pi pi-check-square" size="small" (onClick)="open(it)"></p-button>
+                    <span class="flex items-center ml-auto">
+                        @if (it.candidate_phone) {
+                        <a [href]="'tel:' + it.candidate_phone"><p-button icon="pi pi-phone" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Call candidate"></p-button></a>
+                        @if (whatsappLink(it.candidate_phone); as wa) {
+                        <a [href]="wa" target="_blank" rel="noopener"><p-button icon="pi pi-whatsapp" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="WhatsApp candidate"></p-button></a>
+                        } }
+                        <p-button icon="pi pi-arrow-right" [text]="true" [rounded]="true" size="small" severity="secondary" ariaLabel="Open candidate" (onClick)="open(it)"></p-button>
+                    </span>
+                </div>
+            </article>
+            }
+        </div>
+    </section>
+    } }
+</div>

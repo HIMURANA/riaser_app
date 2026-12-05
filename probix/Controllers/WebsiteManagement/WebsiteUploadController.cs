@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     [Route("api/website-upload")]
     [ApiController]
     [Authorize]
+    [RequirePermission(AccessKeys.WebsiteUpload, EPermissionType.Write)]
     public class WebsiteUploadController : ControllerBase
     {
         private readonly IWebHostEnvironment _environment;

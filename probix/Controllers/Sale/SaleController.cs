@@ -7,6 +7,7 @@ using ProBix.Entity.Sale;
 using ProBix.Model.Sale;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers.Sale
@@ -38,23 +39,7 @@ namespace ProBix.Controllers.Sale
 
         /// Same rationale as CommissionRuleController.IsCallerAuthorized — sale entry is an
         /// accounts/finance function, not pinned to a single fixed DepartmentId.
-        private async Task<bool> IsCallerAuthorized()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerAuthorized() => this.HasPermissionAsync(AccessKeys.SaleManage); // Access Rules key, managed in Role Permission
 
         private int? CallerId()
         {
@@ -63,6 +48,7 @@ namespace ProBix.Controllers.Sale
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetSales([FromQuery] int? month, [FromQuery] int? year, [FromQuery] int? productId, [FromQuery] ESaleStatus? status, [FromQuery] int? branchId)
         {
             try
@@ -107,6 +93,7 @@ namespace ProBix.Controllers.Sale
         }
 
         [HttpGet("{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetSale(int id)
         {
             try
@@ -152,6 +139,7 @@ namespace ProBix.Controllers.Sale
         }
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Create([FromBody] SaleRequest request)
         {
             try
@@ -198,6 +186,7 @@ namespace ProBix.Controllers.Sale
         }
 
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] SaleRequest request)
         {
             try
@@ -250,6 +239,7 @@ namespace ProBix.Controllers.Sale
         }
 
         [HttpPost("{id}/confirm")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Confirm(int id)
         {
             try
@@ -274,6 +264,7 @@ namespace ProBix.Controllers.Sale
         }
 
         [HttpDelete("{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try

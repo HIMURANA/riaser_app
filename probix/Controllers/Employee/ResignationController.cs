@@ -8,6 +8,7 @@ using ProBix.Entity.Notification;
 using ProBix.Model.Employee;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers.Employee
@@ -40,26 +41,11 @@ namespace ProBix.Controllers.Employee
             _waNotificationService = waNotificationService;
         }
 
-        private async Task<bool> IsCallerHrOrAdmin()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.DepartmentId == 6 && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerHrOrAdmin() => this.HasPermissionAsync(AccessKeys.HrResignationManage); // Access Rules key, managed in Role Permission
 
         // GET /api/Resignation?userId= — an employee's own resignation history (self, or HR viewing anyone).
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetForUser([FromQuery] int userId)
         {
             try
@@ -86,6 +72,7 @@ namespace ProBix.Controllers.Employee
 
         // GET /api/Resignation/All?status= — HR's review queue, mirroring the Leave dashboard widget.
         [HttpGet("All")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAll([FromQuery] EResignationStatus? status)
         {
             try
@@ -107,6 +94,7 @@ namespace ProBix.Controllers.Employee
 
         // PUT /api/Resignation — an employee applies for resignation (self, or HR filing on their behalf).
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Apply([FromBody] ResignationApplyRequest request)
         {
             try
@@ -159,6 +147,7 @@ namespace ProBix.Controllers.Employee
 
         // DELETE /api/Resignation/{id} — withdraw a still-pending request (self, or HR).
         [HttpDelete("{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Cancel(int id)
         {
             try
@@ -190,6 +179,7 @@ namespace ProBix.Controllers.Employee
         // PUT /api/Resignation/{id}/approve — HR approval. This is what actually locks in the employee's
         // LastWorkingDate, which Payroll relies on to keep paying them through their final month.
         [HttpPut("{id}/approve")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Approve(int id, [FromBody] ResignationActionRequest request)
         {
             try
@@ -234,6 +224,7 @@ namespace ProBix.Controllers.Employee
 
         // PUT /api/Resignation/{id}/reject — HR rejection. Does not touch LastWorkingDate.
         [HttpPut("{id}/reject")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Reject(int id, [FromBody] ResignationActionRequest request)
         {
             try

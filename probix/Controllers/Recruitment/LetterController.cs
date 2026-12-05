@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Recruitment;
 using ProBix.Model.Recruitment;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 using System.Security.Claims;
 
@@ -126,6 +127,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Candidates who passed every step and don't have an active offer yet — the "ready for offer" list.
         [HttpGet("ready")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Ready()
         {
             try
@@ -165,6 +167,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAll([FromQuery(Name = "candidate_id")] int? candidateId)
         {
             try
@@ -184,6 +187,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetById(int id)
         {
             try
@@ -201,6 +205,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// The letter as a PDF (inline), for preview and download. Works for drafts too.
         [HttpGet("{id:int}/pdf")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Pdf(int id)
         {
             try
@@ -218,6 +223,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Default wording for the given details (the form calls this to fill / refresh the text box).
         [HttpPost("render")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Render([FromBody] LetterRequest request)
         {
             try
@@ -238,6 +244,7 @@ namespace ProBix.Controllers.Recruitment
         // ── Writing ──────────────────────────────────────────────────────────
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Add([FromBody] LetterRequest request)
         {
             try
@@ -305,6 +312,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Only drafts can be edited; once a letter has been sent, withdraw it and issue a new one.
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] LetterRequest request)
         {
             try
@@ -339,6 +347,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpDelete("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -362,6 +371,7 @@ namespace ProBix.Controllers.Recruitment
         // ── Sending and responses ────────────────────────────────────────────
 
         [HttpPost("{id:int}/send")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Send(int id, [FromBody] LetterSendRequest request)
         {
             try
@@ -476,6 +486,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// HR records the candidate's answer (they replied, or returned the signed copy).
         [HttpPost("{id:int}/respond")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Respond(int id, [FromBody] LetterRespondRequest request)
         {
             try
@@ -505,6 +516,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Takes a sent or accepted letter back. The candidate's public link stops working immediately.
         [HttpPost("{id:int}/withdraw")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Withdraw(int id)
         {
             try

@@ -4,6 +4,7 @@ using ProBix.Entity.Auth;
 using ProBix.Entity.Media;
 using ProBix.Model.Media;
 using ProBix.Model.Media.Dto;
+using ProBix.Service.Access;
 using ProBix.Service.Media;
 
 namespace ProBix.Repository
@@ -31,7 +32,7 @@ namespace ProBix.Repository
         public async Task<List<MediaRequestListDto>> GetListAsync(UserRole userRole, MediaRequestListQuery q)
         {
             var userId = userRole.UserId;
-            var query = ScopeToProductRole(_db.MediaRequests.AsNoTracking(), userRole);
+            var query = await ScopeToProductRoleAsync(_db.MediaRequests.AsNoTracking(), userRole);
 
             var statuses = ParseStatuses(q.Statuses);
             if (statuses.Count > 0) query = query.Where(r => statuses.Contains(r.Status));
@@ -122,7 +123,7 @@ namespace ProBix.Repository
         /// may see, without an open request.
         public async Task<List<MediaPropertyOptionDto>> GetPropertyOptionsAsync(UserRole userRole, string? search)
         {
-            var products = ScopeProducts(_db.ProductBasicInfo.AsNoTracking(), userRole);
+            var products = await ScopeProductsAsync(_db.ProductBasicInfo.AsNoTracking(), userRole);
 
             var latestStatus = _db.ProductOnboardActivities
                 .GroupBy(a => a.ProductId)
@@ -398,38 +399,24 @@ namespace ProBix.Repository
 
         // ── Helpers ──────────────────────────────────────────────────────────────
 
-        /// Product-department roles see the same slice of requests as of properties (ProductRepository.GetProductBasicInfo):
-        /// data collectors their own, product advisors their properties or their own requests, managers their branch.
-        /// Everyone else (marketing, QC, designers, SEO, admins) sees all requests.
-        private static IQueryable<MediaRequest> ScopeToProductRole(IQueryable<MediaRequest> query, UserRole userRole)
+        /// Requests follow the same slice as properties (data scope of manage_product, see RowAccess.ApplyToProducts), plus the
+        /// requests the caller made themselves. Roles with scope All (marketing, QC, designers, SEO, admins) see all requests.
+        private async Task<IQueryable<MediaRequest>> ScopeToProductRoleAsync(IQueryable<MediaRequest> query, UserRole userRole)
         {
-            var role = userRole.Role;
-            if (role?.DepartmentId != 3) return query;
-
+            var access = await RowAccess.ForAsync(_db, userRole, AccessKeys.ManageProduct, AccessKeys.PoolDataCollector);
             var userId = userRole.UserId;
-            return role.AccessLevel switch
+            var branchId = access.BranchId;
+            return access.Scope switch
             {
-                1 => query.Where(r => r.Product!.DcId == userId || r.RequestedBy == userId),
-                2 => query.Where(r => r.Product!.ProductPersonId == userId || r.RequestedBy == userId),
-                3 => query.Where(r => r.Product!.BranchId == userRole.BranchId || r.RequestedBy == userId),
+                EDataScope.Own when access.InPool => query.Where(r => r.Product!.DcId == userId || r.RequestedBy == userId),
+                EDataScope.Own => query.Where(r => r.Product!.ProductPersonId == userId || r.RequestedBy == userId),
+                EDataScope.Branch => query.Where(r => r.Product!.BranchId == branchId || r.RequestedBy == userId),
                 _ => query,
             };
         }
 
-        private static IQueryable<Entity.Product.ProductBasicInfo> ScopeProducts(IQueryable<Entity.Product.ProductBasicInfo> query, UserRole userRole)
-        {
-            var role = userRole.Role;
-            if (role?.DepartmentId != 3) return query;
-
-            var userId = userRole.UserId;
-            return role.AccessLevel switch
-            {
-                1 => query.Where(p => p.DcId == userId),
-                2 => query.Where(p => p.ProductPersonId == userId),
-                3 => query.Where(p => p.BranchId == userRole.BranchId),
-                _ => query,
-            };
-        }
+        private async Task<IQueryable<Entity.Product.ProductBasicInfo>> ScopeProductsAsync(IQueryable<Entity.Product.ProductBasicInfo> query, UserRole userRole) =>
+            (await RowAccess.ForAsync(_db, userRole, AccessKeys.ManageProduct, AccessKeys.PoolDataCollector)).ApplyToProducts(query);
 
         private static IQueryable<T> ProjectList<T>(IQueryable<MediaRequest> query) where T : MediaRequestListDto, new()
         {

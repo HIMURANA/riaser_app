@@ -11,12 +11,12 @@ namespace ProBix.Entity.Auth
     public class User : BaseEntity
     {
         [Required]
-        [Column("name", TypeName = "nvarchar(500)")]
+        [Column("name")]
         [MaxLength(500)]
         public string? Name { get; set; }
 
         [Required]
-        [Column("phone", TypeName = "varchar(100)")]
+        [Column("phone")]
         [MaxLength(100)]
         public string? Phone { get; set; }
 
@@ -28,7 +28,7 @@ namespace ProBix.Entity.Auth
         public string? ImgUrl { get; set; }
 
         [Required]
-        [Column("email", TypeName = "varchar(100)")]
+        [Column("email")]
         [MaxLength(100)]
         public string? Email { get; set; }
 

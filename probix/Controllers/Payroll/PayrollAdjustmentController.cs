@@ -8,6 +8,9 @@ using ProBix.Model.Payroll;
 using ProBix.Repository;
 using System.Security.Claims;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.Payroll
 {
     [Authorize]
@@ -32,25 +35,10 @@ namespace ProBix.Controllers.Payroll
             _roleRepository = roleRepository;
         }
 
-        private async Task<bool> IsCallerHrOrAdmin()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.DepartmentId == 6 && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerHrOrAdmin() => this.HasPermissionAsync(AccessKeys.HrPayrollManage); // Access Rules key, managed in Role Permission
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAdjustments([FromQuery] int? userId, [FromQuery] int? month, [FromQuery] int? year, [FromQuery] EAdjustmentStatus? status)
         {
             try
@@ -74,6 +62,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Create([FromBody] PayrollAdjustmentRequest request)
         {
             try
@@ -109,6 +98,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] PayrollAdjustmentRequest request)
         {
             try
@@ -138,6 +128,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpDelete("{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try

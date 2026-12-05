@@ -18,7 +18,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, debounceTime } from 'rxjs';
 
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { BdtAmountPipe } from '@/shared/pipes/bdt-amount.pipe';
 import { MenuStore } from '@/store/user/menu.store';
 import { UsersStore } from '@/store/user/users.store';
@@ -79,7 +79,7 @@ export class SubmissionList implements OnInit, OnDestroy {
     /** Active employees who can take a submission: the data-collection team first, otherwise everyone active. */
     agentOptions = computed(() => {
         const users = this.usersStore.users().filter((u) => u.user?.isActive !== false);
-        const team = users.filter((u) => u.roles?.some((r) => r.role?.departmentId === 3));
+        const team = users.filter((u) => u.roles?.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolProductTeam)));
         return (team.length ? team : users).map((u) => ({ id: u.user.id as number, label: u.user.name as string })).sort((a, b) => a.label.localeCompare(b.label));
     });
     agentFilterOptions = computed(() => [{ id: UNASSIGNED, label: 'Unassigned' }, ...this.agentOptions()]);

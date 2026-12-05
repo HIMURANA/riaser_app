@@ -11,10 +11,14 @@ using ProBix.Model.Master;
 using ProBix.Repository;
 using System.Security.Claims;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.Master
 {
     [Route("api/[controller]")]
     [ApiController]
+    [SelfService("lookup list for pickers; add / edit / delete need the master data permission on each action")]
     public class AreaController : ControllerBase
     {
         private readonly IMapper _mapper;
@@ -73,6 +77,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpPut()]
+
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Write)]
         [Authorize]
         public async Task<IActionResult> AddArea([FromBody] AreaRequest areaRequest)
         {
@@ -113,6 +119,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpPatch()]
+
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Write)]
         [Authorize]
         public async Task<IActionResult> UpdateArea([FromBody] AreaUpdateRequest areaUpdateRequest)
         {
@@ -157,6 +165,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpDelete("{id}")]
+
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Delete)]
         [Authorize]
         public async Task<IActionResult> DeleteArea(int id)
         {

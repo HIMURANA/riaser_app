@@ -9,6 +9,7 @@ using ProBix.Entity.Notification;
 using ProBix.Model.Notice;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers
@@ -52,25 +53,10 @@ namespace ProBix.Controllers
             }
         }
 
-        private async Task<bool> IsCallerHrOrAdmin()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.DepartmentId == 6 && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerHrOrAdmin() => this.HasPermissionAsync(AccessKeys.HrNoticeManage); // Access Rules key, managed in Role Permission
 
         [HttpGet("active")]
+        [SelfService("notices are addressed to every employee")]
         public async Task<IActionResult> GetActiveNotices()
         {
             try
@@ -118,6 +104,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("all")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAllNotices()
         {
             try
@@ -162,6 +149,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("{id}")]
+        [SelfService("notices are addressed to every employee")]
         public async Task<IActionResult> GetNoticeById(int id)
         {
             try
@@ -207,6 +195,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("create")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> CreateNotice([FromBody] NoticeCreateRequest request)
         {
             try
@@ -259,6 +248,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPut("update/{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> UpdateNotice(int id, [FromBody] NoticeCreateRequest request)
         {
             try
@@ -299,6 +289,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPut("toggle-status/{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> ToggleStatus(int id)
         {
             try
@@ -337,6 +328,7 @@ namespace ProBix.Controllers
         }
 
         [HttpDelete("delete/{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> DeleteNotice(int id)
         {
             try
@@ -373,6 +365,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("upload-attachment")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> UploadAttachment(IFormFile file)
         {
             try

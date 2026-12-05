@@ -14,6 +14,7 @@ namespace ProBix.Controllers
     /// </summary>
     [Route("api/public/documents")]
     [ApiController]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous] // public by design: called by an external service (signature/token checked inside), not by a logged-in user
     public class PublicDocumentController : ControllerBase
     {
         private readonly ISignedLinkService _signedLinkService;

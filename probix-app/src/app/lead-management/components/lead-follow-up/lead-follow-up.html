@@ -71,7 +71,9 @@
                 }
 
                 @if (canWork() && !lead.isReadOnly) {
+                @if (isSellerRole() || menuStore.canMoveLead(10)) {
                 <p-button icon="pi pi-trash" size="small" severity="warn" [text]="true" [rounded]="true" [pTooltip]="isSellerRole() ? 'Request junk' : 'Move to junk'" (onClick)="askJunk(lead)" />
+                }
                 @if (canMoveForward(lead)) {
                 <p-button icon="pi pi-arrow-right" [label]="nextStepLabel(lead)" size="small" severity="success" (onClick)="nextStep(lead)" />
                 } }

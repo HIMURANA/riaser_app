@@ -109,6 +109,19 @@ namespace ProBix.Data
 
             // Automatically apply all IEntityTypeConfiguration classes
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+            // PostgreSQL compares text case-sensitively; the old SQL Server database used a case-insensitive
+            // collation, and searches, email/phone matching and unique indexes rely on that. Every string column
+            // is therefore stored as citext (case-insensitive text). This runs last so it overrides any
+            // column type set by attributes or configuration classes.
+            modelBuilder.HasPostgresExtension("citext");
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetProperties().Where(p => p.ClrType == typeof(string)))
+                {
+                    property.SetColumnType("citext");
+                }
+            }
         }
 
         public DbSet<Department> Departments { get; set; }

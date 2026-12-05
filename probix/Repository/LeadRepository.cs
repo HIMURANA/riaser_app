@@ -5,6 +5,7 @@ using ProBix.Entity.Lead;
 using ProBix.Entity.Product;
 using ProBix.Model.Lead.Dto;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Repository
 {
@@ -29,12 +30,17 @@ namespace ProBix.Repository
         {
             var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var me = userRole.UserId;
-            var isSeller = userRole.Role.AccessLevel == 1 && userRole.Role.DepartmentId == 2;
-            var isCareExec = userRole.Role.AccessLevel == 1 && userRole.Role.DepartmentId == 4;
+            // Visibility comes from the role's permissions: data scope of Lead Manage, and for "own" whether the role is in the
+            // sales advisor pool (own = assigned panel) or not (own = leads they entered).
+            var access = await RowAccess.ForAsync(_context, userRole, AccessKeys.LeadManage, AccessKeys.PoolSalesAdvisor);
+            var isSeller = access.IsOwn && access.InPool;
+            var isCareExec = access.IsOwn && !access.InPool;
+            var branchUsers = access.IsBranch ? access.BranchUsers(_context) : null;
             const int missed = (int)ELeadFollowUpSlaStatus.Missed;
 
             // Filters that only need the lead itself go before the projection, so EF keeps the SQL simple.
             var leads = _context.Leads.AsNoTracking();
+            leads = access.ApplyPurposeToLeads(leads); // business lines (purpose_sell / rent / land)
 
             // Customer care / marketing executives see the leads they entered, in every state.
             if (isCareExec) leads = leads.Where(l => l.CreatedBy == me);
@@ -76,6 +82,10 @@ namespace ProBix.Repository
             // lead is never lost from their list), leads transferred away (read-only), and unassigned leads.
             if (isSeller)
                 baseQuery = baseQuery.Where(x => x.Assign == null || x.Assign.AssignTo == me || x.EverMine);
+
+            // Branch scope: leads entered by, or currently assigned to, someone holding a role in the caller's branch.
+            if (branchUsers != null)
+                baseQuery = baseQuery.Where(x => branchUsers.Contains(x.Lead.CreatedBy) || (x.Assign != null && x.Assign.AssignTo != null && branchUsers.Contains(x.Assign.AssignTo.Value)));
 
             if (int.TryParse(seller, out var sellerId))
                 baseQuery = baseQuery.Where(x => x.Assign != null && x.Assign.AssignTo == sellerId);
@@ -392,6 +402,28 @@ namespace ProBix.Repository
                 Missed = all.Count(l => l.LeadAssign != null && InPipeline(l, 7) && l.MissedKind > 0),
                 All = all.Count,
             };
+        }
+
+        /// Same visibility rules as <see cref="GetLead"/> (data scope, sales advisor panel, business lines), for one lead.
+        public async Task<bool> CanSeeLeadAsync(UserRole userRole, int leadId)
+        {
+            var access = await RowAccess.ForAsync(_context, userRole, AccessKeys.LeadManage, AccessKeys.PoolSalesAdvisor);
+            var me = userRole.UserId;
+            var q = access.ApplyPurposeToLeads(_context.Leads.AsNoTracking().Where(l => l.Id == leadId));
+
+            if (access.IsOwn && !access.InPool)
+                q = q.Where(l => l.CreatedBy == me); // customer care: leads they entered
+            else if (access.IsOwn)                    // sales advisor: unassigned leads and leads ever assigned to them
+                q = q.Where(l => !l.leadActivities.Any(a => a.AssignTo != null && (a.Status == LeadActivityStatus.Assign || a.Status == LeadActivityStatus.Transfer))
+                                 || l.leadActivities.Any(a => a.AssignTo == me && (a.Status == LeadActivityStatus.Assign || a.Status == LeadActivityStatus.Transfer)));
+            else if (access.IsBranch)
+            {
+                var branchUsers = access.BranchUsers(_context);
+                q = q.Where(l => branchUsers.Contains(l.CreatedBy)
+                                 || l.leadActivities.Any(a => a.AssignTo != null && branchUsers.Contains(a.AssignTo.Value)
+                                                              && (a.Status == LeadActivityStatus.Assign || a.Status == LeadActivityStatus.Transfer)));
+            }
+            return await q.AnyAsync();
         }
 
         public async Task<string?> GetReadOnlyReasonAsync(int leadId, int userId)

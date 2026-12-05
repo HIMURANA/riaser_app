@@ -7,12 +7,12 @@
         <h2 class="m-0 text-2xl font-semibold">Role Permission</h2>
         <p class="mb-0 mt-1 text-muted-color">
             Choose a role, then tick what it can do on each screen. <b>See</b> shows the screen in the menu. <b>Add / edit</b> allows the New and Edit buttons. <b>Delete</b> allows the delete icon. <b>Print / export</b> allows printing and downloads. A tick on a group or folder line sets
-            everything inside it. People get the new access the next time they sign in.
+            everything inside it. Server checks change at once; the menu and buttons update when the person next opens or reloads the app.
         </p>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center gap-3">
-        <p-select class="w-full sm:w-80" [options]="roles" optionLabel="name" optionValue="id" [(ngModel)]="roleId" (onChange)="onRole()" [filter]="true" filterPlaceholder="Search roles" placeholder="Choose a role" appendTo="body" />
+        <p-select class="w-full sm:w-80" [options]="roles" optionLabel="name" optionValue="id" [ngModel]="pickerId" (ngModelChange)="onRole($event)" [filter]="true" filterPlaceholder="Search roles" placeholder="Choose a role" appendTo="body" />
         @if (roleId) {
         <p-iconfield class="w-full sm:w-72">
             <p-inputicon styleClass="pi pi-search" />
@@ -27,16 +27,17 @@
     <p class="text-muted-color">Choose a role to see and change its access.</p>
     } @else {
     <!-- column titles (tablet and up) -->
-    <div class="sticky top-0 z-10 hidden grid-cols-[1fr_repeat(4,6.5rem)] items-end gap-2 border-b border-surface bg-surface-0 px-2 py-2 text-sm font-semibold dark:bg-surface-900 md:grid">
+    <div class="sticky top-0 z-10 hidden grid-cols-[1fr_repeat(4,6.5rem)_7.5rem] items-end gap-2 border-b border-surface bg-surface-0 px-2 py-2 text-sm font-semibold dark:bg-surface-900 md:grid">
         <span>Screen</span>
         @for (f of flags; track f.key) {
         <span class="text-center" [title]="f.help">{{ f.label }}</span>
         }
+        <span class="text-center" title="Which records the role sees: only their own, their branch's, or all. Shown only on screens that support it; for Lead and Property lists it applies even without See.">Rows</span>
     </div>
 
     <div class="divide-y divide-surface">
         @for (l of shown; track l.kind + l.id) {
-        <div class="grid grid-cols-1 items-center gap-2 px-2 py-2 md:grid-cols-[1fr_repeat(4,6.5rem)]" [class.bg-surface-100]="l.kind === 'group'" [class.font-semibold]="l.kind !== 'screen'">
+        <div class="grid grid-cols-1 items-center gap-2 px-2 py-2 md:grid-cols-[1fr_repeat(4,6.5rem)_7.5rem]" [class.bg-surface-100]="l.kind === 'group'" [class.font-semibold]="l.kind !== 'screen'">
             <div class="min-w-0" [style.padding-left.rem]="l.depth * 1.25">
                 <div class="flex items-center gap-2">
                     @if (l.kind === 'group') {
@@ -56,6 +57,11 @@
                 <span class="text-sm font-normal md:hidden">{{ f.label }}</span>
             </label>
             }
+            <div class="font-normal">
+                @if (l.kind === 'screen' && l.scoped && scope.has(l.id)) {
+                <p-select class="w-full" size="small" [options]="scopes" optionLabel="label" optionValue="value" [ngModel]="scope.get(l.id)" (ngModelChange)="scope.set(l.id, $event)" [disabled]="!canWrite" appendTo="body" />
+                }
+            </div>
         </div>
         } @empty {
         <p class="p-4 text-center text-muted-color">No screens match.</p>

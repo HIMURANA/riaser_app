@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Recruitment;
 using ProBix.Model.Recruitment;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers.Recruitment
 {
@@ -43,6 +44,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetByCircular([FromQuery(Name = "job_circular_id")] int jobCircularId)
         {
             try
@@ -75,6 +77,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Add([FromBody] HiringStepRequest request)
         {
             try
@@ -104,6 +107,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] HiringStepRequest request)
         {
             try
@@ -128,6 +132,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPost("reorder")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Reorder([FromBody] ReorderStepsRequest request)
         {
             try
@@ -151,6 +156,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpDelete("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try

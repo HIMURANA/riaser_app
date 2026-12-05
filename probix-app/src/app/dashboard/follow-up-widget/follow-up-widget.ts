@@ -29,7 +29,7 @@ import { Steps } from '@/product/models/product.model';
 import { MessageService } from 'primeng/api';
 import { UserRoleStore } from '@/store/user/user-role.store';
 import { MenuStore } from '@/store/user/menu.store';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { TooltipModule } from 'primeng/tooltip';
 import { TimelineModule } from 'primeng/timeline';
 import { TagModule } from 'primeng/tag';
@@ -138,9 +138,8 @@ export class FollowUpWidget implements OnInit, OnDestroy {
 
     /** True when the current user can see all sellers (supervisor / manager). */
     isSupervisor = computed(() => {
-        const roles = this.userRoleStore.roles();
-        // Seller is Dept 2, AccessLevel 1. Everyone else is a supervisor for this purpose.
-        return !roles?.some((r: any) => r?.role?.accessLevel === 1 && r?.role?.departmentId === DepartmentEnum.Sales);
+        // Sales advisors (pool_sales_advisor in Role Permission > Access Rules) see their own; everyone else is a supervisor here.
+        return !this.menuStore.inPool(AccessKeyEnum.PoolSalesAdvisor);
     });
 
     /** Same rule as the lead list: only people allowed to follow up may see a client's phone number. */
@@ -154,8 +153,8 @@ export class FollowUpWidget implements OnInit, OnDestroy {
 
     /** Product follow-ups: the property team's own staff only see what they created; everyone else sees all. */
     seesAllProducts = computed(() => {
-        const roles = this.userRoleStore.roles();
-        return !roles?.some((r: any) => r?.role?.departmentId === DepartmentEnum.Product && (r?.role?.accessLevel ?? 9) <= 2);
+        // Roles limited to their own properties (data scope of manage_product) only see their own follow-ups.
+        return this.menuStore.dataScope(ContentKeyEnum.MangeProduct, false) !== 'own';
     });
 
     /** The branch filter is only for people who see every follow-up of this kind. */
@@ -166,15 +165,15 @@ export class FollowUpWidget implements OnInit, OnDestroy {
     sellerOptions = computed(() =>
         this.usersStore
             .users()
-            .filter((u: any) => u.user?.isActive !== false && u.roles?.some((r: any) => r?.role?.departmentId === DepartmentEnum.Sales && r?.role?.accessLevel === 1))
+            .filter((u: any) => u.user?.isActive !== false && u.roles?.some((r: any) => this.menuStore.roleInPool(r?.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u: any) => ({ label: u.user.name, value: u.user.id }))
     );
 
-    /** Product persons only (Product dept, access level 2 — same rule as the DC form); data collectors (level 1) are not listed. */
+    /** Product persons only (pool_product_advisor — same rule as the DC form); data collectors are not listed. */
     productPersonOptions = computed(() =>
         this.usersStore
             .users()
-            .filter((u: any) => u.user?.isActive !== false && u.roles?.some((r: any) => r?.role?.departmentId === DepartmentEnum.Product && r?.role?.accessLevel === 2))
+            .filter((u: any) => u.user?.isActive !== false && u.roles?.some((r: any) => this.menuStore.roleInPool(r?.roleId, AccessKeyEnum.PoolProductAdvisor)))
             .map((u: any) => ({ label: u.user.name, value: u.user.id }))
     );
 

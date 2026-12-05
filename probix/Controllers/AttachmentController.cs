@@ -1,4 +1,4 @@
-﻿using Azure.Core;
+﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -10,6 +10,9 @@ using ProBix.Model;
 using ProBix.Model.Product;
 using ProBix.Repository;
 using System.Security.Claims;
+
+using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace Probix.Controllers
 {
@@ -46,6 +49,7 @@ namespace Probix.Controllers
         }
 
         [HttpPost("fake-upload")]
+        [SelfService("generic file upload / download used by many forms")]
         public async Task<IActionResult> FakeUpload()
         {
             return Ok(new
@@ -58,6 +62,7 @@ namespace Probix.Controllers
 
         [HttpPost("upload")]
         [Authorize]
+        [SelfService("generic file upload / download used by many forms")]
         public async Task<IActionResult> UploadFile([FromForm] FileUploadRequest fileUploadRequest)
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -173,6 +178,7 @@ namespace Probix.Controllers
 
         [HttpPost("upload/ImageVideo")]
         [Authorize]
+        [SelfService("generic file upload / download used by many forms")]
         public async Task<IActionResult> UploadImageVideo([FromForm] ImageVideoUploadRequest request)
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -347,6 +353,7 @@ namespace Probix.Controllers
 
         [HttpGet("Download/{fileName}")]
         [Authorize]
+        [SelfService("generic file upload / download used by many forms")]
         public IActionResult DownloadFile(string fileName)
         {
 
@@ -381,6 +388,7 @@ namespace Probix.Controllers
 
         [HttpDelete("Delete/{fileName}")]
         [Authorize]
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Delete)] // was open to anyone; deleting files by name is an admin action
         public IActionResult DeleteFile(string fileName)
         {
             var BusinessId = User.Claims.FirstOrDefault(c => c.Type == "business_id")?.Value;

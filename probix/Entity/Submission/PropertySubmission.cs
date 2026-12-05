@@ -71,7 +71,7 @@ namespace ProBix.Entity.Submission
     public class PropertySubmission : BaseEntity
     {
         [Required]
-        [Column("code", TypeName = "varchar(32)")]
+        [Column("code")]
         [MaxLength(32)]
         public string Code { get; set; } = string.Empty;
 
@@ -85,7 +85,7 @@ namespace ProBix.Entity.Submission
         public virtual ProBix.Entity.Media.AdCampaign? AdCampaign { get; set; }
 
         /// Meta's leadgen id; unique so a re-delivered webhook never creates a second submission.
-        [Column("meta_leadgen_id", TypeName = "varchar(50)")]
+        [Column("meta_leadgen_id")]
         [MaxLength(50)]
         public string? MetaLeadgenId { get; set; }
 
@@ -101,31 +101,31 @@ namespace ProBix.Entity.Submission
 
         // ── Contact ─────────────────────────────────────────────────────────────
         [Required]
-        [Column("name", TypeName = "nvarchar(255)")]
+        [Column("name")]
         [MaxLength(255)]
         public string Name { get; set; } = string.Empty;
 
         /// Local format, e.g. 01712345678.
         [Required]
-        [Column("phone", TypeName = "varchar(20)")]
+        [Column("phone")]
         [MaxLength(20)]
         public string Phone { get; set; } = string.Empty;
 
         /// MSISDN form (8801712345678) used for duplicate detection.
-        [Column("phone_key", TypeName = "varchar(20)")]
+        [Column("phone_key")]
         [MaxLength(20)]
         public string? PhoneKey { get; set; }
 
-        [Column("whatsapp", TypeName = "varchar(20)")]
+        [Column("whatsapp")]
         [MaxLength(20)]
         public string? Whatsapp { get; set; }
 
-        [Column("email", TypeName = "varchar(255)")]
+        [Column("email")]
         [MaxLength(255)]
         public string? Email { get; set; }
 
         /// call | whatsapp | email
-        [Column("preferred_contact", TypeName = "varchar(16)")]
+        [Column("preferred_contact")]
         [MaxLength(16)]
         public string? PreferredContact { get; set; }
 
@@ -146,11 +146,11 @@ namespace ProBix.Entity.Submission
         public virtual Area? Area { get; set; }
 
         /// What the user typed when the area isn't in our master list ("Bashundhara R/A, Block D").
-        [Column("location_text", TypeName = "nvarchar(500)")]
+        [Column("location_text")]
         [MaxLength(500)]
         public string? LocationText { get; set; }
 
-        [Column("address", TypeName = "nvarchar(500)")]
+        [Column("address")]
         [MaxLength(500)]
         public string? Address { get; set; }
 
@@ -182,11 +182,11 @@ namespace ProBix.Entity.Submission
         [Column("balconies")]
         public int? Balconies { get; set; }
 
-        [Column("floor", TypeName = "nvarchar(50)")]
+        [Column("floor")]
         [MaxLength(50)]
         public string? Floor { get; set; }
 
-        [Column("facing", TypeName = "nvarchar(50)")]
+        [Column("facing")]
         [MaxLength(50)]
         public string? Facing { get; set; }
 
@@ -196,12 +196,12 @@ namespace ProBix.Entity.Submission
         [Column("ownership_type")]
         public OwnershipType? OwnershipType { get; set; }
 
-        [Column("description", TypeName = "nvarchar(max)")]
+        [Column("description")]
         [MaxLength(4000)]
         public string? Description { get; set; }
 
         /// JSON array of amenity keys (see AmenityCatalog).
-        [Column("amenities", TypeName = "nvarchar(max)")]
+        [Column("amenities")]
         public string? Amenities { get; set; }
 
         [Column("ai_assisted")]
@@ -245,18 +245,18 @@ namespace ProBix.Entity.Submission
         [Column("onboarding_assigned_by")]
         public int? OnboardingAssignedBy { get; set; }
 
-        [Column("onboarding_note", TypeName = "nvarchar(1000)")]
+        [Column("onboarding_note")]
         [MaxLength(1000)]
         public string? OnboardingNote { get; set; }
 
-        [Column("rejected_reason", TypeName = "nvarchar(500)")]
+        [Column("rejected_reason")]
         [MaxLength(500)]
         public string? RejectedReason { get; set; }
 
         [Column("is_possible_duplicate")]
         public bool IsPossibleDuplicate { get; set; }
 
-        [Column("duplicate_reason", TypeName = "nvarchar(500)")]
+        [Column("duplicate_reason")]
         [MaxLength(500)]
         public string? DuplicateReason { get; set; }
 
@@ -269,7 +269,7 @@ namespace ProBix.Entity.Submission
         public virtual ProductBasicInfo? ConvertedProduct { get; set; }
 
         /// SHA-256 of the client IP + salt: lets us spot abuse without storing the address.
-        [Column("client_hash", TypeName = "varchar(64)")]
+        [Column("client_hash")]
         [MaxLength(64)]
         public string? ClientHash { get; set; }
 
@@ -288,15 +288,15 @@ namespace ProBix.Entity.Submission
 
         /// GUID file name under private-storage/submissions — never served from the public /uploads folder.
         [Required]
-        [Column("file_name", TypeName = "varchar(100)")]
+        [Column("file_name")]
         [MaxLength(100)]
         public string FileName { get; set; } = string.Empty;
 
-        [Column("original_name", TypeName = "nvarchar(255)")]
+        [Column("original_name")]
         [MaxLength(255)]
         public string? OriginalName { get; set; }
 
-        [Column("content_type", TypeName = "varchar(50)")]
+        [Column("content_type")]
         [MaxLength(50)]
         public string? ContentType { get; set; }
 
@@ -325,7 +325,7 @@ namespace ProBix.Entity.Submission
         [Column("to_status")]
         public ESubmissionStatus? ToStatus { get; set; }
 
-        [Column("note", TypeName = "nvarchar(2000)")]
+        [Column("note")]
         [MaxLength(2000)]
         public string? Note { get; set; }
 

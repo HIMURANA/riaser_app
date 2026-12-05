@@ -69,7 +69,7 @@ namespace ProBix.Entity.Media
         [Column("cost_per_result")]
         public decimal? CostPerResult { get; set; }
 
-        [Column("raw_json", TypeName = "nvarchar(max)")]
+        [Column("raw_json")]
         public string? RawJson { get; set; }
     }
 }

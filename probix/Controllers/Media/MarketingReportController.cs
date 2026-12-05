@@ -8,6 +8,7 @@ using ProBix.Entity.Submission;
 using ProBix.Repository;
 using ProBix.Service;
 using ProBix.Service.Media;
+using ProBix.Service.Access;
 using System.Globalization;
 using System.Security.Claims;
 
@@ -25,7 +26,6 @@ namespace ProBix.Controllers.Media
     public class MarketingReportController : ControllerBase
     {
         public const string ContentKey = "marketing_report";
-        private const int MarketingDepartmentId = 4;
         private const int ManagerAccessLevel = 2;
         private const int MaxRangeDays = 93;
         private const int ExceptionLimit = 300;
@@ -69,6 +69,7 @@ namespace ProBix.Controllers.Media
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Get([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] int? userId)
         {
             if (!await _permissions.HasAsync(User, ContentKey, EPermissionType.Read))
@@ -92,7 +93,7 @@ namespace ProBix.Controllers.Media
 
             // ---- the team ----------------------------------------------------------------------
             var memberRows = await _db.UserRoles.AsNoTracking()
-                .Where(r => r.Role!.DepartmentId == MarketingDepartmentId && r.User!.IsActive != false && r.User.IsSuper != true)
+                .Where(r => RowAccess.RolesWith(_db, AccessKeys.PoolMarketing).Contains(r.RoleId) && r.User!.IsActive != false && r.User.IsSuper != true)
                 .Select(r => new { r.UserId, r.User!.Name, r.User.EmployeeId, r.User.ImgUrl, Role = r.Role!.Name, r.BranchId })
                 .ToListAsync();
             var team = memberRows.GroupBy(r => r.UserId).Select(g => g.First())

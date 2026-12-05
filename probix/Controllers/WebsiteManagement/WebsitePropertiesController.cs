@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Product;
 using ProBix.Entity.Website;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Listing;
 
 namespace ProBix.Controllers.WebsiteManagement
@@ -53,6 +54,7 @@ namespace ProBix.Controllers.WebsiteManagement
 
         /// GET api/website-properties?q=&state=all|published|hidden&page=1&page_size=20
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> List([FromQuery] string? q, [FromQuery] string? state, [FromQuery] int page = 1, [FromQuery] int page_size = 20)
         {
             if (!await _permissions.HasAsync(User, "onboarded_properties", EPermissionType.Read)) return StatusCode(403, new { success = false, message = "You don't have permission to view this." });
@@ -120,6 +122,7 @@ namespace ProBix.Controllers.WebsiteManagement
 
         /// GET api/website-properties/options?q= — the published properties as choices (for the Website Tags dropdown): PI code + short description.
         [HttpGet("options")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Options([FromQuery] string? q)
         {
             // the tag screen and this list share the "tags" permission: anyone who may see tags may pick a property
@@ -154,6 +157,7 @@ namespace ProBix.Controllers.WebsiteManagement
 
         /// PATCH api/website-properties/{id} — PI code, title, public description, published / hidden and tags of one onboarded property.
         [HttpPatch("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Save(int id, [FromBody] SaveRequest r)
         {
             if (!await _permissions.HasAsync(User, "onboarded_properties", EPermissionType.Write)) return StatusCode(403, new { success = false, message = "You don't have permission to do this." });

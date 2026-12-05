@@ -1,5 +1,4 @@
 using AutoMapper;
-using Azure.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -17,6 +16,7 @@ using ProBix.Model.Product;
 using ProBix.Model.Product.Dto;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System;
 using System.IO;
 using System.Linq;
@@ -26,6 +26,7 @@ namespace ProBix.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [RequirePermission(AccessKeys.LeadAccess, EPermissionType.Read)] // lead module; rows: data scope + business lines; steps: lead_stage_* keys
     public class LeadController : ControllerBase
     {
         private string[] allowedExtensions = new[] { ".jpg", ".png", ".jpeg", ".pdf", ".doc", ".docx" };
@@ -108,10 +109,7 @@ namespace ProBix.Controllers
                     });
 
                 if (usereRoleId == null || userId == null
-                    || (userRole?.Role?.DepartmentId != 4
-                    && userRole?.Role?.DepartmentId != 3
-                    && userRole?.Role?.DepartmentId != 2
-                    && userRole?.Role?.DepartmentId != 1))
+                    || !await this.HasPermissionAsync(AccessKeys.LeadAccess, EPermissionType.Read))
                 {
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }
@@ -172,6 +170,10 @@ namespace ProBix.Controllers
                 //    return Unauthorized(new { success = false, message = "Unauthorized User" });
                 //} 
 
+                if (!int.TryParse(leadId, out var detailLeadId)) return Ok(new { success = false, message = "Lead not found!" });
+                var denied = await LeadDeniedAsync(detailLeadId);
+                if (denied != null) return denied;
+
                 var leadDetails = await _customLeadRepository.GetLeadById(leadId.ToString());
                 var leadActivities = await _leadActivityRepository.FindAsync(x => x.LeadId.ToString() == leadId);
                 var schedules = await _leadFollowUpRepository.FindAsync(x => x.LeadId.ToString() == leadId);
@@ -216,13 +218,14 @@ namespace ProBix.Controllers
                     });
 
                 if (usereRoleId == null || userId == null
-                    || (userRole?.Role?.DepartmentId != 4
-                    && userRole?.Role?.DepartmentId != 3
-                    && userRole?.Role?.DepartmentId != 2
-                    && userRole?.Role?.DepartmentId != 1))
+                    || !await this.HasPermissionAsync(AccessKeys.LeadAccess, EPermissionType.Read))
                 {
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }
+
+                if (!int.TryParse(leadId, out var oneLeadId)) return Ok(new { success = false, message = "Lead not found!" });
+                var denied = await LeadDeniedAsync(oneLeadId);
+                if (denied != null) return denied;
 
                 var lead = await _customLeadRepository.GetLeadById(leadId);
 
@@ -251,6 +254,10 @@ namespace ProBix.Controllers
         {
             try
             {
+                // A role creates / moves leads only in its own business lines (purpose_sell / rent / land).
+                var purposeDenied = await PurposeDeniedAsync(leadRequest.ClientRequirement?.Purpose);
+                if (purposeDenied != null) return purposeDenied;
+
                 // 🔹 User context
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 var userRoleId = User.FindFirstValue("user_role_id");
@@ -331,7 +338,7 @@ namespace ProBix.Controllers
 
                     if (activityResponse == null) throw new Exception("Activity Add failed!");
 
-                    if (userRole?.Role?.DepartmentId == 2 && userRole.Role.AccessLevel == 1)
+                    if (await this.InPoolAsync(AccessKeys.PoolSalesAdvisor)) // sales advisors keep the lead they enter
                     {
                         var activity = new LeadActivity
                         {
@@ -389,9 +396,16 @@ namespace ProBix.Controllers
                 var blocked = await BlockIfReadOnlyAsync(leadUpdateRequest.Id);
                 if (blocked != null) return blocked;
 
+                // A role creates / moves leads only in its own business lines (purpose_sell / rent / land).
+                var purposeDenied = await PurposeDeniedAsync(leadUpdateRequest.ClientRequirement?.Purpose);
+                if (purposeDenied != null) return purposeDenied;
+
                 // KYC moves the lead to its next step, so the seller must plan the next follow-up with it.
                 if (isKyc == true)
                 {
+                    // KYC is a lead step too (Access Rules > "Lead step: move to KYC").
+                    if (!await this.HasPermissionAsync(AccessKeys.LeadStageKey(LeadActivityStatus.KYC)!, EPermissionType.Write))
+                        return this.Forbidden("Your role may not move a lead to KYC.");
                     var invalidNext = ValidateNextFollowUp(leadUpdateRequest.NextFollowUpType, leadUpdateRequest.NextFollowUpDate);
                     if (invalidNext != null) return invalidNext;
                 }
@@ -504,10 +518,18 @@ namespace ProBix.Controllers
 
         [HttpPut("assign")]
         [Authorize]
+        [RequirePermission(AccessKeys.LeadAccess, EPermissionType.Read), RequirePermission(AccessKeys.AssignLead, EPermissionType.Write)]
         public async Task<IActionResult> AssignLead([FromBody] LeadAssignRequest leadAssignRequest)
         {
             try
             {
+                // Only leads inside the caller's scope and business lines can be assigned.
+                foreach (var id in leadAssignRequest.LeadIds.Distinct())
+                {
+                    var denied = await LeadDeniedAsync(id);
+                    if (denied != null) return denied;
+                }
+
                 // 🔹 User context
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 var userRoleId = User.FindFirstValue("user_role_id");
@@ -531,6 +553,7 @@ namespace ProBix.Controllers
                         message = "User role not found"
                     });
                 }
+
 
                 if (!userRole.BranchId.HasValue)
                 {
@@ -628,10 +651,18 @@ namespace ProBix.Controllers
 
         [HttpPut("transfer")]
         [Authorize]
+        [RequirePermission(AccessKeys.LeadAccess, EPermissionType.Read), RequirePermission(AccessKeys.AssignLead, EPermissionType.Write)]
         public async Task<IActionResult> TransferLead([FromBody] LeadAssignRequest leadTransferRequest)
         {
             try
             {
+                // Only leads inside the caller's scope and business lines can be transferred.
+                foreach (var id in leadTransferRequest.LeadIds.Distinct())
+                {
+                    var denied = await LeadDeniedAsync(id);
+                    if (denied != null) return denied;
+                }
+
                 // 🔹 User context
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 var userRoleId = User.FindFirstValue("user_role_id");
@@ -655,6 +686,7 @@ namespace ProBix.Controllers
                         message = "User role not found"
                     });
                 }
+
 
                 if (!userRole.BranchId.HasValue)
                 {
@@ -827,12 +859,22 @@ namespace ProBix.Controllers
                     return Ok(new { success = false, message = "User role not found" });
 
                 // Sellers never junk a lead themselves: they send a junk request to the call center (api/lead/junk-requests).
-                bool isSeller = userRole.Role?.AccessLevel == 1 && userRole.Role?.DepartmentId == 2;
+                bool isSeller = await this.InPoolAsync(AccessKeys.PoolSalesAdvisor);
                 if (request.Status == LeadActivityStatus.Junk && isSeller)
                     return StatusCode(403, new { success = false, message = "Sales advisors cannot junk a lead. Send a junk request instead; the call center will approve it or reassign the lead." });
 
-                // Supervisors (AccessLevel > 1) can junk even a read-only lead.
-                bool isSupervisor = userRole.Role?.AccessLevel > 1;
+                // Step forward is permission-driven: each target stage has its own key (Access Rules > "Lead step: ...").
+                var stageKey = AccessKeys.LeadStageKey(request.Status)
+                    ?? (request.Status is LeadActivityStatus.Assign or LeadActivityStatus.Transfer ? AccessKeys.AssignLead : null);
+                if (stageKey == null)
+                    return Ok(new { success = false, message = "This status cannot be set here." });
+                if (!await this.HasPermissionAsync(stageKey, EPermissionType.Write))
+                    return this.Forbidden("Your role may not move a lead to this stage.");
+                var outside = await LeadDeniedAsync(request.LeadId);
+                if (outside != null) return outside;
+
+                // Supervisors (Access Rules > lead_supervise) can junk even a read-only lead.
+                bool isSupervisor = await this.HasPermissionAsync(AccessKeys.LeadSupervise, EPermissionType.Read);
                 if (request.Status == LeadActivityStatus.Junk && isSupervisor)
                 {
                     // Skip read-only check for supervisors junking a lead.
@@ -1139,7 +1181,7 @@ namespace ProBix.Controllers
         private async Task<bool> NeedsNextFollowUpAsync(LeadFollowUp followUp, string userRoleId)
         {
             var userRole = await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
-            if (userRole?.Role == null || userRole.Role.AccessLevel != 1 || userRole.Role.DepartmentId != 2) return false;
+            if (userRole?.Role == null || !await this.InPoolAsync(AccessKeys.PoolSalesAdvisor)) return false;
 
             if (await _context.LeadJunkRequests.AnyAsync(r => r.FollowUpId == followUp.Id)) return false;
 
@@ -1156,19 +1198,50 @@ namespace ProBix.Controllers
             return !othersOpen;
         }
 
+        /// 403 when the selected role does not hold the business line (purpose_*) of this purpose. Null = allowed or no purpose.
+        private async Task<IActionResult?> PurposeDeniedAsync(PurposeType? purpose)
+        {
+            if (purpose == null) return null;
+            var userRoleId = User.FindFirstValue("user_role_id");
+            var userRole = string.IsNullOrEmpty(userRoleId) ? null : await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
+            if (userRole == null) return Unauthorized(new { success = false, message = "Unauthorized User" });
+            var allowed = await RowAccess.PurposesAsync(_context, userRole);
+            return allowed == null || allowed.Contains(purpose.Value)
+                ? null
+                : this.Forbidden($"Your role does not work with {purpose.Value} leads.");
+        }
+
+        /// <summary>
+        /// 401 / 403 when the caller may not see this lead (data scope of lead_manage + business lines). Null = allowed.
+        /// Stops reading or changing a lead by guessing its id.
+        /// </summary>
+        private async Task<IActionResult?> LeadDeniedAsync(int leadId)
+        {
+            var userRoleId = User.FindFirstValue("user_role_id");
+            var userRole = string.IsNullOrEmpty(userRoleId) ? null : await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
+            if (userRole == null) return Unauthorized(new { success = false, message = "Unauthorized User" });
+            return await _customLeadRepository.CanSeeLeadAsync(userRole, leadId)
+                ? null
+                : this.Forbidden("This lead is outside your access (team scope or business line).");
+        }
+
         /// <summary>
         /// A sales advisor whose first follow-up deadline was missed, or whose lead was transferred away, may look at the lead
         /// but not schedule, follow up, edit or move it forward. Managers and Customer Care are never blocked here.
         /// </summary>
         private async Task<IActionResult?> BlockIfReadOnlyAsync(int leadId)
         {
+            // Every write on a lead goes through here: first the lead must be inside the caller's scope and business lines.
+            var denied = await LeadDeniedAsync(leadId);
+            if (denied != null) return denied;
+
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return null;
             var userRoleId = User.FindFirstValue("user_role_id");
             if (string.IsNullOrEmpty(userRoleId)) return null;
 
             var userRole = await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
-            // Only sellers (Dept 2, AccessLevel 1) are subject to read-only.
-            if (userRole?.Role == null || userRole.Role.AccessLevel != 1 || userRole.Role.DepartmentId != 2) return null;
+            // Only sales advisors (pool_sales_advisor) are subject to read-only.
+            if (userRole?.Role == null || !await this.InPoolAsync(AccessKeys.PoolSalesAdvisor)) return null;
 
             var reason = await _customLeadRepository.GetReadOnlyReasonAsync(leadId, userId);
             if (reason == null) return null;
@@ -1232,8 +1305,8 @@ namespace ProBix.Controllers
                 var userRole = await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
                 if (userRole == null) return (null, Ok(new { success = false, message = "Role not found" }));
 
-                var isSeller = userRole.Role?.AccessLevel == 1 && userRole.Role?.DepartmentId == 2;
-                var isSupervisor = !isSeller; // anyone whose AccessLevel > 1 or different dept sees all
+                var isSeller = await this.InPoolAsync(AccessKeys.PoolSalesAdvisor);
+                var isSupervisor = !isSeller; // everyone who is not a sales advisor sees all
                 var me = userRole.UserId;
                 var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -1265,6 +1338,12 @@ namespace ProBix.Controllers
                     .Include(f => f.Lead!.ClientInformation)
                     .Include(f => f.Lead!.leadActivities)
                     .Where(f => !f.IsCompleted);
+
+                // Business lines (purpose_*): only follow-ups of leads in the role's lines.
+                var panelLines = await this.BusinessLinesAsync(_context);
+                var panelAll = panelLines.All;
+                var panelList = panelLines.List;
+                fuQuery = fuQuery.Where(f => panelAll || panelList.Contains(f.Lead!.ClientRequirment!.Purpose));
 
                 // Sellers see only leads currently assigned to them, and not the call center's junk-review calls on them.
                 if (isSeller)

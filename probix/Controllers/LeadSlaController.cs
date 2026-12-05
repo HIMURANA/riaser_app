@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity.Lead;
+using ProBix.Entity.Auth;
 using ProBix.Repository;
+using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers
@@ -18,7 +21,6 @@ namespace ProBix.Controllers
     [Authorize]
     public class LeadSlaController : ControllerBase
     {
-        private const int QcSupervisorRoleId = 11;
 
         private readonly AppDbContext _db;
         private readonly IUserRepository _userRoleRepository;
@@ -31,6 +33,7 @@ namespace ProBix.Controllers
 
         /// <summary>Per-seller totals + average time to follow up (completed days only).</summary>
         [HttpGet("summary")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetSummary([FromQuery] int? branchId, [FromQuery] int? userId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
         {
             var scope = await ResolveScopeAsync(userId);
@@ -39,7 +42,7 @@ namespace ProBix.Controllers
             var rangeError = ValidateRange(fromDate, toDate);
             if (rangeError != null) return rangeError;
 
-            var query = Filter(scope.UserId, branchId, fromDate, toDate);
+            var query = Filter(scope.UserId, branchId, fromDate, toDate, await this.BusinessLinesAsync(_db));
 
             var rows = await query
                 .Where(s => s.Status != ELeadFollowUpSlaStatus.Superseded)
@@ -63,6 +66,7 @@ namespace ProBix.Controllers
 
         /// <summary>The missed-follow-up log (one row per lead that fell off a seller's panel).</summary>
         [HttpGet("missed")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetMissed([FromQuery] int? branchId, [FromQuery] int? userId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
         {
             var scope = await ResolveScopeAsync(userId);
@@ -71,7 +75,7 @@ namespace ProBix.Controllers
             var rangeError = ValidateRange(fromDate, toDate);
             if (rangeError != null) return rangeError;
 
-            var query = Filter(scope.UserId, branchId, fromDate, toDate);
+            var query = Filter(scope.UserId, branchId, fromDate, toDate, await this.BusinessLinesAsync(_db));
 
             var rows = await query
                 .Where(s => s.Status == ELeadFollowUpSlaStatus.Missed || s.Status == ELeadFollowUpSlaStatus.MissedHistorical)
@@ -109,9 +113,11 @@ namespace ProBix.Controllers
             return null;
         }
 
-        private IQueryable<LeadFollowUpSla> Filter(int? userId, int? branchId, DateTime? fromDate, DateTime? toDate)
+        private IQueryable<LeadFollowUpSla> Filter(int? userId, int? branchId, DateTime? fromDate, DateTime? toDate, BusinessLines lines)
         {
-            var query = _db.LeadFollowUpSla.AsNoTracking().AsQueryable();
+            var allLines = lines.All;
+            var lineList = lines.List;
+            var query = _db.LeadFollowUpSla.AsNoTracking().Where(s => allLines || lineList.Contains(s.Lead!.ClientRequirment!.Purpose));
 
             // Never include today or later, whatever range was asked for.
             var todayStart = new DateTimeOffset(DateTime.Today).ToUnixTimeMilliseconds();
@@ -151,21 +157,17 @@ namespace ProBix.Controllers
             if (role == null)
                 return (null, Ok(new { success = false, message = "User role not found" }));
 
-            var seesEveryone = role.AccessLevel >= 100
-                || (role.DepartmentId == 2 && role.AccessLevel >= 2)   // Sales Manager, Head of Sales
-                || role.Id == QcSupervisorRoleId;
-            if (seesEveryone) return (requestedUserId, null);
-
-            // Any other role can be granted the whole-team view through menu permissions.
-            var granted = await _db.MenuPermissions.AsNoTracking()
-                .AnyAsync(p => p.RoleId == role.Id && p.IsRead
-                    && (p.Menu!.ContentKey == "lead_follow_up_speed" || p.Menu.ContentKey == "lead_follow_up_sla"));
-            if (granted) return (requestedUserId, null);
-
-            if (role.DepartmentId == 2 && role.AccessLevel == 1)        // Sales Advisor: own numbers only
-                return (int.Parse(callerId), null);
-
-            return (null, StatusCode(403, new { success = false, message = "Not allowed" }));
+            // Data scope of "lead_follow_up_speed" / "lead_follow_up_sla" in the Role Permission screen (the wider of the two wins).
+            // These numbers are per person, so Branch counts as the whole team here, as before.
+            var speed = await this.DataScopeAsync(AccessKeys.LeadFollowUpSpeed);
+            var sla = await this.DataScopeAsync(AccessKeys.LeadFollowUpSla);
+            EDataScope? scope = speed == null ? sla : sla == null ? speed : (EDataScope)Math.Max((int)speed, (int)sla);
+            return scope switch
+            {
+                EDataScope.All or EDataScope.Branch => (requestedUserId, null),
+                EDataScope.Own => (int.Parse(callerId), null),
+                _ => (null, StatusCode(403, new { success = false, message = "Not allowed" }))
+            };
         }
     }
 }

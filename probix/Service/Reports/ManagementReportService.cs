@@ -7,6 +7,7 @@ using ProBix.Entity.Product;
 using ProBix.Entity.Sale;
 using ProBix.Entity.Submission;
 using ProBix.Entity.TimeClock;
+using ProBix.Service.Access;
 using System.Globalization;
 
 namespace ProBix.Service.Reports
@@ -25,8 +26,6 @@ namespace ProBix.Service.Reports
     public class ManagementReportService : IManagementReportService
     {
         private const int MaxRangeDays = 366;
-        private const int DeptSales = 2, DeptProduct = 3;
-        private const int RoleCustomerCare = 12, RoleQcSupervisor = 11;
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         private readonly AppDbContext _db;
@@ -93,6 +92,8 @@ namespace ProBix.Service.Reports
             public long FromMs, ToMs, PrevFromMs, PrevToMs, NowMs;
             public int? BranchId;
             public Dictionary<int, Emp> Emps = new();
+            // Role ids of the user pools the sections are built on (Access Rules in the Role Permission screen).
+            public HashSet<int> SalesRoles = new(), ProductRoles = new(), CareRoles = new();
             public Dictionary<int, string> Branches = new();
             public Dictionary<int, string> Depts = new();
             public bool IsSingleDay => From == To;
@@ -209,6 +210,12 @@ namespace ProBix.Service.Reports
                                   ur.UserId, ur.User.Name, Code = ur.User.EmployeeId, ur.BranchId, ur.RoleId,
                                   RoleName = ur.Role!.Name, Dept = ur.Role.DepartmentId, Level = ur.Role.AccessLevel, ur.User.JoiningDate
                               }).ToListAsync(ct);
+
+            async Task<HashSet<int>> PoolAsync(params string[] keys) =>
+                (await _db.MenuPermissions.AsNoTracking().Where(p => p.IsRead && keys.Contains(p.Menu!.ContentKey!)).Select(p => p.RoleId).ToListAsync(ct)).ToHashSet();
+            c.SalesRoles = await PoolAsync(AccessKeys.PoolSalesAdvisor);
+            c.ProductRoles = await PoolAsync(AccessKeys.PoolProductTeam);
+            c.CareRoles = await PoolAsync(AccessKeys.PoolCustomerCare, AccessKeys.PoolQcSupervisor);
 
             foreach (var g in rows.GroupBy(r => r.UserId))
             {
@@ -568,7 +575,7 @@ namespace ProBix.Service.Reports
                 Rows = branchRows.OrderByDescending(r => r.ach).Select(r => Row(c.BranchName(r.b), r.x.Count, N(r.x.Sum(s => offer.GetValueOrDefault(s.ProductId))), N(r.ach), N(r.x.Sum(s => s.Net)), r.target > 0 ? N(r.target) : "-", r.target > 0 ? Pct((double)r.ach, (double)r.target) : "-")).ToList()
             });
 
-            var sellers = c.Emps.Values.Where(e => e.Dept == DeptSales).Select(e => e.Id).Union(confirmed.Select(s => s.SalePersonId)).Distinct().ToList();
+            var sellers = c.Emps.Values.Where(e => c.SalesRoles.Contains(e.RoleId)).Select(e => e.Id).Union(confirmed.Select(s => s.SalePersonId)).Distinct().ToList();
             var advisorRows = sellers.Select(id =>
             {
                 var x = confirmed.Where(s => s.SalePersonId == id).ToList();
@@ -586,7 +593,7 @@ namespace ProBix.Service.Reports
 
             var best = advisorRows.Where(r => r.x.Count > 0).Take(3).ToList();
             if (best.Count > 0) sec.Highlights.Add("Top sellers by commission: " + string.Join(", ", best.Select(r => $"{c.EmpName(r.id)} ({r.x.Count} deals, {Money(r.comm)})")) + ".");
-            var idle = advisorRows.Count(r => r.x.Count == 0 && c.Emps.TryGetValue(r.id, out var e) && e.Dept == DeptSales && e.Level == 1);
+            var idle = advisorRows.Count(r => r.x.Count == 0 && c.Emps.TryGetValue(r.id, out var e) && c.SalesRoles.Contains(e.RoleId));
             if (idle > 0) sec.Highlights.Add($"{idle} sales advisor(s) closed no deal in this period.");
             return sec;
         }
@@ -872,7 +879,7 @@ namespace ProBix.Service.Reports
 
         private async Task<ReportSection> CollectorsAsync(Ctx c, CancellationToken ct)
         {
-            var team = c.Emps.Values.Where(e => e.Dept == DeptProduct).ToList();
+            var team = c.Emps.Values.Where(e => c.ProductRoles.Contains(e.RoleId)).ToList();
             var ids = team.Select(e => e.Id).ToList();
 
             var listings = (await _db.ProductBasicInfo.AsNoTracking().Where(p => p.CreatedAt >= c.FromMs && p.CreatedAt < c.ToMs && ids.Contains(p.CreatedBy))
@@ -920,7 +927,7 @@ namespace ProBix.Service.Reports
 
         private async Task<ReportSection> CustomerCareAsync(Ctx c, CancellationToken ct)
         {
-            var team = c.Emps.Values.Where(e => e.RoleId == RoleCustomerCare || e.RoleId == RoleQcSupervisor).ToList();
+            var team = c.Emps.Values.Where(e => c.CareRoles.Contains(e.RoleId)).ToList();
             var ids = team.Select(e => e.Id).ToList();
 
             var queries = await _db.AdQueries.AsNoTracking()

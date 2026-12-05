@@ -6,6 +6,7 @@ using ProBix.Entity.Auth;
 using ProBix.Model.TimeClock;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers
@@ -33,6 +34,7 @@ namespace ProBix.Controllers
         // agree with the single-employee page and payroll runs that share the same service.
         [HttpGet("monthly-summary")]
         [Authorize]
+        [RequirePermission("attendance_report", EPermissionType.Read)]
         public async Task<IActionResult> GetMonthlySummary([FromQuery] int month, [FromQuery] int year, [FromQuery] int? branchId, [FromQuery] int? departmentId, [FromQuery] int? userId)
         {
             try

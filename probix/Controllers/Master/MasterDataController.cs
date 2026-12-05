@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers.Master
@@ -27,6 +28,7 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpGet("init")]
+        [SelfService("lookup data and the caller's own (scoped) dashboard counts")]
         public async Task<IActionResult> GetInit()
         {
             try
@@ -42,6 +44,7 @@ namespace ProBix.Controllers.Master
 
         [HttpGet("dashboard")]
         [Authorize]
+        [SelfService("lookup data and the caller's own (scoped) dashboard counts")]
         public async Task<IActionResult> GetDashboardData()
         {
             try

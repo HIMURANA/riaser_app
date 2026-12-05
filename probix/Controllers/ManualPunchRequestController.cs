@@ -12,6 +12,9 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     public class PunchRequestDto
@@ -37,6 +40,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("my-pending")]
+        [SelfService("own manual punch requests")]
         public async Task<IActionResult> GetMyPending()
         {
             var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -54,6 +58,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("all-pending")]
+        [RequirePermission(AccessKeys.AttendanceSheet)]
         public async Task<IActionResult> GetAllPending()
         {
             await CancelExpiredRequestsAsync();
@@ -68,6 +73,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("request")]
+        [SelfService("own manual punch requests")]
         public async Task<IActionResult> CreateRequest([FromBody] PunchRequestDto dto)
         {
             var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -102,6 +108,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("{id}/approve")]
+        [RequirePermission(AccessKeys.AttendanceSheet)]
         public async Task<IActionResult> ApproveRequest(int id)
         {
             var approverIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -210,6 +217,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("{id}/reject")]
+        [RequirePermission(AccessKeys.AttendanceSheet)]
         public async Task<IActionResult> RejectRequest(int id)
         {
             var approverIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

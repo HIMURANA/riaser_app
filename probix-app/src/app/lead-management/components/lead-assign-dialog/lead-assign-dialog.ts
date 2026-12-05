@@ -1,3 +1,5 @@
+import { MenuStore } from '@/store/user/menu.store';
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { LeadService } from '@/lead-management/services/lead.service';
 import { DepartmentEnum } from '@/shared/constants/util.constant';
 import { MasterDataStore } from '@/store/master/master-data.store';
@@ -64,6 +66,7 @@ const COPY: Record<LeadHandOverMode, { title: string; verb: string; icon: string
     `
 })
 export class LeadAssignDialog {
+    private readonly menuStore = inject(MenuStore);
     private leadService = inject(LeadService);
     private messageService = inject(MessageService);
     private usersStore = inject(UsersStore);
@@ -89,7 +92,7 @@ export class LeadAssignDialog {
         const branch = this.branchId();
         return this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == DepartmentEnum.Sales && r.role.accessLevel == 1 && (branch == null || r.branchId == branch)))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor) && (branch == null || r.branchId == branch)))
             .map((u) => ({ label: u.user.name, value: u.user.id }));
     });
 

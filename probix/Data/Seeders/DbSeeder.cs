@@ -71,9 +71,6 @@ namespace ProBix.Data.Seeders
         {
             await using var tx = await _db.Database.BeginTransactionAsync();
 
-            await _db.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT dbo.menu_group ON"
-            );
 
             foreach (var group in SeedData.MenuGroups)
             {
@@ -84,9 +81,7 @@ namespace ProBix.Data.Seeders
 
             await _db.SaveChangesAsync();
 
-            await _db.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT dbo.menu_group OFF"
-            );
+            await _db.ResetIdentitySequenceAsync<ProBix.Entity.Auth.MenuGroup>();
 
             await tx.CommitAsync();
         }
@@ -95,9 +90,6 @@ namespace ProBix.Data.Seeders
         {
             await using var tx = await _db.Database.BeginTransactionAsync();
 
-            await _db.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT dbo.menus ON"
-            );
 
             foreach (var menu in SeedData.Menus)
             {
@@ -126,9 +118,7 @@ namespace ProBix.Data.Seeders
 
             await _db.SaveChangesAsync();
 
-            await _db.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT dbo.menus OFF"
-            );
+            await _db.ResetIdentitySequenceAsync<ProBix.Entity.Auth.Menu>();
 
             await tx.CommitAsync();
         }

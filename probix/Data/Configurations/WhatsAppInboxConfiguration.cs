@@ -10,7 +10,7 @@ namespace ProBix.Data.Configurations
         {
             builder.HasIndex(c => c.WaId).IsUnique();
             builder.HasIndex(c => c.LastMessageAt);
-            builder.HasIndex(c => c.VisitorTokenHash).IsUnique().HasFilter("[visitor_token_hash] IS NOT NULL");
+            builder.HasIndex(c => c.VisitorTokenHash).IsUnique().HasFilter("\"visitor_token_hash\" IS NOT NULL");
         }
     }
 
@@ -20,7 +20,7 @@ namespace ProBix.Data.Configurations
         {
             builder.HasOne(m => m.Conversation).WithMany(c => c.Messages).HasForeignKey(m => m.ConversationId).OnDelete(DeleteBehavior.Cascade);
             builder.HasIndex(m => new { m.ConversationId, m.SentAt });
-            builder.HasIndex(m => m.WaMessageId).IsUnique().HasFilter("[wa_message_id] IS NOT NULL");
+            builder.HasIndex(m => m.WaMessageId).IsUnique().HasFilter("\"wa_message_id\" IS NOT NULL");
         }
     }
 }

@@ -7,6 +7,9 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Service.Messaging;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     public record InboundWhatsAppRequest(string? WaId, string? Name, string? Text, string? MessageId, long? Timestamp);
@@ -20,6 +23,7 @@ namespace ProBix.Controllers
     /// </summary>
     [Route("api/whatsapp/inbox")]
     [ApiController]
+    [RequirePermission("whatsapp_inbox")]
     public class WhatsAppInboxController : ControllerBase
     {
         private readonly AppDbContext _db;

@@ -16,6 +16,8 @@ namespace ProBix.Repository
         /// (their first follow-up deadline passed and it is waiting to be reassigned). Null when they may work it.
         /// </summary>
         Task<string?> GetReadOnlyReasonAsync(int leadId, int userId);
+        /// <summary>The lead is inside the caller's data scope (lead_manage own / branch / all) and business lines (purpose_*).</summary>
+        Task<bool> CanSeeLeadAsync(UserRole userRole, int leadId);
         Task<LeadDto> GetLeadById(string leadId);
     }
 }

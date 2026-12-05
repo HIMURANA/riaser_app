@@ -28,7 +28,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ApiResponse } from '@/store/master/master.interface';
 import { MenuStore } from '@/store/user/menu.store';
 import { UsersStore } from '@/store/user/users.store';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { DepartmentEnum } from '@/shared/constants/util.constant';
 import {
     AdQueryActivityLabels, AdQueryDetail, AdQueryListItem, AdQueryPage, AdQueryRelated, AdQueryStage, AdQueryStageOptions, AdQueryStatus, AdQueryUserRef
@@ -202,7 +202,7 @@ export class AdQueryList implements OnInit, OnDestroy {
         });
     }
     salesPeople = computed(() => this.usersStore.users()
-        .filter(u => u.user?.isActive !== false && u.roles.some(r => r.role.departmentId == DepartmentEnum.Sales))
+        .filter(u => u.user?.isActive !== false && u.roles.some(r => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor)))
         .map(u => ({ id: u.user.id, name: u.user.name })));
 
     // Action form

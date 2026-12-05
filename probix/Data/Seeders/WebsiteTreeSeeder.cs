@@ -86,16 +86,15 @@ namespace ProBix.Data.Seeders
 
             await using var tx = await _db.Database.BeginTransactionAsync();
             await _db.Database.ExecuteSqlRawAsync(@"
-IF OBJECT_ID('bak4_menus_20261021') IS NULL SELECT * INTO bak4_menus_20261021 FROM menus;
-IF OBJECT_ID('bak4_menu_permission_20261021') IS NULL SELECT * INTO bak4_menu_permission_20261021 FROM menu_permission;
-IF OBJECT_ID('bak4_menu_group_20261021') IS NULL SELECT * INTO bak4_menu_group_20261021 FROM menu_group;");
+CREATE TABLE IF NOT EXISTS bak4_menus_20261021 AS SELECT * FROM menus;
+CREATE TABLE IF NOT EXISTS bak4_menu_permission_20261021 AS SELECT * FROM menu_permission;
+CREATE TABLE IF NOT EXISTS bak4_menu_group_20261021 AS SELECT * FROM menu_group;");
 
             // one group "Website"
             var group = await _db.MenuGroups.FirstAsync(g => g.ContentKey == "website_management");
             group.Name = "Website";
             group.Icon = "pi pi-globe";
 
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus ON");
             var menus = await _db.Menus.ToListAsync();
             var names = menus.Select(m => m.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var keys = menus.Select(m => m.ContentKey!).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -140,7 +139,7 @@ IF OBJECT_ID('bak4_menu_group_20261021') IS NULL SELECT * INTO bak4_menu_group_2
                 m.IsMenu = true;
             }
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus OFF");
+            await _db.ResetIdentitySequenceAsync<Menu>();
 
             // the dead Employee Management links; Role Permission opens the new screen
             foreach (var dead in menus.Where(m => m.Id is 121 or 122 or 123)) dead.IsMenu = false;

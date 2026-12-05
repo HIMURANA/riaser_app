@@ -1,3 +1,4 @@
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { FacingPicker } from '@/shared/components/facing-picker/facing-picker';
 import { CommonModule } from '@angular/common';
 import { Component, effect, inject, OnDestroy, OnInit } from '@angular/core';
@@ -108,7 +109,7 @@ export class AddEditPropertyBasic implements OnInit, OnDestroy {
     referrerType = ReferrerTypeOptions;
     constructionStatus = ConstructionStatusOptions;
     registrationStatus = RegistrationStatusOptions;
-    purposes = PurposeOptions;
+    purposes = PurposeOptions.filter((o) => this.menuStore.allowsPurpose(o.value)); // only the role's business lines
     numericOptions = NumericOptions;
     unitPerFloorOptions = Options;
     facingOptions = FacingOptions;
@@ -302,7 +303,7 @@ export class AddEditPropertyBasic implements OnInit, OnDestroy {
 
             if (users) {
                 this.productPersonOptions = users
-                    .filter((u) => u.roles.find((r) => r.role.accessLevel == 2 && r.branchId == this.userRoleStore.roles()[0].branchId && r.role.departmentId == this.userRoleStore.roles()[0].role.departmentId))
+                    .filter((u) => u.roles.find((r) => r.branchId == this.userRoleStore.roles()[0].branchId && this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolProductAdvisor)))
                     .map((u) => ({
                         label: u.user.name,
                         value: u.user.id.toString()
@@ -733,7 +734,7 @@ export class AddEditPropertyBasic implements OnInit, OnDestroy {
             referrerPhone: [null],
             sellerName: [null, [Validators.required, ...this.baseValidators]],
             sellerPhone: [null, [Validators.required]],
-            purpose: [PurposeEnum.Sell, [Validators.required, optionValidator(PurposeOptions)]],
+            purpose: [((this.menuStore.allowedPurposes()[0] as PurposeEnum | undefined) ?? PurposeEnum.Sell), [Validators.required, optionValidator(this.purposes)]],
             productType: ['1'],
             propertyTypeId: [null, [Validators.required]],
             cityId: [{ value: '1', disabled: true }, [Validators.required]],

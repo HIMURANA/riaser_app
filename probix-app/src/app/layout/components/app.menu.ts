@@ -59,11 +59,14 @@ export class AppMenu {
                     });
             return { label: g.label, icon: g.icon, items: build(0) };
         })
+            // Groups with no screen (e.g. "Access Rules": permission-only keys) are not shown in the sidebar.
+            .filter((g) => (g.items?.length ?? 0) > 0)
     );
 
     @ViewChild('menuContainer') menuContainer!: ElementRef;
 
     ngOnInit() {
         this.menuStore.load(); // <--- You MUST call this
+        this.menuStore.loadRolePools(); // user pools per role, for assignee / team pickers
     }
 }

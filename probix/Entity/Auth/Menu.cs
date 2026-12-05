@@ -11,7 +11,7 @@ namespace ProBix.Entity.Auth
     public class Menu : BaseEntity
     {
         [Required]
-        [Column("name", TypeName = "nvarchar(200)")]
+        [Column("name")]
         [MaxLength(200)]
         public string? Name { get; set; }
 
@@ -23,7 +23,7 @@ namespace ProBix.Entity.Auth
         public string? Icon { get; set; } = string.Empty;
 
         [Required]
-        [Column("content_key", TypeName = "varchar(200)")]
+        [Column("content_key")]
         [MaxLength(200)]
         public string? ContentKey { get; set; }
 
@@ -31,7 +31,7 @@ namespace ProBix.Entity.Auth
         [Column("is_menu")]
         public bool IsMenu { get; set; }
 
-        [Column("route", TypeName = "nvarchar(200)")]
+        [Column("route")]
         [MaxLength(200)]
         public string? Route { get; set; }
 
@@ -56,7 +56,7 @@ namespace ProBix.Entity.Auth
     public class MenuGroup : BaseEntity
     {
         [Required]
-        [Column("name", TypeName = "nvarchar(200)")]
+        [Column("name")]
         [MaxLength(200)]
         public string? Name { get; set; }
 
@@ -68,7 +68,7 @@ namespace ProBix.Entity.Auth
         public string? Icon { get; set; } = string.Empty;
 
         [Required]
-        [Column("content_key", TypeName = "varchar(200)")]
+        [Column("content_key")]
         [MaxLength(200)]
         public string? ContentKey { get; set; }
 
@@ -83,7 +83,7 @@ namespace ProBix.Entity.Auth
         public int Id { get; set; }
 
         [Required]
-        [Column("name", TypeName = "nvarchar(500)")]
+        [Column("name")]
         [MaxLength(500)]
         public string? Name { get; set; }
 
@@ -102,6 +102,11 @@ namespace ProBix.Entity.Auth
         [Column("is_print")]
         [DefaultValue(false)]
         public bool IsPrint { get; set; }
+
+        /// Which records of this screen/feature the role sees: only its own, its branch, or all.
+        /// Set per role in the Role Permission screen; features that have no per-record visibility ignore it.
+        [Column("data_scope")]
+        public EDataScope DataScope { get; set; } = EDataScope.All;
 
         [Column("role_id")]
         public int RoleId { get; set; }

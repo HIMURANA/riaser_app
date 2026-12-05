@@ -1,3 +1,5 @@
+import { MenuStore } from '@/store/user/menu.store';
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { CommonModule } from '@angular/common';
 import { Component, effect, inject, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
@@ -72,6 +74,7 @@ import { DepartmentEnum } from '@/shared/constants/util.constant';
     styleUrl: './add-lead.scss'
 })
 export class AddLead implements OnInit {
+    private readonly menuStore = inject(MenuStore);
     masterDataStore = inject(MasterDataStore);
     leadSourceStore = inject(LeadSourceStore);
     private usersStore = inject(UsersStore);
@@ -82,7 +85,7 @@ export class AddLead implements OnInit {
     referrerType = ReferrerTypeOptions;
     constructionStatus = ConstructionStatusOptions;
     registrationStatus = RegistrationStatusOptions;
-    purposes = PurposeOptions;
+    purposes = PurposeOptions.filter((o) => this.menuStore.allowsPurpose(o.value)); // only the role's business lines
     numericOptions = NumericOptions;
     facingOptions = FacingOptions;
     ownershipOptions = OwnershipOptions;
@@ -200,14 +203,13 @@ export class AddLead implements OnInit {
         if (!branch) return [];
         return this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.accessLevel == 1 && r.branchId?.toString() == branch && r.role.departmentId == DepartmentEnum.Sales))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.branchId?.toString() == branch && this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u) => ({ label: u.user.name, value: u.user.id.toString() }));
     }
 
     /** A sales advisor creating a lead is assigned to it automatically, so there is nothing to ask. */
     private get creatorIsSalesAdvisor(): boolean {
-        const role = this.userRoleStore.roles()?.[0]?.role;
-        return role?.departmentId == DepartmentEnum.Sales && role?.accessLevel == 1;
+        return this.menuStore.inPool(AccessKeyEnum.PoolSalesAdvisor);
     }
 
     private offerAssign(leadId: number | undefined) {
@@ -509,7 +511,7 @@ export class AddLead implements OnInit {
             clientName: [null, [Validators.required, ...this.baseValidators]],
             clientPhone: [null, [Validators.required]],
             clientOccupation: [null],
-            purpose: [PurposeEnum.Sell, [Validators.required, optionValidator(PurposeOptions)]],
+            purpose: [((this.menuStore.allowedPurposes()[0] as PurposeEnum | undefined) ?? PurposeEnum.Sell), [Validators.required, optionValidator(this.purposes)]],
             productType: ['1'],
             propertyTypeId: [null, [Validators.required]],
             cityId: [{ value: '1', disabled: true }, [Validators.required]],

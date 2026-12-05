@@ -5,6 +5,9 @@ using ProBix.Entity.Website;
 using ProBix.Model.Website;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     // No create endpoint here - comments are only ever created by the public site
@@ -12,6 +15,7 @@ namespace ProBix.Controllers.WebsiteManagement
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("blog_management")] // website screen; flag from HTTP method
     public class BlogCommentController : ControllerBase
     {
         private readonly IMapper _mapper;

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers.WebsiteManagement
 {
@@ -13,6 +14,7 @@ namespace ProBix.Controllers.WebsiteManagement
     /// Read = list, Write = add / change, Delete = remove (content-key permissions, granted per role in the admin).
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public abstract class CmsCrudController<T> : ControllerBase where T : BaseEntity, new()
     {
         protected readonly AppDbContext _db;
@@ -163,6 +165,7 @@ namespace ProBix.Controllers.WebsiteManagement
     }
 
     [Route("api/career-values")]
+    [RequirePermission("site_blocks")] // website screen; flag from HTTP method (also checked in each action)
     public class CareerValuesAdminController : ControllerBase
     {
         protected readonly AppDbContext _db;

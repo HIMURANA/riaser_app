@@ -7,12 +7,12 @@ namespace ProBix.Entity.Master
     public class Branch : BaseEntity
     {
         [Required]
-        [Column("name", TypeName = "nvarchar(500)")]
+        [Column("name")]
         [MaxLength(500)]
         public string? Name { get; set; }
 
         [Required]
-        [Column("address", TypeName = "nvarchar(1000)")]
+        [Column("address")]
         [MaxLength(1000)]
         public string? Address { get; set; }
     }

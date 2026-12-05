@@ -91,7 +91,7 @@ namespace ProBix.Entity.Messaging
         public string? ErrorText { get; set; }
 
         /// <summary>AI chat only: JSON with quick replies and the PI codes of the properties shown with this reply.</summary>
-        [Column("payload", TypeName = "nvarchar(max)")]
+        [Column("payload")]
         public string? Payload { get; set; }
 
         /// <summary>Staff member who sent it (Sender = Staff).</summary>

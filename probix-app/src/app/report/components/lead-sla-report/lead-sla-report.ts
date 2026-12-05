@@ -1,5 +1,5 @@
 import { environment } from '@/environments/environment';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { LeadAssignDialog, LeadHandOverMode } from '@/lead-management/components/lead-assign-dialog/lead-assign-dialog';
 import { openLeadOverview } from '@/lead-management/components/lead-overview/lead-overview';
 import { LeadSlaMissedRow, LeadSlaSummaryRow } from '@/lead-management/models/lead-sla.model';
@@ -73,14 +73,13 @@ export class LeadSlaReport {
 
     /** A sales advisor only ever sees their own numbers, so the seller filter is pointless for them. */
     canPickSeller = computed(() => {
-        const role = this.userRoleStore.roles()?.[0]?.role;
-        return !(role?.departmentId == 2 && role?.accessLevel == 1);
+        return this.menuStore.dataScope(ContentKeyEnum.LeadFollowUpSla) !== 'own' || this.menuStore.dataScope(ContentKeyEnum.LeadFollowUpSpeed) === 'all';
     });
 
     sellerOptions = computed(() =>
         this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == 2 && r.role.accessLevel == 1))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u) => ({ label: u.user.name, value: u.user.id }))
     );
 

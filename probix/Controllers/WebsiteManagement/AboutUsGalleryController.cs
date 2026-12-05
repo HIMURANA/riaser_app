@@ -6,11 +6,15 @@ using ProBix.Model.Website;
 using ProBix.Repository;
 using System.Text.RegularExpressions;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("gallery_albums")] // website screen; flag from HTTP method
     public class AboutUsGalleryController : ControllerBase
     {
         private readonly IMapper _mapper;

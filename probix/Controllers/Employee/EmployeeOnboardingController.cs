@@ -7,6 +7,7 @@ using ProBix.Entity.Payroll;
 using ProBix.Entity.Recruitment;
 using ProBix.Model.Employee;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 using System.Net.Mail;
 using System.Security.Claims;
@@ -55,6 +56,7 @@ namespace ProBix.Controllers.Employee
         }
 
         [HttpPost("create")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Create([FromBody] EmployeeCreateRequest request)
         {
             try

@@ -6,6 +6,7 @@ using ProBix.Entity.Leave;
 using ProBix.Entity.Messaging;
 using ProBix.Entity.Product;
 using ProBix.Entity.TimeClock;
+using ProBix.Service.Access;
 
 namespace ProBix.Service
 {
@@ -133,11 +134,11 @@ namespace ProBix.Service
 
         private async Task<List<(int UserId, string? Phone)>> GetHrRecipientsAsync()
         {
-            // Same rule as NotificationService.NotifyHrAsync: department_id == 6 (HR), access level > 0.
+            // Same rule as NotificationService.NotifyHrAsync: roles in the pool_hr user pool.
             return await _db.UserRoles
                 .Include(ur => ur.Role)
                 .Include(ur => ur.User)
-                .Where(ur => ur.Role != null && ur.Role.DepartmentId == 6 && ur.Role.AccessLevel > 0 && ur.User != null && ur.User.IsActive != false)
+                .Where(ur => RowAccess.RolesWith(_db, AccessKeys.PoolHr).Contains(ur.RoleId) && ur.User != null && ur.User.IsActive != false)
                 .Select(ur => new ValueTuple<int, string?>(ur.UserId, ur.User!.Phone))
                 .Distinct()
                 .ToListAsync();

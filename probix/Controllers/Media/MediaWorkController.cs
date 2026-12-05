@@ -6,6 +6,7 @@ using ProBix.Entity.Media;
 using ProBix.Repository;
 using ProBix.Service;
 using ProBix.Service.Media;
+using ProBix.Service.Access;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
@@ -58,6 +59,7 @@ namespace ProBix.Controllers.Media
 
         /// Kinds the caller may plan, and whether they can plan team work for other people.
         [HttpGet("kinds")]
+        [PermissionCheckedInCode("checked in the action")]
         public Task<IActionResult> GetKinds() => Run(async () =>
         {
             var userId = CurrentUserId();
@@ -70,6 +72,7 @@ namespace ProBix.Controllers.Media
         /// People who can be given a kind of work: marketing members only (those who do that kind, for shoot / edit work).
         /// Just the caller for someone who is not SEO or QC.
         [HttpGet("assignees")]
+        [PermissionCheckedInCode("checked in the action")]
         public Task<IActionResult> GetAssignees([FromQuery] MediaWorkKind kind) => Run(async () =>
         {
             var userId = CurrentUserId();
@@ -88,6 +91,7 @@ namespace ProBix.Controllers.Media
         });
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public Task<IActionResult> Create([FromBody] WorkSaveRequest body) => Run(async () =>
         {
             var userId = await RequireAsync(body.Kind);
@@ -110,6 +114,7 @@ namespace ProBix.Controllers.Media
         });
 
         [HttpPatch("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public Task<IActionResult> Update(int id, [FromBody] WorkSaveRequest body) => Run(async () =>
         {
             var item = await LoadAsync(id);
@@ -136,6 +141,7 @@ namespace ProBix.Controllers.Media
         });
 
         [HttpPost("{id:int}/status")]
+        [PermissionCheckedInCode("checked in the action")]
         public Task<IActionResult> SetStatus(int id, [FromBody] StatusBody body) => Run(async () =>
         {
             var item = await LoadAsync(id);
@@ -203,10 +209,7 @@ namespace ProBix.Controllers.Media
         private async Task<bool> IsManagerAsync(int userId)
         {
             if (await _db.Users.AsNoTracking().AnyAsync(u => u.Id == userId && u.IsSuper == true)) return true;
-            var userRoleId = User.FindFirstValue("user_role_id");
-            if (string.IsNullOrEmpty(userRoleId)) return false;
-            var userRole = await _users.GetUserRolesByIdAsync(userRoleId);
-            if (userRole?.Role?.DepartmentId != MediaActorResolver.MarketingDepartmentId) return false;
+            if (!await _permissions.InPoolAsync(User, AccessKeys.PoolMarketing)) return false;
             return await _permissions.HasAsync(User, MediaContentKeys.AdCampaign, EPermissionType.Write)
                 || await _permissions.HasAsync(User, MediaContentKeys.PiCode, EPermissionType.Write);
         }

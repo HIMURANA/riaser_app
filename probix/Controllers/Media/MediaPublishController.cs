@@ -4,6 +4,9 @@ using ProBix.Entity.Media;
 using ProBix.Service.Media;
 using System.ComponentModel.DataAnnotations;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.Media
 {
     /// SEO's "posts to publish" queue: every finished photo / video edit, to be posted on social media or skipped.
@@ -11,6 +14,7 @@ namespace ProBix.Controllers.Media
     [Route("api/media-publish")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class MediaPublishController : ControllerBase
     {
         private readonly IMediaPublishService _publish;

@@ -9,6 +9,7 @@ using ProBix.Entity.Notification;
 using ProBix.Entity.Product;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers
 {
@@ -22,7 +23,6 @@ namespace ProBix.Controllers
     [Authorize]
     public class LeadJunkRequestController : ControllerBase
     {
-        private const int SalesDepartmentId = 2;
 
         private readonly AppDbContext _db;
         private readonly IUserRepository _users;
@@ -55,6 +55,7 @@ namespace ProBix.Controllers
 
         /// POST api/lead-junk-requests — a sales advisor asks to junk one of their leads.
         [HttpPost]
+        [PermissionCheckedInCode("CallerAsync: lead access; sales advisors request junk")]
         public async Task<IActionResult> Create([FromBody] CreateBody body)
         {
             var (me, role, error) = await CallerAsync();
@@ -146,18 +147,23 @@ namespace ProBix.Controllers
         /// GET api/lead-junk-requests?status=pending|decided&scope=mine|all|requested
         /// mine = waiting for me to decide; all = everyone's (managers / supervisors); requested = the ones I asked (sellers).
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> List([FromQuery] string? status, [FromQuery] string? scope, [FromQuery] string? search)
         {
             var (me, role, error) = await CallerAsync();
             if (error != null) return error;
 
             var canSeeAll = await CanSeeAllAsync(me, role);
-            var isSeller = IsSeller(role);
+            var isSeller = await this.InPoolAsync(AccessKeys.PoolSalesAdvisor);
             var wanted = (scope ?? "").Trim().ToLowerInvariant();
             if (wanted == "") wanted = isSeller ? "requested" : "mine";
             if (wanted == "all" && !canSeeAll) wanted = "mine";
 
             var q = _db.LeadJunkRequests.AsNoTracking().AsQueryable();
+            var junkLines = await this.BusinessLinesAsync(_db);
+            var junkAll = junkLines.All;
+            var junkList = junkLines.List;
+            q = q.Where(r => junkAll || junkList.Contains(r.Lead!.ClientRequirment!.Purpose)); // business lines
             q = wanted switch
             {
                 "requested" => q.Where(r => r.RequestedBy == me),
@@ -233,6 +239,7 @@ namespace ProBix.Controllers
 
         /// POST api/lead-junk-requests/{id}/approve — the lead becomes Junk.
         [HttpPost("{id:int}/approve")]
+        [RequirePermission(AccessKeys.LeadSupervise, EPermissionType.Write)]
         public async Task<IActionResult> Approve(int id, [FromBody] DecideBody body)
         {
             var (request, me, error) = await LoadForDecisionAsync(id, body);
@@ -267,6 +274,7 @@ namespace ProBix.Controllers
 
         /// POST api/lead-junk-requests/{id}/reassign — the lead goes (back) to a seller, like a normal assignment.
         [HttpPost("{id:int}/reassign")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Reassign(int id, [FromBody] DecideBody body)
         {
             var (request, me, error) = await LoadForDecisionAsync(id, body);
@@ -410,12 +418,9 @@ namespace ProBix.Controllers
             if (role?.Role == null) return (me, null, Ok(new { success = false, message = "Role not found" }));
             return (me, role, null);
         }
-
-        private static bool IsSeller(Entity.Auth.UserRole? role) => role?.Role?.AccessLevel == 1 && role.Role.DepartmentId == SalesDepartmentId;
-
-        /// <summary>Managers and supervisors (access level 2+) and super users see and decide every request.</summary>
-        private async Task<bool> CanSeeAllAsync(int me, Entity.Auth.UserRole? role) =>
-            role?.Role?.AccessLevel >= 2 || await _db.Users.AnyAsync(u => u.Id == me && u.IsSuper == true);
+        /// <summary>Supervisors (Access Rules > lead_supervise) and super users see and decide every request.</summary>
+        private Task<bool> CanSeeAllAsync(int me, Entity.Auth.UserRole? role) =>
+            this.HasPermissionAsync(AccessKeys.LeadSupervise, EPermissionType.Read);
 
         private Task<LeadActivity?> LatestAssignAsync(int leadId) =>
             _db.LeadActivities.AsNoTracking()

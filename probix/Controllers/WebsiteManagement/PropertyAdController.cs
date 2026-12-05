@@ -5,11 +5,15 @@ using ProBix.Entity.Website;
 using ProBix.Model.Website;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("listing_banner")] // website screen; flag from HTTP method
     public class PropertyAdController : ControllerBase
     {
         private readonly IMapper _mapper;

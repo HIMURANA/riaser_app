@@ -4,6 +4,7 @@ using ProBix.Entity.Auth;
 using ProBix.Entity.TimeClock;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,6 +32,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("sync")]
+        [RequirePermission(AccessKeys.AttendanceSheet, EPermissionType.Write)]
         public async Task<IActionResult> SyncAttendance()
         {
             var settings = await _settingsRepository.GetByIdAsync(1);

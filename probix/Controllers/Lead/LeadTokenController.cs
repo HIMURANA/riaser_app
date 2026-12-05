@@ -8,6 +8,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     /// <summary>
@@ -18,6 +21,7 @@ namespace ProBix.Controllers
     [Route("api/lead-token")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class LeadTokenController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -31,7 +35,7 @@ namespace ProBix.Controllers
 
         private sealed record Caller(int UserId, bool SeesOnlyOwn);
 
-        /// <summary>Same departments that may open leads (1-4). Level-1 sales advisors are limited to their own rows.</summary>
+        /// <summary>Same rule as opening leads (Access Rules > lead_access). Sales advisors (pool_sales_advisor) are limited to their own rows.</summary>
         private async Task<Caller?> GetCallerAsync()
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return null;
@@ -39,9 +43,9 @@ namespace ProBix.Controllers
             if (string.IsNullOrEmpty(userRoleId)) return null;
 
             var role = (await _userRoleRepository.GetUserRolesByIdAsync(userRoleId))?.Role;
-            if (role == null || role.DepartmentId is not (1 or 2 or 3 or 4)) return null;
+            if (role == null || !await this.HasPermissionAsync(AccessKeys.LeadAccess, EPermissionType.Read)) return null;
 
-            return new Caller(userId, role.DepartmentId == 2 && role.AccessLevel == 1);
+            return new Caller(userId, await this.InPoolAsync(AccessKeys.PoolSalesAdvisor));
         }
 
         private Task<LeadActivity?> LatestTokenAsync(int leadId, bool track) =>

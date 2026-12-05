@@ -39,18 +39,18 @@ namespace ProBix.Entity.Recruitment
 
         /// OL-2026-001 (offers) / AL-2026-001 (appointments).
         [Required]
-        [Column("reference_no", TypeName = "varchar(30)")]
+        [Column("reference_no")]
         [JsonPropertyName("reference_no")]
         [MaxLength(30)]
         public string ReferenceNo { get; set; } = string.Empty;
 
         [Required]
-        [Column("designation", TypeName = "nvarchar(255)")]
+        [Column("designation")]
         [JsonPropertyName("designation")]
         [MaxLength(255)]
         public string Designation { get; set; } = string.Empty;
 
-        [Column("department", TypeName = "nvarchar(255)")]
+        [Column("department")]
         [JsonPropertyName("department")]
         [MaxLength(255)]
         public string? Department { get; set; }
@@ -73,12 +73,12 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("body")]
         public string Body { get; set; } = string.Empty;
 
-        [Column("signatory_name", TypeName = "nvarchar(255)")]
+        [Column("signatory_name")]
         [JsonPropertyName("signatory_name")]
         [MaxLength(255)]
         public string? SignatoryName { get; set; }
 
-        [Column("signatory_title", TypeName = "nvarchar(255)")]
+        [Column("signatory_title")]
         [JsonPropertyName("signatory_title")]
         [MaxLength(255)]
         public string? SignatoryTitle { get; set; }
@@ -95,7 +95,7 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("responded_at")]
         public long? RespondedAt { get; set; }
 
-        [Column("response_note", TypeName = "nvarchar(1000)")]
+        [Column("response_note")]
         [JsonPropertyName("response_note")]
         [MaxLength(1000)]
         public string? ResponseNote { get; set; }

@@ -3,12 +3,16 @@ using Microsoft.AspNetCore.Mvc;
 using ProBix.Entity.Website;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     // Public-submission inbox: read/delete only, no create/update from the admin side.
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("career_jobs")] // website screen; flag from HTTP method
     public class CvBankController : ControllerBase
     {
         private readonly IRepository<CvBank> _repository;

@@ -9,6 +9,9 @@ using ProBix.Model.Commission;
 using ProBix.Repository;
 using System.Security.Claims;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.Commission
 {
     [Authorize]
@@ -35,25 +38,10 @@ namespace ProBix.Controllers.Commission
 
         /// Same rationale as CommissionRuleController.IsCallerAuthorized — this is part of the same
         /// "commission configuration" admin area.
-        private async Task<bool> IsCallerAuthorized()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerAuthorized() => this.HasPermissionAsync(AccessKeys.CommissionManage); // Access Rules key, managed in Role Permission
 
         [HttpGet]
+        [RequirePermission(AccessKeys.CommissionManage, EPermissionType.Read)]
         public async Task<IActionResult> GetTiers([FromQuery] ECommissionParticipantType? participantType, [FromQuery] PurposeType? purpose)
         {
             try
@@ -72,6 +60,7 @@ namespace ProBix.Controllers.Commission
         }
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Create([FromBody] SalesCountTierRequest request)
         {
             try
@@ -106,6 +95,7 @@ namespace ProBix.Controllers.Commission
         }
 
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] SalesCountTierRequest request)
         {
             try
@@ -139,6 +129,7 @@ namespace ProBix.Controllers.Commission
         }
 
         [HttpPatch("{id}/toggle-active")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> ToggleActive(int id)
         {
             try
@@ -160,6 +151,7 @@ namespace ProBix.Controllers.Commission
         }
 
         [HttpDelete("{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try

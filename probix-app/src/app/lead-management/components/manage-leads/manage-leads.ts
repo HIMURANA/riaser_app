@@ -1,6 +1,6 @@
 import { environment } from '@/environments/environment';
 import { isCrmDemo } from '@/environments/demo-brand';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { Lead, LeadStateCounts } from '@/lead-management/models/lead.model';
 import { OptionItem, PurposeEnum, PurposeOptions } from '@/product/models/product.model';
 import { PeriodFilter, PeriodRange } from '@/shared/components/period-filter/period-filter';
@@ -78,7 +78,7 @@ export class ManageLeads {
 
     contentKeyEnum = ContentKeyEnum;
     permissionEnum = PermissionEnum;
-    purposeOptions = PurposeOptions;
+    purposeOptions = PurposeOptions.filter((o) => this.menuStore.allowsPurpose(o.value)); // only the role's business lines
 
     readonly isJunk = this.route.snapshot.data['type'] === 'JUNK';
     /** Arrived from a deep link (dashboard widget) looking for one lead: show every date and state. */
@@ -87,7 +87,7 @@ export class ManageLeads {
 
     pageTitle = this.isJunk ? 'Junk leads' : 'Lead list';
 
-    purpose = signal<string>(this.route.snapshot.queryParams['purpose']?.toString() || PurposeEnum.Sell);
+    purpose = signal<string>(this.route.snapshot.queryParams['purpose']?.toString() || ((this.menuStore.allowedPurposes()[0] as PurposeEnum | undefined) ?? PurposeEnum.Sell));
     period = signal<PeriodRange>({ mode: 'monthly', from: null, to: null, label: '' });
     // The CRM demo opens on "Assigned" (its data has few unassigned leads, an empty first tab looks broken in a sales demo).
     state = signal<LeadState>(this.isJunk ? 'junk' : this.targeted ? 'all' : isCrmDemo ? 'assigned' : 'new');
@@ -162,17 +162,17 @@ export class ManageLeads {
     creatorOptions = computed<OptionItem[]>(() =>
         this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == DepartmentEnum.Marketing || r.role.departmentId == DepartmentEnum.Sales))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolMarketing) || this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u) => ({ label: u.user.name, value: String(u.user.id) }))
     );
     sellerOptions = computed(() =>
         this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == DepartmentEnum.Sales && r.role.accessLevel == 1))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u) => ({ label: u.user.name, value: u.user.id }))
     );
     /** The "entered by" filter is for people who see everybody's leads. */
-    canFilterCreator = computed(() => this.canAssign() && !(this.userRoleStore.roles()?.[0]?.role?.accessLevel == 1));
+    canFilterCreator = computed(() => this.canAssign() && this.menuStore.dataScope(ContentKeyEnum.LeadMange, false) !== 'own');
 
     // ---- selection + hand-over ------------------------------------------------------------------
     selected = signal<Set<number>>(new Set());

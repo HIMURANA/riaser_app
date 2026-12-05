@@ -18,7 +18,7 @@ namespace ProBix.Data.Configurations
             // One open request per property. Keep the filter in sync with MediaWorkflowService.ClosedStatuses.
             builder.HasIndex(r => r.ProductId)
                 .IsUnique()
-                .HasFilter($"[status] <> {(int)MediaRequestStatus.Completed} AND [status] <> {(int)MediaRequestStatus.Rejected} AND [status] <> {(int)MediaRequestStatus.Cancelled}") // filtered indexes reject NOT IN
+                .HasFilter($"\"status\" <> {(int)MediaRequestStatus.Completed} AND \"status\" <> {(int)MediaRequestStatus.Rejected} AND \"status\" <> {(int)MediaRequestStatus.Cancelled}") // filtered indexes reject NOT IN
                 .HasDatabaseName("IX_media_request_product_id_open");
         }
     }
@@ -66,7 +66,7 @@ namespace ProBix.Data.Configurations
             builder.Property(c => c.LeadGoal).HasDefaultValue(AdLeadGoal.Buyers);
             builder.Property(c => c.BudgetAmount).HasPrecision(12, 2);
             builder.HasIndex(c => c.Status);
-            builder.HasIndex(c => c.MetaAdId).IsUnique().HasFilter("[meta_ad_id] IS NOT NULL");
+            builder.HasIndex(c => c.MetaAdId).IsUnique().HasFilter("\"meta_ad_id\" IS NOT NULL");
         }
     }
 

@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Messaging;
 using ProBix.Entity.Website;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -125,6 +126,7 @@ namespace ProBix.Controllers.WebsiteManagement
         // ─── GET ALL ─────────────────────────────────────────────────────────────
 
         [HttpGet("{entityType}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAll(string entityType)
         {
             if (await Guard(entityType, EPermissionType.Read) is { } denied) return denied;
@@ -199,6 +201,7 @@ namespace ProBix.Controllers.WebsiteManagement
         // ─── CREATE ──────────────────────────────────────────────────────────────
 
         [HttpPost("{entityType}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Create(string entityType, [FromBody] JsonElement json)
         {
             if (await Guard(entityType, EPermissionType.Write) is { } denied) return denied;
@@ -450,6 +453,7 @@ namespace ProBix.Controllers.WebsiteManagement
         // ─── UPDATE ──────────────────────────────────────────────────────────────
 
         [HttpPatch("{entityType}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update(string entityType, [FromBody] JsonElement json)
         {
             if (await Guard(entityType, EPermissionType.Write) is { } denied) return denied;
@@ -545,6 +549,7 @@ namespace ProBix.Controllers.WebsiteManagement
         // ─── DELETE ──────────────────────────────────────────────────────────────
 
         [HttpDelete("{entityType}/{id}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(string entityType, int id)
         {
             if (await Guard(entityType, EPermissionType.Delete) is { } denied) return denied;
@@ -633,6 +638,7 @@ namespace ProBix.Controllers.WebsiteManagement
         // ─── TOGGLE STATUS ────────────────────────────────────────────────────────
 
         [HttpPatch("{entityType}/{id}/toggle-status")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> ToggleStatus(string entityType, int id)
         {
             if (await Guard(entityType, EPermissionType.Write) is { } denied) return denied;
@@ -667,8 +673,10 @@ namespace ProBix.Controllers.WebsiteManagement
                 if (tableName == null)
                     return BadRequest(new { success = false, message = "Toggle not supported for this entity" });
 
+                // tableName comes only from the whitelist above; values are sent as parameters ({0}..{2}).
                 await _context.Database.ExecuteSqlRawAsync(
-                    $"UPDATE `{tableName}` SET status = NOT status, updated_by = {GetUserId()}, updated_at = {UnixNow()} WHERE id = {id}");
+                    $"UPDATE \"{tableName}\" SET status = NOT status, updated_by = {{0}}, updated_at = {{1}} WHERE \"Id\" = {{2}}",
+                    GetUserId(), UnixNow(), id);
 
                 return Ok(new { success = true });
             }

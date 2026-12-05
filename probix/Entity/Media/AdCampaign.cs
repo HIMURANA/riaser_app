@@ -51,7 +51,7 @@ namespace ProBix.Entity.Media
 
         // ── Audience ──────────────────────────────────────────────
         /// JSON: [{ "key": "...", "name": "...", "type": "city", "radius_km": 15 }]
-        [Column("audience_locations", TypeName = "nvarchar(max)")]
+        [Column("audience_locations")]
         public string? AudienceLocations { get; set; }
 
         [Column("age_min")]
@@ -64,7 +64,7 @@ namespace ProBix.Entity.Media
         public AdGender Gender { get; set; } = AdGender.All;
 
         /// JSON: [{ "id": "...", "name": "..." }] from Meta targeting search.
-        [Column("audience_interests", TypeName = "nvarchar(max)")]
+        [Column("audience_interests")]
         public string? AudienceInterests { get; set; }
 
         [Column("audience_note")]
@@ -89,7 +89,7 @@ namespace ProBix.Entity.Media
         public string? Cta { get; set; }
 
         /// JSON array of product_image_video ids used in the creative.
-        [Column("image_ids", TypeName = "nvarchar(max)")]
+        [Column("image_ids")]
         public string? ImageIds { get; set; }
 
         [Column("video_link")]

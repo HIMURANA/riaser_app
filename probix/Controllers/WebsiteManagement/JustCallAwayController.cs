@@ -5,6 +5,9 @@ using ProBix.Entity.Website;
 using ProBix.Model.Website;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     // Singleton-per-interior content block. Legacy PHP looked this up via a global first() with no
@@ -13,6 +16,7 @@ namespace ProBix.Controllers.WebsiteManagement
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("interior_management")] // website screen; flag from HTTP method
     public class JustCallAwayController : ControllerBase
     {
         private readonly IMapper _mapper;

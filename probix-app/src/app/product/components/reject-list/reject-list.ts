@@ -49,7 +49,7 @@ import {
 import { UserRoles } from '@/auth/auth.model';
 import { UserRoleStore } from '@/store/user/user-role.store';
 import { MenuStore } from '@/store/user/menu.store';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { DialogService, DynamicDialogModule, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { PropertyOverview } from '../property-overview/property-overview';
 import { SkeletonLoader } from '@/shared/components/skeleton-loader/skeleton-loader';
@@ -170,7 +170,7 @@ export class RejectList implements OnInit {
 
             if (response?.data) {
                 this.user = response.data
-                    .filter((u) => u.roles.find((r) => r.role.accessLevel == 1 && r.branchId == this.userRoleStore.roles()[0].branchId && r.role.departmentId == this.userRoleStore.roles()[0].role.departmentId))
+                    .filter((u) => u.roles.find((r) => r.branchId == this.userRoleStore.roles()[0].branchId && this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolDataCollector)))
                     .map((u) => ({
                         label: u.user.name,
                         value: u.user.id.toString()

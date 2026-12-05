@@ -120,7 +120,6 @@ namespace ProBix.Data.Seeders
                 return plan;
 
             await using var tx = await _db.Database.BeginTransactionAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menu_group ON");
 
             // ── groups ──
             var groupIds = new Dictionary<string, int>();
@@ -142,7 +141,7 @@ namespace ProBix.Data.Seeders
                 groupIds[g.Key] = existing.Id;
             }
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menu_group OFF");
+            await _db.ResetIdentitySequenceAsync<MenuGroup>();
 
             // the sections after the website ones keep their relative order, just moved down so the website groups stay together
             foreach (var (key, serial) in new[] { ("payroll_management", 18), ("sales_commission", 19), ("recruitment", 20) })
@@ -152,7 +151,6 @@ namespace ProBix.Data.Seeders
             }
 
             // ── menus ──
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus ON");
             var menus = await _db.Menus.ToListAsync();
             var names = menus.Select(m => m.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var keys = menus.Select(m => m.ContentKey!).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -194,7 +192,7 @@ namespace ProBix.Data.Seeders
             }
 
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus OFF");
+            await _db.ResetIdentitySequenceAsync<Menu>();
             await tx.CommitAsync();
             return plan;
         }

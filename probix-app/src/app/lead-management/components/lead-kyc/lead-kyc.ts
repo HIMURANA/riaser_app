@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, effect, inject, OnInit } from '@angular/core';
+import { MenuStore } from '@/store/user/menu.store';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
@@ -76,6 +77,7 @@ export class LeadKyc implements OnInit {
     masterDataStore = inject(MasterDataStore);
     leadSourceStore = inject(LeadSourceStore);
     private route = inject(ActivatedRoute);
+    menuStore = inject(MenuStore);
 
     visible = true;
     isLoading = false;
@@ -83,7 +85,7 @@ export class LeadKyc implements OnInit {
     // Dropdown options
     constructionStatus = ConstructionStatusOptions;
     registrationStatus = RegistrationStatusOptions;
-    purposes = PurposeOptions;
+    purposes = PurposeOptions.filter((o) => this.menuStore.allowsPurpose(o.value)); // only the role's business lines
     numericOptions = NumericOptions;
     facingOptions = FacingOptions;
     ownershipOptions = OwnershipOptions;
@@ -442,7 +444,7 @@ export class LeadKyc implements OnInit {
             alternativePhone: [null],
             email: [null],
             OverseasCountry: [null],
-            purpose: [PurposeEnum.Sell, [Validators.required, optionValidator(PurposeOptions)]],
+            purpose: [((this.menuStore.allowedPurposes()[0] as PurposeEnum | undefined) ?? PurposeEnum.Sell), [Validators.required, optionValidator(this.purposes)]],
             productType: ['1'],
             propertyTypeId: [null, [Validators.required]],
             cityId: [{ value: '1', disabled: true }, [Validators.required]],

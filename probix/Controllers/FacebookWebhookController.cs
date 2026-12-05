@@ -16,6 +16,7 @@ namespace ProBix.Controllers
     /// </summary>
     [Route("api/facebook/webhook")]
     [ApiController]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous] // public by design: called by an external service (signature/token checked inside), not by a logged-in user
     public class FacebookWebhookController : ControllerBase
     {
         private readonly IConfiguration _configuration;

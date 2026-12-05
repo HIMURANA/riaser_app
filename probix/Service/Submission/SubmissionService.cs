@@ -189,7 +189,7 @@ namespace ProBix.Service.Submission
                     await NotifyAssigneeAsync(s);
                     return new(true, s.Code, "Thank you! Our property consultant will contact you soon.");
                 }
-                catch (DbUpdateException ex) when (attempt < 4 && ex.InnerException?.Message.Contains("IX_property_submissions_Code") == true)
+                catch (DbUpdateException ex) when (attempt < 4 && ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_property_submissions_code" })
                 {
                     _db.Entry(s).State = EntityState.Detached;
                 }
@@ -273,7 +273,7 @@ namespace ProBix.Service.Submission
                     await NotifyAssigneeAsync(s);
                     return s;
                 }
-                catch (DbUpdateException ex) when (attempt < 4 && ex.InnerException?.Message.Contains("IX_property_submissions_Code") == true)
+                catch (DbUpdateException ex) when (attempt < 4 && ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_property_submissions_code" })
                 {
                     _db.Entry(s).State = EntityState.Detached;
                 }

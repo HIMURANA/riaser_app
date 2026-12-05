@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { MenuStore } from '@/store/user/menu.store';
 import { HttpClient } from '@angular/common/http';
 
-import { from, Observable } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
 
 import { OnboardActivity, OnboardApprovalRequest, PhoneMatch, ProductBasicInfo, ProductFeature, ProductFormValue, ProductPrice, ProductSchedule } from '../models/product.model';
 import { ApiResponse } from '@/store/master/master.interface';
@@ -15,6 +16,8 @@ const API_BASE = environment.apiBaseUrl;
 })
 export class ProductService {
     apiUrl = (path: string) => `${API_BASE}/product/${path}`;
+
+    private readonly menuStore = inject(MenuStore);
 
     constructor(private http: HttpClient) {}
 
@@ -225,6 +228,10 @@ export class ProductService {
     }
 
     addOnboardActivity(payload: OnboardActivity): Observable<any> {
+        // Step forward is permission-driven (Role Permission > Access Rules > "Product step: ..."); the API enforces it too.
+        if (!this.menuStore.canSetProductStep(Number(payload.status))) {
+            return of({ success: false, message: 'Your role may not move a property to this step.' });
+        }
         return this.http.put(this.apiUrl('onboard-activity'), payload);
     }
 }

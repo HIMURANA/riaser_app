@@ -1,3 +1,5 @@
+import { MenuStore } from '@/store/user/menu.store';
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +25,7 @@ import { UsersStore } from '@/store/user/users.store';
     templateUrl: './change-password.html'
 })
 export class ChangePasswordComponent implements OnInit, OnDestroy {
+    private readonly menuStore = inject(MenuStore);
     authService = inject(AuthService);
     messageService = inject(MessageService);
     userRoleStore = inject(UserRoleStore);
@@ -62,7 +65,7 @@ export class ChangePasswordComponent implements OnInit, OnDestroy {
         const user = this.userRoleStore.user();
         if (user?.isSuper) return true;
         const roles = this.userRoleStore.roles();
-        return roles?.some((r: any) => r.role?.accessLevel >= 5) || false;
+        return this.menuStore.hasPermission(AccessKeyEnum.PasswordResetOthers, 'write');
     }
 
     get passwordsMatch(): boolean {

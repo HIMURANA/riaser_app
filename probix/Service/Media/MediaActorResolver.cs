@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
+using ProBix.Service.Access;
 
 namespace ProBix.Service.Media
 {
@@ -43,11 +44,9 @@ namespace ProBix.Service.Media
 
         public Task<List<int>> GetHoldersAsync(string contentKey) => WritersQuery(contentKey).ToListAsync();
 
-        public const int MarketingDepartmentId = 4;
-
         public Task<List<int>> GetMarketingMembersAsync() =>
             _db.UserRoles.AsNoTracking()
-                .Where(r => r.Role!.DepartmentId == MarketingDepartmentId && r.User!.IsActive != false && r.User.IsSuper != true)
+                .Where(r => RowAccess.RolesWith(_db, AccessKeys.PoolMarketing).Contains(r.RoleId) && r.User!.IsActive != false && r.User.IsSuper != true)
                 .Select(r => r.UserId).Distinct().ToListAsync();
 
         public Task<bool> IsWriterAsync(int userId, string contentKey) =>

@@ -7,7 +7,7 @@ namespace ProBix.Entity.Master
     public class Department : BaseEntity
     {
         [Required]
-        [Column("name", TypeName = "nvarchar(500)")]
+        [Column("name")]
         [MaxLength(500)]
         public string? Name { get; set; }
     }

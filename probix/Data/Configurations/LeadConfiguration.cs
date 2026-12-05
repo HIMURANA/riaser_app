@@ -11,7 +11,7 @@ namespace ProBix.Data.Configurations
         {
             // Ad attribution: lead → campaign (performance page counts CRM leads per campaign).
             builder.HasOne<AdCampaign>().WithMany().HasForeignKey(l => l.AdCampaignId).OnDelete(DeleteBehavior.NoAction);
-            builder.HasIndex(l => l.MetaLeadgenId).IsUnique().HasFilter("[meta_leadgen_id] IS NOT NULL");
+            builder.HasIndex(l => l.MetaLeadgenId).IsUnique().HasFilter("\"meta_leadgen_id\" IS NOT NULL");
         }
     }
 }

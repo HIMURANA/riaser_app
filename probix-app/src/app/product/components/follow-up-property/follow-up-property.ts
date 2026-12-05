@@ -63,7 +63,7 @@ import { UsersStore } from '@/store/user/users.store';
 import { MenuStore } from '@/store/user/menu.store';
 import { UserRoleStore } from '@/store/user/user-role.store';
 import { UserRoles } from '@/auth/auth.model';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { OnboardApprove } from '../onboard-approve/onboard-approve';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { BadgeModule } from 'primeng/badge';
@@ -224,14 +224,14 @@ export class FollowUpProperty implements OnInit, OnDestroy {
 
             if (users) {
                 this.userOption = users
-                    .filter((u) => u.roles.find((r) => r.role.accessLevel == 1 && r.branchId == this.userRoleStore.roles()[0].branchId && r.role.departmentId == this.userRoleStore.roles()[0].role.departmentId))
+                    .filter((u) => u.roles.find((r) => r.branchId == this.userRoleStore.roles()[0].branchId && this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolDataCollector)))
                     .map((u) => ({
                         label: u.user.name,
                         value: u.user.id.toString()
                     }));
 
                 this.productPersonOptions = users
-                    .filter((u) => u.roles.find((r) => r.role.accessLevel == 2 && r.branchId == this.branch() && r.role.departmentId == 3))
+                    .filter((u) => u.roles.find((r) => r.branchId == this.branch() && this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolProductAdvisor)))
                     .map((u) => ({
                         label: u.user.name,
                         value: u.user.id.toString()

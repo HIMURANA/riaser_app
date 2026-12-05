@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Recruitment;
 using ProBix.Model.Recruitment;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Text.RegularExpressions;
 
 namespace ProBix.Controllers.Recruitment
@@ -128,6 +129,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAll()
         {
             try
@@ -148,6 +150,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetById(int id)
         {
             try
@@ -167,6 +170,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Add([FromBody] JobCircularRequest request)
         {
             try
@@ -204,6 +208,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] JobCircularRequest request)
         {
             try
@@ -239,6 +244,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch("{id:int}/status")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> SetStatus(int id, [FromBody] JobCircularStatusRequest request)
         {
             try
@@ -267,6 +273,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpDelete("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try

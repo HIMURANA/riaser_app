@@ -6,11 +6,15 @@ using ProBix.Model.Website;
 using ProBix.Repository;
 using System.Text.RegularExpressions;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("blog_management")] // website screen; flag from HTTP method
     public class BlogCategoryController : ControllerBase
     {
         private readonly IMapper _mapper;

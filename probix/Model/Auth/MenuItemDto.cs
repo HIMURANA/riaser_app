@@ -79,6 +79,10 @@ namespace ProBix.Model.Auth
         [JsonPropertyName("is_print")]
         public bool isPrint { get; set; }
 
+        /// Row visibility for this feature: "own", "branch" or "all" (see EDataScope).
+        [JsonPropertyName("data_scope")]
+        public string DataScope { get; set; } = "all";
+
         /// Id of the folder this item sits in (0 = top level of its group). Folders are menu rows without a route; the sidebar nests children under them.
         [JsonPropertyName("parent_id")]
         public int ParentId { get; set; }

@@ -20,21 +20,21 @@ namespace ProBix.Entity.Demo
     public class DemoRequest : BaseEntity
     {
         [Required]
-        [Column("name", TypeName = "nvarchar(200)")]
+        [Column("name")]
         [MaxLength(200)]
         public string Name { get; set; } = string.Empty;
 
         [Required]
-        [Column("phone", TypeName = "varchar(50)")]
+        [Column("phone")]
         [MaxLength(50)]
         public string Phone { get; set; } = string.Empty;
 
         [Required]
-        [Column("email", TypeName = "varchar(200)")]
+        [Column("email")]
         [MaxLength(200)]
         public string Email { get; set; } = string.Empty;
 
-        [Column("company", TypeName = "nvarchar(200)")]
+        [Column("company")]
         [MaxLength(200)]
         public string? Company { get; set; }
 
@@ -42,7 +42,7 @@ namespace ProBix.Entity.Demo
         public EDemoRequestStatus Status { get; set; } = EDemoRequestStatus.Pending;
 
         /// SHA-256 (hex) of the access token. The raw token is shown once at approval time.
-        [Column("token_hash", TypeName = "varchar(64)")]
+        [Column("token_hash")]
         [MaxLength(64)]
         public string? TokenHash { get; set; }
 
@@ -62,7 +62,7 @@ namespace ProBix.Entity.Demo
         [Column("access_count")]
         public int AccessCount { get; set; }
 
-        [Column("admin_note", TypeName = "nvarchar(500)")]
+        [Column("admin_note")]
         [MaxLength(500)]
         public string? AdminNote { get; set; }
     }

@@ -1,3 +1,4 @@
+import { AccessKeyEnum, ContentKeyEnum } from '@/core/models/permission.model';
 import { ManagementReportService } from '@/report/services/management-report.service';
 import { MenuStore } from '@/store/user/menu.store';
 import { WeekStartService } from '@/shared/services/week-start.service';
@@ -44,6 +45,7 @@ const addDays = (d: Date, n: number) => {
     styleUrl: './sales-report.scss'
 })
 export class SalesReport {
+    private readonly menuStore = inject(MenuStore);
     private mgmtReport = inject(ManagementReportService);
     private mgmtMenu = inject(MenuStore);
     /** The management report PDF of this module is only offered to people who may open the Management Report. */
@@ -85,8 +87,9 @@ export class SalesReport {
 
     // ---- who is looking -------------------------------------------------------------------------
     private role = computed(() => this.userRoleStore.roles()?.[0]?.role);
-    isAdvisor = computed(() => this.role()?.departmentId == 2 && this.role()?.accessLevel == 1);
-    isManager = computed(() => this.role()?.departmentId == 2 && this.role()?.accessLevel == 2);
+    /** Data scope of sales_report (Role Permission screen): own = only me, branch = my branch. */
+    isAdvisor = computed(() => this.menuStore.dataScope(ContentKeyEnum.SalesReport) === 'own');
+    isManager = computed(() => this.menuStore.dataScope(ContentKeyEnum.SalesReport) === 'branch');
     canPickBranch = computed(() => !this.isAdvisor() && !this.isManager());
     canPickSeller = computed(() => !this.isAdvisor());
 
@@ -96,7 +99,7 @@ export class SalesReport {
         const branch = this.branchId();
         return this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == 2 && r.role.accessLevel == 1 && (branch == null || r.branchId == branch)))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor) && (branch == null || r.branchId == branch)))
             .map((u) => ({ label: u.user.name, value: u.user.id }));
     });
 

@@ -6,11 +6,15 @@ using ProBix.Model.Website;
 using ProBix.Repository;
 using System.Text.RegularExpressions;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("buy_sell_guides")] // website screen; flag from HTTP method
     public class GuideDetailController : ControllerBase
     {
         private readonly IMapper _mapper;

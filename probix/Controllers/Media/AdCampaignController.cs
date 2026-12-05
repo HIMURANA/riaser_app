@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using ProBix.Model.Media;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Media;
 using ProBix.Service.Media.Meta;
 
@@ -14,6 +15,7 @@ namespace ProBix.Controllers.Media
     [Route("api/ad-campaign")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class AdCampaignController : ControllerBase
     {
         private readonly IAdCampaignService _campaigns;

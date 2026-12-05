@@ -205,7 +205,8 @@ namespace ProBix.Repository
                     IsRead = p != null && p.IsRead,
                     IsWrite = p != null && p.IsWrite,
                     IsDelete = p != null && p.IsDelete,
-                    IsPrint = p != null && p.IsPrint
+                    IsPrint = p != null && p.IsPrint,
+                    DataScope = p != null ? p.DataScope : EDataScope.All
                 }
             ).ToListAsync();
 
@@ -235,6 +236,7 @@ namespace ProBix.Repository
                         IsWrite = m.IsWrite,
                         isDelete = m.IsDelete,
                         isPrint = m.IsPrint,
+                        DataScope = m.DataScope.ToString().ToLowerInvariant(),
 
                     })
                     .OrderBy(x => x.Serial)

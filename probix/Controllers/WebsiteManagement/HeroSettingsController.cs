@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Website;
 using ProBix.Model.Website;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers.WebsiteManagement
 {
@@ -13,6 +14,7 @@ namespace ProBix.Controllers.WebsiteManagement
     [Route("api/hero-settings")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class HeroSettingsController : ControllerBase
     {
         /// Banner permissions follow the same page groups shown in Website Management. A user with a Guides

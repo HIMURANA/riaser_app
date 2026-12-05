@@ -40,13 +40,16 @@ namespace ProBix.Data.Seeders
 
             // backup (only once)
             await _db.Database.ExecuteSqlRawAsync(@"
-IF OBJECT_ID('bak2_menus_20261019') IS NULL SELECT * INTO bak2_menus_20261019 FROM menus;
-IF OBJECT_ID('bak2_menu_permission_20261019') IS NULL SELECT * INTO bak2_menu_permission_20261019 FROM menu_permission;
-IF OBJECT_ID('bak2_menu_group_20261019') IS NULL SELECT * INTO bak2_menu_group_20261019 FROM menu_group;");
+CREATE TABLE IF NOT EXISTS bak2_menus_20261019 AS SELECT * FROM menus;
+CREATE TABLE IF NOT EXISTS bak2_menu_permission_20261019 AS SELECT * FROM menu_permission;
+CREATE TABLE IF NOT EXISTS bak2_menu_group_20261019 AS SELECT * FROM menu_group;");
 
             // 2. legacy group out
             var legacyIds = string.Join(",", LegacyMenuIds);
-            await _db.Database.ExecuteSqlRawAsync($"DELETE FROM menu_permission WHERE menu_id IN ({legacyIds}); DELETE FROM menus WHERE Id IN ({legacyIds});");
+            await _db.Database.ExecuteSqlRawAsync($"DELETE FROM menu_permission WHERE menu_id IN ({legacyIds}); DELETE FROM menus WHERE \"Id\" IN ({legacyIds});");
+            // The raw delete bypasses the change tracker: drop entities that earlier seeders (same context) still track,
+            // or removing the group below cascades EF deletes onto rows that no longer exist (0 rows affected => exception).
+            _db.ChangeTracker.Clear();
             var legacyGroup = await _db.MenuGroups.FirstOrDefaultAsync(g => g.ContentKey == "website_legacy");
             if (legacyGroup != null && !await _db.Menus.AnyAsync(m => m.GroupId == legacyGroup.Id))
             {
@@ -55,13 +58,11 @@ IF OBJECT_ID('bak2_menu_group_20261019') IS NULL SELECT * INTO bak2_menu_group_2
             }
 
             // 1. new group + screens
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menu_group ON");
             var group = new MenuGroup { Id = (await _db.MenuGroups.MaxAsync(g => (int?)g.Id) ?? 0) + 1, Name = "Website: Site Setup", Icon = "pi pi-sliders-h", ContentKey = MarkerGroupKey, SerialNo = 11 };
             _db.MenuGroups.Add(group);
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menu_group OFF");
+            await _db.ResetIdentitySequenceAsync<MenuGroup>();
 
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus ON");
             var names = (await _db.Menus.Select(m => m.Name!).ToListAsync()).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var keys = (await _db.Menus.Select(m => m.ContentKey!).ToListAsync()).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var used = (await _db.Menus.Select(m => m.Id).ToListAsync()).ToHashSet();
@@ -74,7 +75,7 @@ IF OBJECT_ID('bak2_menu_group_20261019') IS NULL SELECT * INTO bak2_menu_group_2
                 plan.Add((id, 219));
             }
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus OFF");
+            await _db.ResetIdentitySequenceAsync<Menu>();
 
             // 3. unique group order (keeps the current order; ties broken by id)
             var order = 0;

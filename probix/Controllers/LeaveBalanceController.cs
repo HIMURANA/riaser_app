@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers
@@ -22,12 +23,15 @@ namespace ProBix.Controllers
         // GET /api/LeaveBalance?userId=1            -> the current leave year
         // GET /api/LeaveBalance?userId=1&year=2025  -> a past (or future) leave year
         [HttpGet]
+        [PermissionCheckedInCode("own balance, or another user's with leave approval")]
         public async Task<IActionResult> GetByUser([FromQuery] int userId, [FromQuery] int? year)
         {
             try
             {
                 if (User.FindFirst(ClaimTypes.NameIdentifier)?.Value == null)
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
+                if (!await this.IsSelfOrHasAsync(userId, EPermissionType.Read, AccessKeys.LeaveApproval) && !await this.HasPermissionAsync(AccessKeys.LeaveOverview, EPermissionType.Write))
+                    return this.Forbidden("You can only see your own leave balance.");
 
                 var leaveYear = year ?? _balances.LeaveYearOf(DateTime.UtcNow);
                 if (leaveYear is < 2000 or > 2100) return Ok(new { success = false, message = "Invalid year." });
@@ -63,6 +67,7 @@ namespace ProBix.Controllers
         // Everything behind one balance card: how the balance is made up, each leave taken (with dates), and for roster leave
         // the duty days that earned it plus the month-by-month ledger (earned, carried in, used, expired, carried out).
         [HttpGet("details")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Details([FromQuery] int userId, [FromQuery] int leaveTypeId, [FromQuery] int? year)
         {
             try

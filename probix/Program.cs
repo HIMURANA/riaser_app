@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -10,15 +10,22 @@ using ProBix.Hubs;
 using ProBix.Middleware;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddDbContext<AppDbContext>(option => option.UseSqlServer(
-    builder.Configuration.GetConnectionString("DefaultConnection"),
-    sql => sql.CommandTimeout(90)));
+// PostgreSQL (Npgsql). Connection string comes from ConnectionStrings:DefaultConnection, or the
+// environment variable ConnectionStrings__DefaultConnection, which overrides the file.
+var defaultConnection = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(defaultConnection))
+    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
+
+builder.Services.AddDbContext<AppDbContext>(option => option.UseNpgsql(
+    defaultConnection,
+    npgsql => npgsql.CommandTimeout(90)));
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
@@ -194,6 +201,16 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// Default-deny: every endpoint needs a logged-in user unless it is marked [AllowAnonymous] (public website API,
+// webhooks, ZKTeco devices, sign-in / OTP). What a logged-in user may do is decided by menu permissions
+// (IMenuPermissionChecker / [RequirePermission]), never by role ids or departments.
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
+
 builder.Services.AddAutoMapper(config =>
 {
     config.AddProfile<MappingProfile>(); // Register your profile here
@@ -293,6 +310,17 @@ if (builder.Configuration.GetValue<bool>("Local:DisableBackgroundJobs"))
 }
 
 var app = builder.Build();
+
+// Every endpoint must declare its permission (see Service/Access/EndpointPermissionValidator).
+// `dotnet run -- --list-unguarded` prints the offenders and exits without touching the database.
+if (args.Contains("--list-unguarded"))
+{
+    var unguarded = EndpointPermissionValidator.FindUnguarded(app.Services);
+    Console.WriteLine($"UNGUARDED {unguarded.Count}");
+    foreach (var line in unguarded) Console.WriteLine(line);
+    return;
+}
+EndpointPermissionValidator.Validate(app);
 app.UseResponseCompression();
 
 using (var scope = app.Services.CreateScope())
@@ -303,6 +331,10 @@ using (var scope = app.Services.CreateScope())
 
     var menuPermissionSeeder = scope.ServiceProvider.GetRequiredService<MenuPermissionSeeder>();
     await menuPermissionSeeder.SeedAsync(); // Auto-generate new permissions
+
+    // Permission-only access keys (Access Rules group) + one-time backfill of the old hard-coded rules (see AccessKeySeeder)
+    if (await new AccessKeySeeder(db, app.Logger).SeedAsync())
+        scope.ServiceProvider.GetRequiredService<IMenuPermissionChecker>().Invalidate();
 
     // Default website content (home sections, help blocks, area highlights): adds only what is missing, never overwrites edits
     await new SiteContentSeeder(db).SeedAsync();

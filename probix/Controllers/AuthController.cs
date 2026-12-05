@@ -8,6 +8,7 @@ using ProBix.Entity.Auth;
 using ProBix.Model;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -93,6 +94,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("keys")]
+        [AllowAnonymous]
         public IActionResult GetKeys()
         {
             try
@@ -107,6 +109,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("signup")]
+        [AllowAnonymous]
         [EnableRateLimiting("auth-attempts")]
         public async Task<IActionResult> Signup([FromBody] SignupRequest signupRequest)
         {
@@ -189,6 +192,7 @@ namespace ProBix.Controllers
 
 
         [HttpPost("login")]
+        [AllowAnonymous]
         [EnableRateLimiting("auth-attempts")]
         public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest)
         {
@@ -259,6 +263,7 @@ namespace ProBix.Controllers
 
         [HttpGet("roles")]
         [Authorize]
+        [SelfService("own session: roles, menus, role selection, own PIN")]
         public async Task<IActionResult> getRoles()
         {
             try
@@ -293,6 +298,7 @@ namespace ProBix.Controllers
 
         [HttpGet("menus")]
         [Authorize]
+        [SelfService("own session: roles, menus, role selection, own PIN")]
         public async Task<IActionResult> getMenu()
         {
             try
@@ -339,6 +345,7 @@ namespace ProBix.Controllers
 
         [HttpPost("role/assign")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> assignRole([FromBody] AssignRoleRequest assignRoleRequest)
         {
             try
@@ -361,6 +368,13 @@ namespace ProBix.Controllers
                 if (await _roleRepository.FindOneAsync(r => r.Id == assignRoleRequest.RoleId) == null)
                 {
                     return Ok(new { success = false, message = "The selected role does not exist." });
+                }
+
+                // No privilege escalation: a non-super caller may only hand out a role that can do nothing they can't do themselves.
+                var escalation = await _permissions.FindEscalationAsync(User, assignRoleRequest.RoleId);
+                if (escalation != null)
+                {
+                    return StatusCode(403, new { success = false, message = $"You can't assign this role: it has access you don't have ({escalation})." });
                 }
 
                 if (await _userRepository.FindOneAsync(u => u.Id == assignRoleRequest.UserId) == null)
@@ -393,10 +407,11 @@ namespace ProBix.Controllers
                         message = "User Role add failed!"
                     });
 
+                // Only the assignment itself: the entity graph would also carry the user (with password fields).
                 return Ok(new
                 {
                     success = true,
-                    data = userRole
+                    data = new { id = userRole.Id, user_id = userRole.UserId, role_id = userRole.RoleId, branch_id = userRole.BranchId }
                 });
             }
             catch (Exception ex)
@@ -407,6 +422,7 @@ namespace ProBix.Controllers
 
         [HttpPost("role/select")]
         [Authorize]
+        [SelfService("own session: roles, menus, role selection, own PIN")]
         public async Task<IActionResult> SelectRole([FromBody] SelectRoleRequest selectRoleRequest)
         {
             try
@@ -459,6 +475,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("sendOtp")]
+        [AllowAnonymous]
         [EnableRateLimiting("auth-attempts")]
         public async Task<IActionResult> SendOtp([FromBody] OtpRequest otpRequest)
         {
@@ -537,6 +554,7 @@ namespace ProBix.Controllers
         }
 
         [HttpPost("verifyOtp")]
+        [AllowAnonymous]
         [EnableRateLimiting("auth-attempts")]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequest verifyOtpRequest)
         {
@@ -582,6 +600,7 @@ namespace ProBix.Controllers
         [HttpPost("resetPassword")]
         [EnableRateLimiting("auth-attempts")]
         [Authorize]
+        [SelfService("own session: roles, menus, role selection, own PIN")]
         public async Task<IActionResult> ResetPin([FromBody] ResetPasswordRequest resetPasswordRequest)
         {
             try
@@ -623,6 +642,7 @@ namespace ProBix.Controllers
 
         [HttpPost("changePasswordByAdmin")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> ChangePasswordByAdmin([FromBody] ChangePasswordByAdminRequest request)
         {
             try
@@ -635,23 +655,10 @@ namespace ProBix.Controllers
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }
 
-                // Verify caller has admin/HR privileges
-                var callerRole = await _userRoleRepository.FindOneAsync(
-                    ur => ur.Id.ToString() == userRoleIdClaim
-                );
-
-                if (callerRole == null)
+                // Who may change other users' passwords is a permission (Access Rules > "Users: change other users' passwords").
+                if (!await _permissions.HasAsync(User, AccessKeys.PasswordResetOthers, EPermissionType.Write))
                 {
-                    return Unauthorized(new { success = false, message = "Role not found" });
-                }
-
-                var role = await _roleRepository.FindOneAsync(r => r.Id == callerRole.RoleId);
-
-                // Check if caller is super user or has access level >= 5
-                var callerUser = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-                if (callerUser?.IsSuper != true && (role == null || role.AccessLevel != 1 || role.DepartmentId != 6))
-                {
-                    return Unauthorized(new { success = false, message = "You do not have permission to change other users' passwords" });
+                    return StatusCode(403, new { success = false, message = "You do not have permission to change other users' passwords" });
                 }
 
                 // Find target user
@@ -663,6 +670,13 @@ namespace ProBix.Controllers
                         success = false,
                         message = "User not found!"
                     });
+
+                // Only a super user may change a super user's password (otherwise this is a way to take over the top account).
+                var caller = await _permissions.GetCallerAsync(User);
+                if (targetUser.IsSuper == true && caller?.IsSuper != true)
+                {
+                    return StatusCode(403, new { success = false, message = "Only a super user can change a super user's password." });
+                }
 
                 targetUser.Password = request.NewPassword;
                 await _userRepository.UpdateAsync(targetUser);

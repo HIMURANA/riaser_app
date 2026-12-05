@@ -25,17 +25,17 @@ namespace ProBix.Entity.Recruitment
     public class EmailIntakeLog : BaseEntity
     {
         [Required]
-        [Column("message_id", TypeName = "varchar(300)")]
+        [Column("message_id")]
         [JsonIgnore]
         [MaxLength(300)]
         public string MessageId { get; set; } = string.Empty;
 
-        [Column("from_email", TypeName = "varchar(255)")]
+        [Column("from_email")]
         [JsonPropertyName("from_email")]
         [MaxLength(255)]
         public string? FromEmail { get; set; }
 
-        [Column("subject", TypeName = "nvarchar(500)")]
+        [Column("subject")]
         [JsonPropertyName("subject")]
         [MaxLength(500)]
         public string? Subject { get; set; }
@@ -44,7 +44,7 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("outcome")]
         public EEmailIntakeOutcome Outcome { get; set; }
 
-        [Column("detail", TypeName = "nvarchar(1000)")]
+        [Column("detail")]
         [JsonPropertyName("detail")]
         [MaxLength(1000)]
         public string? Detail { get; set; }

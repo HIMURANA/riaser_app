@@ -99,7 +99,7 @@ namespace ProBix.Entity.Lead
         public string? Email { get; set; }
 
         /// JSON object of every answer on the form (question -> answer).
-        [Column("form_answers", TypeName = "nvarchar(max)")]
+        [Column("form_answers")]
         public string? FormAnswers { get; set; }
 
         /// When the person submitted the form (unix ms).

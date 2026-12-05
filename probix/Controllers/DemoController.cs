@@ -9,6 +9,7 @@ using ProBix.Entity.Leave;
 using ProBix.Middleware;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Entity.TimeClock;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mail;
@@ -367,6 +368,7 @@ namespace ProBix.Controllers
         // Poll target for demo sessions (they cannot use the SignalR hub). Same payload as the hub's OnConnected push.
         [HttpGet("live")]
         [Authorize]
+        [SelfService("demo sessions only (DemoGuardMiddleware.IsDemo)")]
         public async Task<IActionResult> Live()
         {
             if (!DemoGuardMiddleware.IsDemo(User)) return Forbid();
@@ -392,6 +394,7 @@ namespace ProBix.Controllers
 
         [HttpGet("requests")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> List()
         {
             if (!await HasPermissionAsync(write: false)) return StatusCode(403, new { success = false, message = "Not allowed." });
@@ -408,6 +411,7 @@ namespace ProBix.Controllers
 
         [HttpPost("requests/{id:int}/approve")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Approve(int id, [FromBody] ApproveDto? dto)
         {
             if (!await HasPermissionAsync(write: true)) return StatusCode(403, new { success = false, message = "Not allowed." });
@@ -448,10 +452,12 @@ namespace ProBix.Controllers
 
         [HttpPost("requests/{id:int}/reject")]
         [Authorize]
+        [RequirePermission("demo_requests", EPermissionType.Write)]
         public Task<IActionResult> Reject(int id) => SetStatus(id, EDemoRequestStatus.Rejected);
 
         [HttpPost("requests/{id:int}/revoke")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public Task<IActionResult> Revoke(int id) => SetStatus(id, EDemoRequestStatus.Revoked);
 
         private async Task<IActionResult> SetStatus(int id, EDemoRequestStatus status)

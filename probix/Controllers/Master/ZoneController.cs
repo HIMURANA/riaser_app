@@ -8,10 +8,14 @@ using ProBix.Entity.Master;
 using ProBix.Model.Master;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.Master
 {
     [Route("api/[controller]")]
     [ApiController]
+    [SelfService("lookup list for pickers; add / edit / delete need the master data permission on each action")]
     public class ZoneController : ControllerBase
     {
 
@@ -71,6 +75,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpPut()]
+
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Write)]
         [Authorize]
         public async Task<IActionResult> AddZone([FromBody] ZoneRequest zoneRequest)
         {
@@ -110,6 +116,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpPatch()]
+
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Write)]
         [Authorize]
         public async Task<IActionResult> UpdateZone([FromBody] ZoneUpdateRequest zoneUpdateRequest)
         {
@@ -152,6 +160,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpDelete("{id}")]
+
+        [RequirePermission(AccessKeys.MasterData, EPermissionType.Delete)]
         [Authorize]
         public async Task<IActionResult> DeleteZone(int id)
         {

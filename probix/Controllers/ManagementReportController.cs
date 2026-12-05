@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity.TimeClock;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Reports;
 using System.Globalization;
 
@@ -37,6 +38,7 @@ namespace ProBix.Controllers
 
         /// <summary>JSON preview of the report (same data the PDF is drawn from).</summary>
         [HttpGet]
+        [PermissionCheckedInCode("CheckAsync: management_report")]
         public async Task<IActionResult> Get([FromQuery] string period = "monthly", [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null,
             [FromQuery] int? branchId = null, [FromQuery] string? sections = null, CancellationToken ct = default)
         {
@@ -58,12 +60,14 @@ namespace ProBix.Controllers
 
         /// <summary>Consolidated PDF; <paramref name="sections"/> (comma separated keys) limits it, default is every section.</summary>
         [HttpGet("pdf")]
+        [RequirePermission("management_report", EPermissionType.Read)]
         public Task<IActionResult> Pdf([FromQuery] string period = "monthly", [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null,
             [FromQuery] int? branchId = null, [FromQuery] string? sections = null, CancellationToken ct = default)
             => PdfAsync(period, fromDate, toDate, branchId, SplitSections(sections), includeSummary: true, ct);
 
         /// <summary>PDF of one module only (sales, cost, marketing, leads, owners, attendance, leave, collectors, care, scorecard).</summary>
         [HttpGet("pdf/{module}")]
+        [PermissionCheckedInCode("CheckAsync: management_report")]
         public Task<IActionResult> ModulePdf(string module, [FromQuery] string period = "monthly", [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null,
             [FromQuery] int? branchId = null, CancellationToken ct = default)
         {
@@ -111,6 +115,7 @@ namespace ProBix.Controllers
 
         /// <summary>When the report is sent on WhatsApp and to which numbers (the same numbers the daily attendance report uses).</summary>
         [HttpGet("schedule")]
+        [PermissionCheckedInCode("CheckAsync: management_report")]
         public async Task<IActionResult> GetSchedule()
         {
             var denied = await CheckAsync();
@@ -135,6 +140,7 @@ namespace ProBix.Controllers
 
         /// <summary>Changing the schedule needs Write on management_report.</summary>
         [HttpPut("schedule")]
+        [PermissionCheckedInCode("CheckAsync: management_report")]
         public async Task<IActionResult> SaveSchedule([FromBody] ScheduleRequest request)
         {
             var denied = await CheckAsync(EPermissionType.Write);
@@ -162,6 +168,7 @@ namespace ProBix.Controllers
 
         /// <summary>Sends the report for the chosen period to the configured WhatsApp numbers right now (a test or a one-off).</summary>
         [HttpPost("send-now")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> SendNow([FromQuery] string period = "daily", [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null, CancellationToken ct = default)
         {
             var denied = await CheckAsync(EPermissionType.Write);

@@ -34,19 +34,19 @@ namespace ProBix.Entity.Recruitment
     {
         /// Human-friendly reference, e.g. JC-2026-001. Candidates quote it when applying by email.
         [Required]
-        [Column("code", TypeName = "varchar(30)")]
+        [Column("code")]
         [JsonPropertyName("code")]
         [MaxLength(30)]
         public string Code { get; set; } = string.Empty;
 
         [Required]
-        [Column("title", TypeName = "nvarchar(255)")]
+        [Column("title")]
         [JsonPropertyName("title")]
         [MaxLength(255)]
         public string Title { get; set; } = string.Empty;
 
         [Required]
-        [Column("slug", TypeName = "varchar(300)")]
+        [Column("slug")]
         [JsonPropertyName("slug")]
         [MaxLength(300)]
         public string Slug { get; set; } = string.Empty;
@@ -59,7 +59,7 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("branch_id")]
         public int? BranchId { get; set; }
 
-        [Column("location", TypeName = "nvarchar(255)")]
+        [Column("location")]
         [JsonPropertyName("location")]
         [MaxLength(255)]
         public string? Location { get; set; }
@@ -93,13 +93,13 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("is_salary_negotiable")]
         public bool IsSalaryNegotiable { get; set; }
 
-        [Column("education", TypeName = "nvarchar(500)")]
+        [Column("education")]
         [JsonPropertyName("education")]
         [MaxLength(500)]
         public string? Education { get; set; }
 
         /// Comma-separated skill tags (e.g. "Excel, Sales, Negotiation").
-        [Column("skills", TypeName = "nvarchar(1000)")]
+        [Column("skills")]
         [JsonPropertyName("skills")]
         [MaxLength(1000)]
         public string? Skills { get; set; }

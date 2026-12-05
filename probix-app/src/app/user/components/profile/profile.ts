@@ -1,3 +1,5 @@
+import { MenuStore } from '@/store/user/menu.store';
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -82,6 +84,7 @@ import { ResignationApply } from '@/resignation/components/resignation-apply/res
     ]
 })
 export class ProfileComponent implements OnInit {
+    private readonly menuStore = inject(MenuStore);
     userRoleStore = inject(UserRoleStore);
     http = inject(HttpClient);
     messageService = inject(MessageService);
@@ -123,7 +126,7 @@ export class ProfileComponent implements OnInit {
         const user = this.userRoleStore.user();
         if (user?.isSuper) return true;
         const roles = this.userRoleStore.roles();
-        return roles?.some((r: any) => r.role?.accessLevel > 0 && r.role?.name === 'HR Executive') || false;
+        return this.menuStore.hasPermission(AccessKeyEnum.HrEmployeeRecords);
     }
 
     /** Can the current viewer edit the profile being shown. */

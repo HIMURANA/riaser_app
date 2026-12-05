@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 
 namespace ProBix.Controllers.Recruitment
@@ -84,6 +85,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet("status")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Status()
         {
             try
@@ -99,6 +101,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Reads the mailbox right now (works even while automatic checking is switched off — handy for testing the login).
         [HttpPost("run")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Run()
         {
             try
@@ -118,6 +121,7 @@ namespace ProBix.Controllers.Recruitment
         /// is not imported again (each candidate remembers the email it came from). Recent mail that was only ignored
         /// is simply looked at afresh on the next check.
         [HttpDelete("history")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> ClearHistory()
         {
             try

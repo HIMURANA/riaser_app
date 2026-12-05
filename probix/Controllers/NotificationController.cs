@@ -4,11 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using System.Security.Claims;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
+    [SelfService("the caller's own notifications")]
     public class NotificationController : ControllerBase
     {
         private readonly AppDbContext _db;

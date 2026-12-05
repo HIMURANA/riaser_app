@@ -9,6 +9,9 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     [Route("api/[controller]")]
@@ -35,9 +38,36 @@ namespace ProBix.Controllers
             _environment = environment;
         }
 
+        /// <summary>
+        /// GET /api/user/with-permission?key=pool_sales_advisor&amp;branchId= — active users whose role holds the key with read
+        /// (a user pool like "sales advisors", or any screen key). Replaces front-end filters on department / access level.
+        /// Super users are not listed (they are not members of pools).
+        /// </summary>
+        [HttpGet("with-permission")]
+        [SelfService("user pickers (names / roles only)")]
+        public async Task<IActionResult> GetUsersWithPermission([FromQuery] string? key, [FromQuery] int? branchId)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Length > 200)
+                return Ok(new { success = false, message = "key is required." });
+
+            var roleIds = RowAccess.RolesWith(_db, key.Trim());
+            var rows = await _db.UserRoles.AsNoTracking()
+                .Where(ur => roleIds.Contains(ur.RoleId) && ur.User!.IsActive != false && ur.User.IsSuper != true
+                             && (branchId == null || ur.BranchId == branchId))
+                .Select(ur => new { ur.UserId, ur.User!.Name, ur.User.EmployeeId, ur.User.ImgUrl, ur.BranchId, RoleName = ur.Role!.Name })
+                .ToListAsync();
+
+            var data = rows.GroupBy(r => r.UserId).Select(g => g.First())
+                .OrderBy(r => r.Name)
+                .Select(r => new { id = r.UserId, name = r.Name, employee_id = r.EmployeeId, img_url = r.ImgUrl, branch_id = r.BranchId, role_name = r.RoleName })
+                .ToList();
+            return Ok(new { success = true, data });
+        }
+
         /// <summary>GET /api/user/list — list all users (any authenticated user)</summary>
         [HttpGet("list")]
         [Authorize]
+        [SelfService("user pickers (names / roles only)")]
         public async Task<IActionResult> GetUser()
         {
             try
@@ -64,6 +94,7 @@ namespace ProBix.Controllers
         /// <summary>GET /api/user/me — get my own profile</summary>
         [HttpGet("me")]
         [Authorize]
+        [SelfService("own profile")]
         public async Task<IActionResult> GetMyProfile()
         {
             try
@@ -90,6 +121,7 @@ namespace ProBix.Controllers
         /// </summary>
         [HttpPatch("update-profile")]
         [Authorize]
+        [SelfService("own profile")]
         public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
         {
             try
@@ -124,6 +156,7 @@ namespace ProBix.Controllers
         /// </summary>
         [HttpPost("upload-avatar")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> UploadAvatar(IFormFile file)
         {
             try
@@ -180,26 +213,14 @@ namespace ProBix.Controllers
             }
         }
 
-        private async Task<bool> IsCallerHrOrAdmin(int callerId)
-        {
-            var user = await _db.Users.FindAsync(callerId);
-            if (user?.IsSuper == true) return true;
-
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-            if (userRoleIdClaim == null || !int.TryParse(userRoleIdClaim, out int userRoleId)) return false;
-
-            var userRole = await _db.UserRoles.FindAsync(userRoleId);
-            if (userRole == null) return false;
-
-            var role = await _db.Roles.FindAsync(userRole.RoleId);
-            return role != null && role.DepartmentId == 6 && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerHrOrAdmin(int callerId) => this.HasPermissionAsync(AccessKeys.HrEmployeeRecords); // Access Rules key, managed in Role Permission
 
         /// <summary>
         /// GET /api/user/admin/{targetUserId} — HR/admin-only: view any user's profile + roles.
         /// </summary>
         [HttpGet("admin/{targetUserId:int}")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> AdminGetUser(int targetUserId)
         {
             try
@@ -229,6 +250,7 @@ namespace ProBix.Controllers
         /// </summary>
         [HttpPatch("admin/update-user/{targetUserId:int}")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> AdminUpdateUser(int targetUserId, [FromBody] AdminUpdateUserRequest request)
         {
             try
@@ -279,6 +301,7 @@ namespace ProBix.Controllers
         /// </summary>
         [HttpPut("admin/{targetUserId:int}/verify-profile")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> VerifyProfile(int targetUserId)
         {
             try

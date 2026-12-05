@@ -37,8 +37,6 @@ export class LeadSlaSummary {
     private menuStore = inject(MenuStore);
     private userRoleStore = inject(UserRoleStore);
 
-    private readonly QC_SUPERVISOR_ROLE_ID = 11;
-
     periods: { value: Period; label: string; days: number }[] = [
         { value: 'yesterday', label: 'Last day', days: 1 },
         { value: 'week', label: 'Weekly', days: 7 },
@@ -50,9 +48,9 @@ export class LeadSlaSummary {
     showHelp = signal(false);
 
     canView = computed(() => {
-        const role = this.userRoleStore.roles()?.[0]?.role;
-        const byRole = !!role && (role.accessLevel >= 100 || (role.departmentId == 2 && role.accessLevel >= 2) || role.id === this.QC_SUPERVISOR_ROLE_ID);
-        return byRole || this.menuStore.hasPermission(ContentKeyEnum.LeadFollowUpSpeed, PermissionEnum.Read);
+        // Whole-team numbers: data scope branch / all on the speed or SLA screen (Role Permission screen).
+        const wide = (s: string | null) => s === 'all' || s === 'branch';
+        return wide(this.menuStore.dataScope(ContentKeyEnum.LeadFollowUpSpeed)) || wide(this.menuStore.dataScope('lead_follow_up_sla'));
     });
 
     canOpenReport = computed(() => this.menuStore.hasMenu('lead_follow_up_sla'));

@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Lead;
 using ProBix.Entity.Product;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Media;
 using System.Security.Claims;
 using System.Text.Json;
@@ -17,6 +18,7 @@ namespace ProBix.Controllers
     [Route("api/ad-queries")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class AdQueryController : ControllerBase
     {
         private readonly AppDbContext _db;
@@ -403,6 +405,7 @@ namespace ProBix.Controllers
 
         /// Plays the voice note of a lead (for the sales person). Private file: only signed-in users get it.
         [HttpGet("~/api/lead/{leadId:int}/voice-note")]
+        [RequirePermission(AccessKeys.LeadAccess, EPermissionType.Read)]
         public async Task<IActionResult> GetVoiceNote(int leadId, [FromServices] ILeadVoiceNoteStorage storage)
         {
             var file = await _db.Leads.AsNoTracking().Where(l => l.Id == leadId).Select(l => l.VoiceNoteFile).FirstOrDefaultAsync();

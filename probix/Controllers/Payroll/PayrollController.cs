@@ -8,6 +8,7 @@ using ProBix.Entity.Payroll;
 using ProBix.Model.Payroll;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers.Payroll
@@ -46,26 +47,11 @@ namespace ProBix.Controllers.Payroll
             _uploadFolderPath = Path.Combine(environment.ContentRootPath, "uploads");
         }
 
-        private async Task<bool> IsCallerHrOrAdmin()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.DepartmentId == 6 && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerHrOrAdmin() => this.HasPermissionAsync(AccessKeys.HrPayrollManage); // Access Rules key, managed in Role Permission
 
         // POST /api/Payroll/generate — creates/refreshes a Draft run and generates a payslip per matching employee.
         [HttpPost("generate")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Generate([FromBody] PayrollGenerateRequest request)
         {
             try
@@ -170,6 +156,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpGet("runs")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetRuns([FromQuery] int? year, [FromQuery] int? month)
         {
             try
@@ -191,6 +178,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpGet("runs/{id}/payslips")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetRunPayslips(int id)
         {
             try
@@ -213,6 +201,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpGet("payslips")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetPayslips([FromQuery] int year, [FromQuery] int month, [FromQuery] int? branchId, [FromQuery] int? departmentId)
         {
             try
@@ -252,6 +241,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpPost("runs/{id}/finalize")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> FinalizeRun(int id)
         {
             try
@@ -277,6 +267,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpGet("payslip/{payslipId}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetPayslip(int payslipId)
         {
             try
@@ -307,6 +298,7 @@ namespace ProBix.Controllers.Payroll
         // Distinct from /my-payslips: this is what the Profile page's Payslips tab uses, since it may be
         // showing an employee other than the caller (HR looking at someone else's profile).
         [HttpGet("user/{userId}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetForUser(int userId, [FromQuery] int? year)
         {
             try
@@ -331,6 +323,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpGet("my-payslips")]
+        [SelfService("own payslips")]
         public async Task<IActionResult> GetMyPayslips([FromQuery] int? year)
         {
             try
@@ -352,6 +345,7 @@ namespace ProBix.Controllers.Payroll
         }
 
         [HttpGet("payslip/{payslipId}/pdf")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> DownloadPayslipPdf(int payslipId)
         {
             try

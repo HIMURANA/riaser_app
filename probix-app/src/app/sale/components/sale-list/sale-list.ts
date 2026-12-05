@@ -22,7 +22,7 @@ import { UserRoles } from '@/auth/auth.model';
 import { UsersStore } from '@/store/user/users.store';
 import { MenuStore } from '@/store/user/menu.store';
 import { MasterDataStore } from '@/store/master/master-data.store';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 
 @Component({
     selector: 'app-sale-list',
@@ -67,10 +67,10 @@ export class SaleList implements OnInit {
         return this.toOptions(this.activeUsers().filter((u) => deptId != null && u.roles.some((r) => r.role.departmentId === deptId && r.role.name?.toLowerCase() !== 'data collector')));
     });
 
-    dataCollectorOptions = computed(() => this.toOptions(this.activeUsers().filter((u) => u.roles.some((r) => r.role.name?.toLowerCase() === 'data collector'))));
+    dataCollectorOptions = computed(() => this.toOptions(this.activeUsers().filter((u) => u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolDataCollector)))));
 
-    /** Reuses the existing "Customer Care Executive" role for the Call Center stipend (no dedicated Call Center role). */
-    callCenterPersonOptions = computed(() => this.toOptions(this.activeUsers().filter((u) => u.roles.some((r) => r.role.name?.toLowerCase() === 'customer care executive'))));
+    /** Call Center stipend: members of the customer care pool (Role Permission > Access Rules). */
+    callCenterPersonOptions = computed(() => this.toOptions(this.activeUsers().filter((u) => u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolCustomerCare)))));
     marketingPersonOptions = computed(() => {
         const deptId = this.marketingDepartmentId();
         return this.toOptions(this.activeUsers().filter((u) => deptId != null && u.roles.some((r) => r.role.departmentId === deptId)));

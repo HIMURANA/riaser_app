@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 
 namespace ProBix.Controllers.Recruitment
@@ -47,6 +48,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// For the composer: which templates exist and which are approved.
         [HttpGet("templates")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetTemplates()
         {
             if (!await _permissions.HasAsync(User, "hiring_pipeline", EPermissionType.Read)) return Forbidden("view the hiring pipeline");
@@ -55,6 +57,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// For the admin page: live status from Meta.
         [HttpGet("templates/status")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetStatus()
         {
             if (!await _permissions.HasAsync(User, "whatsapp_templates", EPermissionType.Read)) return Forbidden("view WhatsApp templates");
@@ -62,6 +65,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPost("templates/submit")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Submit()
         {
             if (!await _permissions.HasAsync(User, "whatsapp_templates", EPermissionType.Write)) return Forbidden("submit WhatsApp templates");

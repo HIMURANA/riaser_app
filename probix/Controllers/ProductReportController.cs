@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity.Product;
+using ProBix.Entity.Auth;
 using ProBix.Repository;
+using ProBix.Service;
+using ProBix.Service.Access;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
@@ -21,7 +24,6 @@ namespace ProBix.Controllers
     public class ProductReportController : ControllerBase
     {
         private const int MaxRangeDays = 366;
-        private const int QcSupervisorRoleId = 11;
         private const double SqftPerKatha = 720;
         private const double DayMs = 86_400_000.0;
 
@@ -73,6 +75,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Get([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] int? branchId,
             [FromQuery] PurposeType? purpose, [FromQuery] int? productPersonId, [FromQuery] int? dcId, [FromQuery] int? stuckDays)
         {
@@ -98,6 +101,11 @@ namespace ProBix.Controllers
 
             // ---- products in scope -------------------------------------------------------------
             var q = _db.ProductBasicInfo.AsNoTracking().AsQueryable();
+            // Business lines (purpose_*): activities and follow-ups below are limited to these products too.
+            var lines = await this.BusinessLinesAsync(_db);
+            var allLines = lines.All;
+            var lineList = lines.List;
+            q = q.Where(p => allLines || lineList.Contains(p.Purpose));
             if (branchId.HasValue) q = q.Where(p => p.BranchId == branchId.Value);
             if (purpose.HasValue) q = q.Where(p => p.Purpose == purpose.Value);
             if (productPersonId.HasValue) q = q.Where(p => p.ProductPersonId == productPersonId.Value);
@@ -164,12 +172,15 @@ namespace ProBix.Controllers
             var fuBacklog = fu.Where(f => !f.Done && f.Date < nowMs).ToList();
 
             // ---- users -------------------------------------------------------------------------
+            // Teams come from user pools (Role Permission > Access Rules), not from department ids.
+            var personRoles = RowAccess.RolesWith(_db, AccessKeys.PoolProductAdvisor);
+            var collectorRoles = RowAccess.RolesWith(_db, AccessKeys.PoolDataCollector);
             var userRows = await (from ur in _db.UserRoles.AsNoTracking()
-                                  select new { ur.UserId, ur.BranchId, Dept = ur.Role!.DepartmentId, Level = ur.Role.AccessLevel, Active = ur.User!.IsActive != false, Super = ur.User.IsSuper == true }).ToListAsync();
-            var personIds = userRows.Where(u => u.Dept == 3 && u.Level == 2 && u.Active && !u.Super && (!branchId.HasValue || u.BranchId == branchId)).Select(u => u.UserId)
+                                  select new { ur.UserId, ur.BranchId, Person = personRoles.Contains(ur.RoleId), Collector = collectorRoles.Contains(ur.RoleId), Active = ur.User!.IsActive != false, Super = ur.User.IsSuper == true }).ToListAsync();
+            var personIds = userRows.Where(u => u.Person && u.Active && !u.Super && (!branchId.HasValue || u.BranchId == branchId)).Select(u => u.UserId)
                 .Union(products.Where(p => p.PersonId.HasValue).Select(p => p.PersonId!.Value)).Distinct()
                 .Where(id => !productPersonId.HasValue || id == productPersonId).ToList();
-            var collectorIds = userRows.Where(u => u.Dept == 3 && u.Level == 1 && u.Active && !u.Super && (!branchId.HasValue || u.BranchId == branchId)).Select(u => u.UserId)
+            var collectorIds = userRows.Where(u => u.Collector && u.Active && !u.Super && (!branchId.HasValue || u.BranchId == branchId)).Select(u => u.UserId)
                 .Union(products.Select(p => p.DcId)).Distinct()
                 .Where(id => !dcId.HasValue || id == dcId).ToList();
 
@@ -469,23 +480,21 @@ namespace ProBix.Controllers
                 return (null, null, null, Ok(new { success = false, message = "User role not found" }));
             var me = int.Parse(callerId);
 
-            // Admin / Product manager+ / QC / Marketing managers (onboard approvers): everything.
-            if (role.AccessLevel >= 100 || (role.DepartmentId == 3 && role.AccessLevel >= 3) || role.Id == QcSupervisorRoleId || (role.DepartmentId == 4 && role.AccessLevel >= 3))
-                return (requestedBranch, requestedPerson, requestedDc, null);
-
-            // Product advisor (product person): their own products.
-            if (role.DepartmentId == 3 && role.AccessLevel == 2)
-                return (userRole.BranchId, me, requestedDc, null);
-
-            // Data collector: the products they collected.
-            if (role.DepartmentId == 3 && role.AccessLevel == 1)
-                return (userRole.BranchId, requestedPerson, me, null);
-
-            var granted = await _db.MenuPermissions.AsNoTracking()
-                .AnyAsync(p => p.RoleId == role.Id && p.IsRead && p.Menu!.ContentKey == "product_report");
-            if (granted) return (requestedBranch, requestedPerson, requestedDc, null);
-
-            return (null, null, null, StatusCode(403, new { success = false, message = "Not allowed" }));
+            // Who sees what is the data scope of "product_report" in the Role Permission screen (no read = not allowed).
+            switch (await this.DataScopeAsync(AccessKeys.ProductReport))
+            {
+                case EDataScope.All:
+                    return (requestedBranch, requestedPerson, requestedDc, null);
+                case EDataScope.Branch:
+                    return (userRole.BranchId ?? requestedBranch, requestedPerson, requestedDc, null);
+                case EDataScope.Own:
+                    // Data collectors own the products they collected; everyone else the products they are the product person of.
+                    return await this.InPoolAsync(AccessKeys.PoolDataCollector)
+                        ? (userRole.BranchId, requestedPerson, me, null)
+                        : (userRole.BranchId, me, requestedDc, null);
+                default:
+                    return (null, null, null, StatusCode(403, new { success = false, message = "Not allowed" }));
+            }
         }
 
         private class ActRow

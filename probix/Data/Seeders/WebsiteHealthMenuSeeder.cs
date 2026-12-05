@@ -19,8 +19,7 @@ namespace ProBix.Data.Seeders
             var folder = await _db.Menus.FirstOrDefaultAsync(m => m.ContentKey == "folder_website_home");
             if (folder == null) return; // the Website tree is not there yet
 
-            await using var tx = await _db.Database.BeginTransactionAsync(); // IDENTITY_INSERT is per connection: keep one
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus ON");
+            await using var tx = await _db.Database.BeginTransactionAsync(); // one transaction: explicit-Id insert + sequence reset
             var id = (await _db.Menus.MaxAsync(m => (int?)m.Id) ?? 0) + 1;
             _db.Menus.Add(new Menu
             {
@@ -36,7 +35,7 @@ namespace ProBix.Data.Seeders
                 SerialNo = 9
             });
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus OFF");
+            await _db.ResetIdentitySequenceAsync<Menu>();
             await tx.CommitAsync();
             _ran = true;
         }

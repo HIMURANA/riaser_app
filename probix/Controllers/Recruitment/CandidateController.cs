@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Recruitment;
 using ProBix.Model.Recruitment;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 using System.Text.RegularExpressions;
 
@@ -99,6 +100,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetAll([FromQuery(Name = "job_circular_id")] int? jobCircularId)
         {
             try
@@ -118,6 +120,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpGet("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetById(int id)
         {
             try
@@ -135,6 +138,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Manual add. If a CV was uploaded first (POST cv/extract) its stored name arrives in cv_file.
         [HttpPut]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Add([FromBody] CandidateRequest request)
         {
             try
@@ -176,6 +180,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update([FromBody] CandidateRequest request)
         {
             try
@@ -204,6 +209,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch("{id:int}/status")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> SetStatus(int id, [FromBody] CandidateStatusRequest request)
         {
             try
@@ -224,6 +230,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpDelete("{id:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -249,6 +256,7 @@ namespace ProBix.Controllers.Recruitment
         /// Nothing is saved as a candidate yet — the browser reviews/edits, then calls PUT.
         [HttpPost("cv/extract")]
         [RequestSizeLimit(CvStorageService.MaxBytes + 1024 * 1024)]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> ExtractCv(IFormFile file)
         {
             try
@@ -312,6 +320,7 @@ namespace ProBix.Controllers.Recruitment
         /// Replace (or add) the CV of an existing candidate; optionally fill empty profile fields from it.
         [HttpPost("{id:int}/cv")]
         [RequestSizeLimit(CvStorageService.MaxBytes + 1024 * 1024)]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> UploadCv(int id, IFormFile file, [FromQuery] bool parse = true)
         {
             try
@@ -360,6 +369,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Re-run AI on the stored CV (e.g. the first attempt failed). Only fills fields that are still empty.
         [HttpPost("{id:int}/reparse")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Reparse(int id)
         {
             try
@@ -395,6 +405,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Permission-checked CV download (the file is never reachable through a public URL).
         [HttpGet("{id:int}/cv")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> DownloadCv(int id)
         {
             try

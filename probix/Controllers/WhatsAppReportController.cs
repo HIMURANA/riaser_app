@@ -5,12 +5,14 @@ using ProBix.Data;
 using ProBix.Entity.TimeClock;
 using ProBix.Model.TimeClock;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission(AccessKeys.AttendanceSheet)] // attendance sheet widget settings
     public class WhatsAppReportController : ControllerBase
     {
         private readonly AppDbContext _db;

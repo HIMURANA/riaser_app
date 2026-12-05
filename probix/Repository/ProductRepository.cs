@@ -3,6 +3,7 @@ using ProBix.Data;
 using ProBix.Entity.Auth;
 using ProBix.Entity.Product;
 using ProBix.Model.Product.Dto;
+using ProBix.Service.Access;
 
 namespace ProBix.Repository
 {
@@ -14,29 +15,18 @@ namespace ProBix.Repository
         {
             _context = context;
         }
+        public async Task<bool> CanSeeProductAsync(UserRole userRole, int productId) =>
+            await (await ScopedQueryAsync(userRole, null, null)).AnyAsync(p => p.Id == productId);
+
         /// <summary>
-        /// Products the caller may see (department 3 is limited to its own / its branch's products), optionally narrowed
-        /// to a purpose and to the latest onboarding status. Status "All" means approved for listing and not rejected
+        /// Products the caller may see (data scope of manage_product: own / branch / all, see RowAccess.ApplyToProducts), optionally
+        /// narrowed to a purpose and to the latest onboarding status. Status "All" means approved for listing and not rejected
         /// or sold out (statuses 2-8). Shared by the full list and the light picker list so both obey the same rules.
         /// </summary>
-        private IQueryable<ProductBasicInfo> ScopedQuery(UserRole userRole, PurposeType? purpose, ProductOnboardStatus? status)
+        private async Task<IQueryable<ProductBasicInfo>> ScopedQueryAsync(UserRole userRole, PurposeType? purpose, ProductOnboardStatus? status)
         {
-            // Build base query
-            var query = _context.ProductBasicInfo
-                .AsQueryable();
-
-            if (userRole.Role.AccessLevel == 1 && userRole?.Role?.DepartmentId == 3)
-            {
-                query = query.Where(p => p.DcId == userRole.UserId);
-            }
-            else if ((userRole.Role.AccessLevel == 2) && userRole?.Role?.DepartmentId == 3)
-            {
-                query = query.Where(p => p.ProductPersonId == userRole.UserId);
-            }
-            else if (userRole.Role.AccessLevel == 3 && userRole?.Role?.DepartmentId == 3)
-            {
-                query = query.Where(p => p.BranchId == userRole.BranchId);
-            }
+            var access = await RowAccess.ForAsync(_context, userRole, AccessKeys.ManageProduct, AccessKeys.PoolDataCollector);
+            var query = access.ApplyToProducts(_context.ProductBasicInfo.AsQueryable());
 
             if (purpose != null)
             {
@@ -77,7 +67,7 @@ namespace ProBix.Repository
 
         public async Task<List<ProductPickerOptionDto>> GetProductPickerOptions(UserRole userRole, ProductOnboardStatus? status)
         {
-            return await ScopedQuery(userRole, null, status)
+            return await (await ScopedQueryAsync(userRole, null, status))
                 .AsNoTracking()
                 .OrderByDescending(p => p.Id)
                 .Select(p => new ProductPickerOptionDto
@@ -99,7 +89,7 @@ namespace ProBix.Repository
 
         public async Task<List<ProductBasicInfoDto>> GetProductBasicInfo(UserRole userRole, PurposeType? purpose, ProductOnboardStatus? status, string? dcId, string? branch, string? productPerson)
         {
-            var query = ScopedQuery(userRole, purpose, status);
+            var query = await ScopedQueryAsync(userRole, purpose, status);
 
             if (!string.IsNullOrWhiteSpace(dcId))
             {

@@ -7,6 +7,9 @@ using ProBix.Model.TimeClock;
 using ProBix.Repository;
 using System.Security.Claims;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     [Authorize]
@@ -28,6 +31,7 @@ namespace ProBix.Controllers
         /// Returns all holidays for the given year, including recurring ones.
         /// </summary>
         [HttpGet]
+        [SelfService("holiday calendar is visible to every employee")]
         public async Task<IActionResult> GetHolidays([FromQuery] int? year)
         {
             try
@@ -88,6 +92,7 @@ namespace ProBix.Controllers
         /// Used by the frontend to disable dates in the date-picker.
         /// </summary>
         [HttpGet("dates")]
+        [SelfService("holiday calendar is visible to every employee")]
         public async Task<IActionResult> GetHolidayDates([FromQuery] int? year)
         {
             try
@@ -129,6 +134,7 @@ namespace ProBix.Controllers
         /// POST /api/Holiday — create a new holiday
         /// </summary>
         [HttpPost]
+        [RequirePermission("holiday")]
         public async Task<IActionResult> CreateHoliday([FromBody] HolidayRequest request)
         {
             try
@@ -173,6 +179,7 @@ namespace ProBix.Controllers
         /// PUT /api/Holiday/{id} — update a holiday
         /// </summary>
         [HttpPut("{id}")]
+        [RequirePermission("holiday")]
         public async Task<IActionResult> UpdateHoliday(int id, [FromBody] HolidayRequest request)
         {
             try
@@ -203,6 +210,7 @@ namespace ProBix.Controllers
         /// DELETE /api/Holiday/{id} — delete a holiday
         /// </summary>
         [HttpDelete("{id}")]
+        [RequirePermission("holiday")]
         public async Task<IActionResult> DeleteHoliday(int id)
         {
             try
@@ -225,6 +233,7 @@ namespace ProBix.Controllers
         /// Check if a specific Unix ms date is a holiday. Returns holiday info or null.
         /// </summary>
         [HttpGet("check")]
+        [SelfService("holiday calendar is visible to every employee")]
         public async Task<IActionResult> CheckHoliday([FromQuery] long date)
         {
             try

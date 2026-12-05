@@ -4,6 +4,7 @@ using ProBix.Entity.Auth;
 using ProBix.Model.Media;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Media;
 using System.Security.Claims;
 
@@ -16,6 +17,7 @@ namespace ProBix.Controllers.Media
     [Route("api/media-request")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class MediaRequestController : ControllerBase
     {
         private static readonly string[] ReadKeys =

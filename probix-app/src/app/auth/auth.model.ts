@@ -1,3 +1,4 @@
+import { DataScope } from '@/core/models/permission.model';
 export interface LoginRequest {
     phoneOrEmail: string;
     password: string;
@@ -106,4 +107,6 @@ export interface IMenuItem {
     is_write: boolean;
     is_delete: boolean;
     is_print: boolean;
+    /** Rows the role sees for this feature: own, branch or all (Role Permission screen). */
+    data_scope?: DataScope;
 }

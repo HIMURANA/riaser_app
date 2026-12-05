@@ -1,4 +1,4 @@
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { environment } from '@/environments/environment';
 import { Lead, LeadActivityStatus, LeadProgressRequest, LeadSteps } from '@/lead-management/models/lead.model';
 import { LeadService } from '@/lead-management/services/lead.service';
@@ -92,12 +92,12 @@ export class LeadFollowUp implements OnDestroy {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
 
-    purposeOptions = PurposeOptions;
+    purposeOptions = PurposeOptions.filter((o) => this.menuStore.allowsPurpose(o.value)); // only the role's business lines
     leadActivityStatus = LeadActivityStatus;
     private ref?: DynamicDialogRef;
 
     private q = this.route.snapshot.queryParams;
-    purpose = signal<string>(this.q['purpose']?.toString() || PurposeEnum.Sell);
+    purpose = signal<string>(this.q['purpose']?.toString() || ((this.menuStore.allowedPurposes()[0] as PurposeEnum | undefined) ?? PurposeEnum.Sell));
     status = signal<number>(this.q['status'] != null ? +this.q['status'] : LeadActivityStatus.Assign);
     missed = signal<MissedFilter>('');
     seller = signal<number | null>(null);
@@ -151,7 +151,7 @@ export class LeadFollowUp implements OnDestroy {
     sellerOptions = computed(() =>
         this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == DepartmentEnum.Sales && r.role.accessLevel == 1))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u) => ({ label: u.user.name, value: u.user.id }))
     );
 
@@ -273,7 +273,10 @@ export class LeadFollowUp implements OnDestroy {
 
     canMoveForward(lead: Lead): boolean {
         const s = lead.latestLeadActivity?.status;
-        return !!s && s >= LeadActivityStatus.Transfer && s <= LeadActivityStatus.Token;
+        if (!s || s < LeadActivityStatus.Transfer || s > LeadActivityStatus.Token) return false;
+        // Step forward is permission-driven: the role needs the key of the stage the lead moves to.
+        const next = s === LeadActivityStatus.Transfer || s === LeadActivityStatus.Assign ? LeadActivityStatus.KYC : s + 1;
+        return this.menuStore.canMoveLead(next);
     }
 
     // ---- registration edit ----------------------------------------------------------------------
@@ -352,8 +355,7 @@ export class LeadFollowUp implements OnDestroy {
 
     /** Sales advisor: may not junk a lead, only ask the person who assigned it (see LeadJunkRequestController). */
     isSellerRole = computed(() => {
-        const role = this.userRoleStore.roles()?.[0]?.role;
-        return role?.departmentId == 2 && role?.accessLevel == 1;
+        return this.menuStore.inPool(AccessKeyEnum.PoolSalesAdvisor);
     });
 
     confirmJunk() {

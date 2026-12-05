@@ -1,3 +1,4 @@
+import { AccessKeyEnum, ContentKeyEnum } from '@/core/models/permission.model';
 import { ManagementReportService } from '@/report/services/management-report.service';
 import { MenuStore } from '@/store/user/menu.store';
 import { WeekStartService } from '@/shared/services/week-start.service';
@@ -57,6 +58,7 @@ export const STAGE_LABELS: Record<string, string> = {
     styleUrls: ['../sales-report/sales-report.scss', '../lead-report/lead-report.scss', './product-report.scss']
 })
 export class ProductReport {
+    private readonly menuStore = inject(MenuStore);
     private mgmtReport = inject(ManagementReportService);
     private mgmtMenu = inject(MenuStore);
     /** The management report PDF of this module is only offered to people who may open the Management Report. */
@@ -111,25 +113,25 @@ export class ProductReport {
 
     // ---- who is looking -------------------------------------------------------------------------
     private role = computed(() => this.userRoleStore.roles()?.[0]?.role);
-    private dept = computed(() => this.role()?.departmentId);
-    private level = computed(() => this.role()?.accessLevel ?? 0);
-    isPersonOnly = computed(() => this.dept() == 3 && this.level() == 2);
-    isCollectorOnly = computed(() => this.dept() == 3 && this.level() == 1);
+    /** Data scope of product_report (Role Permission screen); for own, data collectors see what they collected, others their own products. */
+    private ownScope = computed(() => this.menuStore.dataScope(ContentKeyEnum.ProductReport) === 'own');
+    isPersonOnly = computed(() => this.ownScope() && !this.menuStore.inPool(AccessKeyEnum.PoolDataCollector));
+    isCollectorOnly = computed(() => this.ownScope() && this.menuStore.inPool(AccessKeyEnum.PoolDataCollector));
     canPickBranch = computed(() => !this.isPersonOnly() && !this.isCollectorOnly());
     canPickPerson = computed(() => !this.isPersonOnly());
     canPickCollector = computed(() => !this.isCollectorOnly());
 
     branchOptions = computed(() => this.masterData.items().branches.map((b) => ({ label: b.name ?? `Branch ${b.id}`, value: b.id })));
 
-    private staff(level: number) {
+    private staff(pool: AccessKeyEnum) {
         const branch = this.branchId();
         return this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == 3 && r.role.accessLevel == level && (branch == null || r.branchId == branch)))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, pool) && (branch == null || r.branchId == branch)))
             .map((u) => ({ label: u.user.name, value: u.user.id }));
     }
-    personOptions = computed(() => this.staff(2));
-    collectorOptions = computed(() => this.staff(1));
+    personOptions = computed(() => this.staff(AccessKeyEnum.PoolProductAdvisor));
+    collectorOptions = computed(() => this.staff(AccessKeyEnum.PoolDataCollector));
 
     // ---- period ---------------------------------------------------------------------------------
     range = computed<{ from: Date | null; to: Date | null; error: string | null }>(() => {

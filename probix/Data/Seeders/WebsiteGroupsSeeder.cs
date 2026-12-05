@@ -74,12 +74,11 @@ namespace ProBix.Data.Seeders
 
             await using var tx = await _db.Database.BeginTransactionAsync();
             await _db.Database.ExecuteSqlRawAsync(@"
-IF OBJECT_ID('bak3_menus_20261020') IS NULL SELECT * INTO bak3_menus_20261020 FROM menus;
-IF OBJECT_ID('bak3_menu_permission_20261020') IS NULL SELECT * INTO bak3_menu_permission_20261020 FROM menu_permission;
-IF OBJECT_ID('bak3_menu_group_20261020') IS NULL SELECT * INTO bak3_menu_group_20261020 FROM menu_group;");
+CREATE TABLE IF NOT EXISTS bak3_menus_20261020 AS SELECT * FROM menus;
+CREATE TABLE IF NOT EXISTS bak3_menu_permission_20261020 AS SELECT * FROM menu_permission;
+CREATE TABLE IF NOT EXISTS bak3_menu_group_20261020 AS SELECT * FROM menu_group;");
 
             // groups
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menu_group ON");
             var groupIds = new Dictionary<string, int>();
             var nextGroupId = (await _db.MenuGroups.MaxAsync(g => (int?)g.Id) ?? 0) + 1;
             foreach (var g in Groups)
@@ -99,10 +98,9 @@ IF OBJECT_ID('bak3_menu_group_20261020') IS NULL SELECT * INTO bak3_menu_group_2
                 groupIds[g.Key] = existing.Id;
             }
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menu_group OFF");
+            await _db.ResetIdentitySequenceAsync<MenuGroup>();
 
             // menus: move the existing ones, create the new "Texts" screens
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus ON");
             var menus = await _db.Menus.ToListAsync();
             var names = menus.Select(m => m.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var keys = menus.Select(m => m.ContentKey!).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -125,7 +123,7 @@ IF OBJECT_ID('bak3_menu_group_20261020') IS NULL SELECT * INTO bak3_menu_group_2
                 menu.SerialNo = it.Serial;
             }
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus OFF");
+            await _db.ResetIdentitySequenceAsync<Menu>();
 
             // the temporary group of the previous step is empty now
             var site = await _db.MenuGroups.FirstOrDefaultAsync(g => g.ContentKey == "website_site");

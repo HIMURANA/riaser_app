@@ -1,5 +1,8 @@
 export type PermissionType = 'read' | 'write' | 'delete' | 'print';
 
+/** Which rows a role sees for a feature (menu_permission.data_scope). */
+export type DataScope = 'own' | 'branch' | 'all';
+
 export interface FlatMenuPermission {
     content_key: string;
     is_read: boolean;
@@ -19,6 +22,12 @@ export enum PermissionEnum {
 export enum ContentKeyEnum {
     // Dashboard
     Dashboard = 'dashboard',
+
+    // Administrator
+    RoleManagement = 'role_management',
+    RolePermission = 'role_permission',
+    MenuManagement = 'menu_management',
+    MenuGroupManagement = 'menu_group_management',
 
     // Product
     ProductList = 'product_list',
@@ -53,6 +62,10 @@ export enum ContentKeyEnum {
     LeadFollowUp = 'lead_follow_up',
     UpcomingLeadFollowUp = 'upcoming_lead_follow_up',
     LeadFollowUpSpeed = 'lead_follow_up_speed',
+    LeadFollowUpSla = 'lead_follow_up_sla',
+    LeadReport = 'lead_report',
+    SalesReport = 'sales_report',
+    ProductReport = 'product_report',
     LeadRegistrations = 'lead_registrations',
     WhatsAppInbox = 'whatsapp_inbox',
     JunkRequest = 'junk_request',
@@ -153,3 +166,65 @@ export enum ContentKeyEnum {
     EmailIntake = 'email_intake',
     AddEmployee = 'add_employee'
 }
+
+/**
+ * Permission-only keys (menu rows that never show in the sidebar, grouped under "Access Rules" in the Role Permission screen).
+ * Mirrors probix Service/Access/AccessKeys.cs. Pools say who appears in a team / assignee list; the others gate actions.
+ */
+export enum AccessKeyEnum {
+    LeadAccess = 'lead_access',
+    LeadSupervise = 'lead_supervise',
+    HrEmployeeRecords = 'hr_employee_records',
+    HrNoticeManage = 'hr_notice_manage',
+    PasswordResetOthers = 'password_reset_others',
+    PoolSalesAdvisor = 'pool_sales_advisor',
+    PoolCustomerCare = 'pool_customer_care',
+    PoolQcSupervisor = 'pool_qc_supervisor',
+    PoolDataCollector = 'pool_data_collector',
+    PoolProductAdvisor = 'pool_product_advisor',
+    PoolProductTeam = 'pool_product_team',
+    PoolMarketing = 'pool_marketing',
+    PoolHr = 'pool_hr',
+    ProductAccess = 'product_access',
+    ProductEdit = 'product_edit',
+    ProductFollowUp = 'product_follow_up_work',
+    AssignLead = 'assign_lead',
+    PurposeSell = 'purpose_sell',
+    PurposeRent = 'purpose_rent',
+    PurposeLand = 'purpose_land'
+}
+
+/** Business line key per purpose value ('1' Sell, '2' Rent, '3' Land). A role sees only the lines it can read. */
+export const PURPOSE_KEYS: Readonly<Record<string, string>> = {
+    '1': AccessKeyEnum.PurposeSell,
+    '2': AccessKeyEnum.PurposeRent,
+    '3': AccessKeyEnum.PurposeLand
+};
+
+/** "Step forward" keys: lead stage (LeadActivityStatus value) -> key the role needs with write to move a lead there. */
+export const LEAD_STAGE_KEYS: Readonly<Record<number, string>> = {
+    2: AccessKeyEnum.AssignLead,
+    3: AccessKeyEnum.AssignLead,
+    4: 'lead_stage_kyc',
+    5: 'lead_stage_prospect',
+    6: 'lead_stage_high_prospect',
+    7: 'lead_stage_token',
+    8: 'lead_stage_registration',
+    9: 'lead_stage_hold',
+    10: 'lead_stage_junk'
+};
+
+/** "Step forward" keys: product onboarding step (ProductOnboardStatus value) -> key the role needs with write. */
+export const PRODUCT_STEP_KEYS: Readonly<Record<number, string>> = {
+    1: 'product_step_data_collect',
+    2: 'product_step_approve_listing',
+    3: 'product_step_features',
+    4: 'product_step_pricing',
+    5: 'product_step_visual',
+    6: 'product_step_mou',
+    7: 'product_step_onboard_request',
+    8: 'product_step_approve_onboard',
+    9: 'product_step_reject_listing',
+    10: 'product_step_reject_onboard',
+    11: 'product_step_sold_out'
+};

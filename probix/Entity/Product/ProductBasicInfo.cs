@@ -199,7 +199,7 @@ namespace ProBix.Entity.Product
         public string? Remarks { get; set; }
 
         /// Seller-facing description shown on the public website. Remarks stay internal and are never exposed.
-        [Column("public_description", TypeName = "nvarchar(max)")]
+        [Column("public_description")]
         public string? PublicDescription { get; set; }
 
         /// Why the data collector confirmed this is a different product although the seller/referrer phone is already on other listings.

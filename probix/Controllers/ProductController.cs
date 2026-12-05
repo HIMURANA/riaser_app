@@ -8,6 +8,7 @@ using ProBix.Model.Product.Dto;
 using ProBix.Model.TimeClock;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Media;
 using ProBix.Service.Submission;
 using System.Security.Claims;
@@ -16,6 +17,7 @@ namespace ProBix.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [RequirePermission(AccessKeys.ProductAccess, EPermissionType.Read)] // product module; rows: data scope + business lines; steps: product_step_* keys
     public class ProductController : ControllerBase
     {
         private readonly ILogger<TimeClockController> _logger;
@@ -77,6 +79,35 @@ namespace ProBix.Controllers
         /// Light product list for dropdowns (label, size, purpose, branch only). Same visibility rules and status filter
         /// as GET basic, but without the heavy columns and activity history, so it loads fast.
         /// </summary>
+        /// 401 / 403 when the caller may not see this product (data scope of manage_product + business lines). Null = allowed.
+        private async Task<IActionResult?> ProductDeniedAsync(int productId)
+        {
+            var userRoleId = User.FindFirstValue("user_role_id");
+            var userRole = string.IsNullOrEmpty(userRoleId) ? null : await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
+            if (userRole == null) return Unauthorized(new { success = false, message = "Unauthorized User" });
+            return await _productRepository.CanSeeProductAsync(userRole, productId)
+                ? null
+                : this.Forbidden("This property is outside your access (team scope or business line).");
+        }
+
+        /// 403 when the selected role does not hold the business line (purpose_*) of this purpose.
+        private async Task<IActionResult?> PurposeDeniedAsync(PurposeType purpose)
+        {
+            var key = AccessKeys.PurposeKeys.FirstOrDefault(kv => kv.Value == purpose).Key;
+            return key == null || await this.HasPermissionAsync(key, EPermissionType.Read)
+                ? null
+                : this.Forbidden($"Your role does not work with {purpose} properties.");
+        }
+
+        /// Step forward is permission-driven: each onboarding step has its own key (Access Rules > "Product step: ...").
+        private async Task<IActionResult?> StepDeniedAsync(ProductOnboardStatus status)
+        {
+            var key = AccessKeys.ProductStepKey(status);
+            if (key == null) return Ok(new { success = false, message = "This status cannot be set here." });
+            return await this.HasPermissionAsync(key, EPermissionType.Write) ? null : this.Forbidden("Your role may not move a property to this step.");
+        }
+
+
         [HttpGet("options")]
         [Authorize]
         public async Task<IActionResult> GetPickerOptions([FromQuery] ProductOnboardStatus? status)
@@ -166,6 +197,10 @@ namespace ProBix.Controllers
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(id);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (userId == null)
                 {
@@ -199,6 +234,10 @@ namespace ProBix.Controllers
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(id);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (userId == null)
                 {
@@ -232,6 +271,10 @@ namespace ProBix.Controllers
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(propertyId);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -270,6 +313,9 @@ namespace ProBix.Controllers
         {
             try
             {
+                var purposeDenied = await PurposeDeniedAsync(productBasicInfoRequest.Purpose);
+                if (purposeDenied != null) return purposeDenied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -385,10 +431,17 @@ namespace ProBix.Controllers
         // --- NEW API: Update Product Basic Info ---
         [HttpPut("basic/{id}")]
         [Authorize]
+        [RequirePermission(AccessKeys.ProductAccess, EPermissionType.Read), RequirePermission(AccessKeys.ProductEdit, EPermissionType.Write)]
         public async Task<IActionResult> UpdateProductBasicInfo(int id, [FromBody] ProductBasicInfoRequest productBasicInfoRequest)
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(id);
+                if (denied != null) return denied;
+                var purposeDenied = await PurposeDeniedAsync(productBasicInfoRequest.Purpose);
+                if (purposeDenied != null) return purposeDenied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -476,6 +529,15 @@ namespace ProBix.Controllers
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await StepDeniedAsync(productOnboardActivity.Status);
+                foreach (var pid in productOnboardActivity.ProductIds.Distinct())
+                {
+                    if (denied != null) break;
+                    denied = await ProductDeniedAsync(pid);
+                }
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -525,10 +587,15 @@ namespace ProBix.Controllers
 
         [HttpPut("feature")]
         [Authorize]
+        [RequirePermission(AccessKeys.ProductAccess, EPermissionType.Read), RequirePermission(AccessKeys.ProductEdit, EPermissionType.Write)]
         public async Task<IActionResult> AddProductAmenities([FromBody] ProductFeatureRequest productFeatureRequest)
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(productFeatureRequest.PropertyId);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -584,10 +651,15 @@ namespace ProBix.Controllers
 
         [HttpPut("price")]
         [Authorize]
+        [RequirePermission(AccessKeys.ProductAccess, EPermissionType.Read), RequirePermission(AccessKeys.ProductEdit, EPermissionType.Write)]
         public async Task<IActionResult> AddProductPrice([FromBody] ProductPriceRequest productPriceRequest)
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(productPriceRequest.PropertyId);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -665,6 +737,10 @@ namespace ProBix.Controllers
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(propertyId);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -697,10 +773,15 @@ namespace ProBix.Controllers
 
         [HttpPut("follow-up")]
         [Authorize]
+        [RequirePermission(AccessKeys.ProductAccess, EPermissionType.Read), RequirePermission(AccessKeys.ProductFollowUp, EPermissionType.Write)]
         public async Task<IActionResult> AddFollowUp([FromBody] ProductFollowUpRequest productFollowUpRequest)
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(productFollowUpRequest.PropertyId);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -750,6 +831,7 @@ namespace ProBix.Controllers
 
         [HttpPut("follow-up/complete")]
         [Authorize]
+        [RequirePermission(AccessKeys.ProductAccess, EPermissionType.Read), RequirePermission(AccessKeys.ProductFollowUp, EPermissionType.Write)]
         public async Task<IActionResult> CompleteFollowUp([FromForm] ProductFollowUpCompletedRequest request)
         {
             string savedFilePath = "";
@@ -844,6 +926,10 @@ namespace ProBix.Controllers
         {
             try
             {
+                // The product must be inside the caller's scope and business lines.
+                var denied = await ProductDeniedAsync(onboardApprovalRequest.ProductId);
+                if (denied != null) return denied;
+
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 var usereRoleId = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
 
@@ -856,7 +942,7 @@ namespace ProBix.Controllers
                         message = "Role not found!"
                     });
 
-                if (userRole!.Role?.DepartmentId != 4 || userRole?.Role.AccessLevel < 3 || userId == null || !userRole!.BranchId.HasValue)
+                if (userId == null || !userRole.BranchId.HasValue || !await this.HasPermissionAsync(AccessKeys.ProductOnboardApprove, EPermissionType.Write))
                 {
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }

@@ -7,6 +7,7 @@ using ProBix.Entity.Lead;
 using ProBix.Model.Lead;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 
 namespace ProBix.Controllers
@@ -18,6 +19,7 @@ namespace ProBix.Controllers
     [Route("api/lead-registration")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class LeadRegistrationController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -31,7 +33,7 @@ namespace ProBix.Controllers
 
         private sealed record Caller(int UserId, bool SeesOnlyOwn);
 
-        /// <summary>Same departments that may open leads (1-4). Level-1 sales advisors are limited to their own rows.</summary>
+        /// <summary>Same rule as opening leads (Access Rules > lead_access). Sales advisors (pool_sales_advisor) are limited to their own rows.</summary>
         private async Task<Caller?> GetCallerAsync()
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return null;
@@ -40,9 +42,9 @@ namespace ProBix.Controllers
 
             var userRole = await _userRoleRepository.GetUserRolesByIdAsync(userRoleId);
             var role = userRole?.Role;
-            if (role == null || role.DepartmentId is not (1 or 2 or 3 or 4)) return null;
+            if (role == null || !await this.HasPermissionAsync(AccessKeys.LeadAccess, EPermissionType.Read)) return null;
 
-            return new Caller(userId, role.DepartmentId == 2 && role.AccessLevel == 1);
+            return new Caller(userId, await this.InPoolAsync(AccessKeys.PoolSalesAdvisor));
         }
 
         [HttpGet("")]
@@ -54,6 +56,10 @@ namespace ProBix.Controllers
                 if (caller == null) return Unauthorized(new { success = false, message = "Unauthorized User" });
 
                 var query = _context.LeadRegistrations.AsNoTracking().AsQueryable();
+                var regLines = await this.BusinessLinesAsync(_context);
+                var regAll = regLines.All;
+                var regList = regLines.List;
+                query = query.Where(r => regAll || regList.Contains(r.Lead!.ClientRequirment!.Purpose)); // business lines
                 if (caller.SeesOnlyOwn) query = query.Where(r => r.SellerId == caller.UserId);
                 else if (seller.HasValue) query = query.Where(r => r.SellerId == seller.Value);
 

@@ -1,3 +1,5 @@
+import { MenuStore } from '@/store/user/menu.store';
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -734,6 +736,7 @@ import { UserRoleStore } from '@/store/user/user-role.store';
     ]
 })
 export class NoticeBoardWidget implements OnInit {
+    private readonly menuStore = inject(MenuStore);
     private noticeService = inject(NoticeService);
     private userRoleStore = inject(UserRoleStore);
     private messageService = inject(MessageService);
@@ -783,7 +786,7 @@ export class NoticeBoardWidget implements OnInit {
         const user = this.userRoleStore.user();
         if (user?.isSuper) return true;
         const roles = this.userRoleStore.roles();
-        return roles?.some((r: any) => r.role?.accessLevel > 0 && r.role?.name === 'HR Executive') || false;
+        return this.menuStore.hasPermission(AccessKeyEnum.HrNoticeManage);
     }
 
     ngOnInit() {

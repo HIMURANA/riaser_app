@@ -13,7 +13,7 @@ namespace ProBix.Data.Configurations
 
             // PI code: unique once assigned (QC sets it in the media workflow, onboard approval may change it).
             builder.Property(p => p.PropertyId).HasMaxLength(50);
-            builder.HasIndex(p => p.PropertyId).IsUnique().HasFilter("[property_id] IS NOT NULL");
+            builder.HasIndex(p => p.PropertyId).IsUnique().HasFilter("\"property_id\" IS NOT NULL");
         }
     }
 }

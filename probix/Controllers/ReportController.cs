@@ -6,6 +6,7 @@ using ProBix.Entity.Product;
 using ProBix.Entity.Sale;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers
 {
@@ -26,6 +27,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("product-follow-up")]
+        [RequirePermission("daily_activity", EPermissionType.Read)]
         public async Task<IActionResult> GetProductFollowUpReport(int? branchId = null, int? userId = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             var reportData = await _reportRepository.GetProductFollowUpAsync(branchId, userId, fromDate, toDate);
@@ -33,6 +35,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("lead-follow-up")]
+        [RequirePermission("daily_activity", EPermissionType.Read)]
         public async Task<IActionResult> GetLeadFollowUpReport(int? branchId = null, int? userId = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             var reportData = await _reportRepository.GetLeadFollowUpAsync(branchId, userId, fromDate, toDate);
@@ -40,6 +43,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("data-entry")]
+        [RequirePermission("daily_activity", EPermissionType.Read)]
         public async Task<IActionResult> GetDataEntryReport(int? branchId = null, int? userId = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             var reportData = await _reportRepository.GetDataEntryReportAsync(branchId, userId, fromDate, toDate);
@@ -47,6 +51,7 @@ namespace ProBix.Controllers
         }
 
         [HttpGet("lead-entry")]
+        [RequirePermission("daily_activity", EPermissionType.Read)]
         public async Task<IActionResult> GetLeadEntryReport(int? branchId = null, int? userId = null, DateTime? fromDate = null, DateTime? toDate = null)
         {
             var reportData = await _reportRepository.GetLeadEntryReportAsync(branchId, userId, fromDate, toDate);
@@ -59,6 +64,7 @@ namespace ProBix.Controllers
         /// Needs read access to Monthly Targets.
         /// </summary>
         [HttpGet("QuarterlyCommissionAchievement")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetQuarterlyCommissionAchievement([FromQuery] int year, [FromQuery] int quarter)
         {
             if (quarter < 1 || quarter > 4 || year < 2000 || year > 2100)
@@ -72,8 +78,9 @@ namespace ProBix.Controllers
             var branches = await _db.Branches.AsNoTracking().Select(b => new { b.Id, b.Name }).ToListAsync();
             var branchNames = branches.ToDictionary(b => b.Id, b => b.Name);
 
+            var advisorRoles = RowAccess.RolesWith(_db, AccessKeys.PoolSalesAdvisor);
             var advisors = (await (from ur in _db.UserRoles.AsNoTracking()
-                                   where ur.Role!.DepartmentId == 2 && ur.Role.AccessLevel == 1 && ur.User!.IsActive != false && ur.User.IsSuper != true
+                                   where advisorRoles.Contains(ur.RoleId) && ur.User!.IsActive != false && ur.User.IsSuper != true
                                    select new { ur.UserId, ur.BranchId, Name = ur.User!.Name }).ToListAsync())
                 .GroupBy(a => a.UserId).Select(g => g.First()).ToList();
             var advisorsPerBranch = advisors.Where(a => a.BranchId.HasValue).GroupBy(a => a.BranchId!.Value).ToDictionary(g => g.Key, g => g.Count());

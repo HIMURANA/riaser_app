@@ -1,3 +1,5 @@
+import { MenuStore } from '@/store/user/menu.store';
+import { AccessKeyEnum } from '@/core/models/permission.model';
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -46,6 +48,7 @@ export interface FilePreview {
     styleUrl: './schedule-dialog.component.scss'
 })
 export class ScheduleDialogComponent implements OnInit, OnChanges {
+    private readonly menuStore = inject(MenuStore);
     @Input() visible = false;
     @Output() visibleChange = new EventEmitter<boolean>();
 
@@ -63,10 +66,9 @@ export class ScheduleDialogComponent implements OnInit, OnChanges {
     private usersStore = inject(UsersStore);
     private userRoleStore = inject(UserRoleStore);
 
-    /** Sales advisor (Sales, access level 1): may not junk a lead, only ask for it, and must keep a follow-up planned. */
+    /** Sales advisor (pool_sales_advisor): may not junk a lead, only ask for it, and must keep a follow-up planned. */
     isSeller = computed(() => {
-        const role = this.userRoleStore.roles()?.[0]?.role;
-        return role?.departmentId == 2 && role?.accessLevel == 1;
+        return this.menuStore.inPool(AccessKeyEnum.PoolSalesAdvisor);
     });
 
     fakeUploadUrl = `${API_BASE}/attachment/fake-upload`;

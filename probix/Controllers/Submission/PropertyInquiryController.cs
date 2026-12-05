@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity.Submission;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Submission;
 using System.Security.Cryptography;
 
@@ -103,6 +104,7 @@ namespace ProBix.Controllers.Submission
         // ------------------------------------------------------------------ staff
         [HttpGet("api/property-inquiries")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> List([FromQuery] string? search, [FromQuery] EInquiryStatus? status, [FromQuery] int page = 1, [FromQuery(Name = "page_size")] int pageSize = 20)
         {
             if (!await _permissions.HasAsync(User, Key, EPermissionType.Read)) return StatusCode(403, new { success = false, message = "You don't have permission to view property inquiries." });
@@ -140,6 +142,7 @@ namespace ProBix.Controllers.Submission
 
         [HttpPatch("api/property-inquiries/{id:int}")]
         [Authorize]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Update(int id, [FromBody] InquiryUpdateRequest r)
         {
             if (!await _permissions.HasAsync(User, Key, EPermissionType.Write)) return StatusCode(403, new { success = false, message = "You don't have permission to edit property inquiries." });

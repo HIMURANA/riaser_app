@@ -18,13 +18,12 @@ namespace ProBix.Data.Seeders
             var folder = await _db.Menus.FirstOrDefaultAsync(m => m.ContentKey == "folder_website_properties");
             if (folder == null || await _db.Menus.AnyAsync(m => m.Name == "Onboarded Properties")) return; // the Website tree is not there
 
-            await using var tx = await _db.Database.BeginTransactionAsync(); // IDENTITY_INSERT is per connection: keep one
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus ON");
+            await using var tx = await _db.Database.BeginTransactionAsync(); // one transaction: explicit-Id insert + sequence reset
             var id = Math.Max(279, (await _db.Menus.MaxAsync(m => (int?)m.Id) ?? 0) + 1);
             if (await _db.Menus.AnyAsync(m => m.Id == 279)) id = (await _db.Menus.MaxAsync(m => m.Id)) + 1; else id = 279;
             _db.Menus.Add(new Menu { Id = id, Name = "Onboarded Properties", ContentKey = "onboarded_properties", Icon = "pi pi-check-square", Route = "website-management/onboarded-properties", IsMenu = true, IsParent = true, ParentId = folder.Id, GroupId = folder.GroupId, SerialNo = 0 });
             await _db.SaveChangesAsync();
-            await _db.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.menus OFF");
+            await _db.ResetIdentitySequenceAsync<Menu>();
             await tx.CommitAsync();
             _ran = true;
         }

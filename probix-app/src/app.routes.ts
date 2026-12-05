@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 import { AppLayout } from '@/layout/components/app.layout';
 import { AuthGuard } from '@/core/interceptors/guards/auth.guard';
+import { PermissionGuard } from '@/core/interceptors/guards/permission.guard';
 import { MasterSettingsComponent } from '@/pages/master/master';
 
 export const appRoutes: Routes = [
     {
         path: '',
         canActivate: [AuthGuard],
+        canActivateChild: [PermissionGuard], // menu screens open only with "See" on that screen (Role Permission)
         component: AppLayout,
         children: [
             { path: '', data: { breadcrumb: 'Dashboard' }, loadComponent: () => import('./app/dashboard/dashboard').then((c) => c.Dashboard) },
@@ -35,6 +37,9 @@ export const appRoutes: Routes = [
                 loadChildren: () => import('@/pages/blocks/blocks.routes')
             },
             { path: 'administrator/permission', data: { breadcrumb: 'Role Permission' }, loadComponent: () => import('./app/administrator/role-permission/role-permission').then((c) => c.RolePermission) },
+            { path: 'administrator/role', data: { breadcrumb: 'Roles' }, loadComponent: () => import('./app/administrator/role-management/role-management').then((c) => c.RoleManagement) },
+            { path: 'administrator/menu', data: { breadcrumb: 'Menus' }, loadComponent: () => import('./app/administrator/menu-admin/menu-management').then((c) => c.MenuManagement) },
+            { path: 'administrator/menu-group', data: { breadcrumb: 'Menu Groups' }, loadComponent: () => import('./app/administrator/menu-admin/menu-group-management').then((c) => c.MenuGroupManagement) },
             {
                 path: 'website-management',
                 data: { breadcrumb: 'Website Management' },

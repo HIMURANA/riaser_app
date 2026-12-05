@@ -13,6 +13,9 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers
 {
     [Route("api/[controller]")]
@@ -49,6 +52,7 @@ namespace ProBix.Controllers
 
         [HttpGet("")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> Clock()
         {
             try
@@ -100,6 +104,7 @@ namespace ProBix.Controllers
 
         [HttpGet("settings")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> getTimeClockSettings()
         {
             try
@@ -143,10 +148,13 @@ namespace ProBix.Controllers
 
         [HttpGet("user/{userId}")]
         [Authorize]
+        [PermissionCheckedInCode("own attendance, or others' with an attendance screen")]
         public async Task<IActionResult> GetAttendanceByUser(int userId)
         {
             try
             {
+                if (!await this.IsSelfOrHasAsync(userId, EPermissionType.Read, "attendance_overview", AccessKeys.AttendanceSheet, "daily_attendance", "attendance_report"))
+                    return this.Forbidden("You can only see your own attendance.");
                 var timeSheet = await _db.TimeClock
                     .Include(tc => tc.TimeClockEvents)
                     .Where(tc => tc.UserId == userId && tc.ClockStartTime.HasValue)
@@ -166,10 +174,13 @@ namespace ProBix.Controllers
 
         [HttpGet("hr-overview")]
         [Authorize]
+        [PermissionCheckedInCode("own attendance, or others' with an attendance screen")]
         public async Task<IActionResult> GetHrOverview([FromQuery] long startDate, [FromQuery] long endDate)
         {
             try
             {
+                if (!await this.HasAnyPermissionAsync(EPermissionType.Read, "attendance_overview", AccessKeys.AttendanceSheet, "daily_attendance", "attendance_report"))
+                    return this.Forbidden();
                 var timeSheet = await _db.TimeClock
                     .Include(tc => tc.TimeClockEvents)
                     .Where(tc =>
@@ -191,6 +202,7 @@ namespace ProBix.Controllers
 
         [HttpPatch("settings")]
         [Authorize]
+        [RequirePermission("time_clock_settings", EPermissionType.Write)]
         public async Task<IActionResult> updateTimeClockSettings([FromBody] TimeClockSettingsRequest timeClockSettingsRequest)
         {
             try
@@ -269,6 +281,7 @@ namespace ProBix.Controllers
 
         [HttpPut("pre-clockIn")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> PreClockIn()
         {
             try
@@ -337,6 +350,7 @@ namespace ProBix.Controllers
 
         [HttpPut("clockIn")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> ClockIn([FromBody] ClockInRequest clockInRequest)
         {
             try
@@ -425,6 +439,7 @@ namespace ProBix.Controllers
 
         [HttpPut("break")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> OnBreakOn([FromBody] BreakOnRequest breakOnRequest)
         {
             try
@@ -479,6 +494,7 @@ namespace ProBix.Controllers
 
         [HttpPatch("break")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> BreakOut([FromBody] BreakOutRequest breakOutRequest)
         {
             try
@@ -540,6 +556,7 @@ namespace ProBix.Controllers
 
         [HttpPut("clockOut")]
         [Authorize]
+        [SelfService("own time clock")]
         public async Task<IActionResult> ClockOut([FromBody] ClockOutRequest clockOutRequest)
         {
             try
@@ -627,6 +644,7 @@ namespace ProBix.Controllers
         // permission on the "attendance_overview" menu and logged to TimeClockEditLog.
         [HttpPatch("user/{userId}/day/{dateMs}")]
         [Authorize]
+        [PermissionCheckedInCode("attendance_overview write, checked in the action")]
         public async Task<IActionResult> EditAttendance(int userId, long dateMs, [FromBody] AttendanceEditRequest request)
         {
             try
@@ -746,10 +764,13 @@ namespace ProBix.Controllers
 
         [HttpGet("{timeClockId}/edit-history")]
         [Authorize]
+        [PermissionCheckedInCode("own attendance, or others' with an attendance screen")]
         public async Task<IActionResult> GetAttendanceEditHistory(int timeClockId)
         {
             try
             {
+                if (!await this.HasAnyPermissionAsync(EPermissionType.Read, "attendance_overview", AccessKeys.AttendanceSheet, "daily_attendance", "attendance_report"))
+                    return this.Forbidden();
                 var history = await _db.TimeClockEditLogs
                     .Where(l => l.TimeClockId == timeClockId)
                     .OrderByDescending(l => l.CreatedAt)

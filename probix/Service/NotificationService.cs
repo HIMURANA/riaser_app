@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Hubs;
 using ProBix.Entity.Notification;
+using ProBix.Service.Access;
 
 namespace ProBix.Service
 {
@@ -73,11 +74,11 @@ namespace ProBix.Service
 
         public async Task NotifyHrAsync(ENotificationType type, string title, string message, string? link = null, int? relatedId = null)
         {
-            // HR is identified the same way across the codebase: department_id == 6 (HR) with an access level above 0.
+            // HR = roles in the pool_hr user pool (Access Rules in the Role Permission screen).
             var hrUserIds = await _db.UserRoles
                 .Include(ur => ur.Role)
                 .Include(ur => ur.User)
-                .Where(ur => ur.Role != null && ur.Role.DepartmentId == 6 && ur.Role.AccessLevel > 0 && ur.User != null && ur.User.IsActive != false)
+                .Where(ur => RowAccess.RolesWith(_db, AccessKeys.PoolHr).Contains(ur.RoleId) && ur.User != null && ur.User.IsActive != false)
                 .Select(ur => ur.UserId)
                 .Distinct()
                 .ToListAsync();

@@ -13,6 +13,7 @@ namespace ProBix.Controllers
     /// </summary>
     [Route("api/whatsapp/webhook")]
     [ApiController]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous] // public by design: called by an external service (signature/token checked inside), not by a logged-in user
     public class WhatsAppWebhookController : ControllerBase
     {
         private readonly IConfiguration _configuration;

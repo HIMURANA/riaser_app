@@ -46,23 +46,23 @@ namespace ProBix.Entity.Recruitment
         public int? JobCircularId { get; set; }
 
         [Required]
-        [Column("name", TypeName = "nvarchar(255)")]
+        [Column("name")]
         [JsonPropertyName("name")]
         [MaxLength(255)]
         public string Name { get; set; } = string.Empty;
 
-        [Column("email", TypeName = "varchar(255)")]
+        [Column("email")]
         [JsonPropertyName("email")]
         [MaxLength(255)]
         public string? Email { get; set; }
 
-        [Column("phone", TypeName = "varchar(50)")]
+        [Column("phone")]
         [JsonPropertyName("phone")]
         [MaxLength(50)]
         public string? Phone { get; set; }
 
         /// Phone normalised to a Bangladeshi MSISDN (8801…) purely for duplicate detection.
-        [Column("phone_key", TypeName = "varchar(20)")]
+        [Column("phone_key")]
         [JsonIgnore]
         [MaxLength(20)]
         public string? PhoneKey { get; set; }
@@ -73,29 +73,29 @@ namespace ProBix.Entity.Recruitment
 
         /// Email Message-ID of the application mail — makes email intake idempotent (a retried webhook
         /// or re-polled mailbox never creates the same candidate twice).
-        [Column("source_message_id", TypeName = "varchar(300)")]
+        [Column("source_message_id")]
         [JsonIgnore]
         [MaxLength(300)]
         public string? SourceMessageId { get; set; }
 
         /// Stored file name inside private storage (GUID + extension). CVs hold personal data, so they
         /// are never exposed through the public /uploads folder — only through the permission-checked CV endpoint.
-        [Column("cv_file", TypeName = "varchar(200)")]
+        [Column("cv_file")]
         [JsonPropertyName("cv_file")]
         [MaxLength(200)]
         public string? CvFile { get; set; }
 
-        [Column("cv_original_name", TypeName = "nvarchar(255)")]
+        [Column("cv_original_name")]
         [JsonPropertyName("cv_original_name")]
         [MaxLength(255)]
         public string? CvOriginalName { get; set; }
 
-        [Column("current_company", TypeName = "nvarchar(255)")]
+        [Column("current_company")]
         [JsonPropertyName("current_company")]
         [MaxLength(255)]
         public string? CurrentCompany { get; set; }
 
-        [Column("current_position", TypeName = "nvarchar(255)")]
+        [Column("current_position")]
         [JsonPropertyName("current_position")]
         [MaxLength(255)]
         public string? CurrentPosition { get; set; }
@@ -112,18 +112,18 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("expected_salary")]
         public decimal? ExpectedSalary { get; set; }
 
-        [Column("education", TypeName = "nvarchar(1000)")]
+        [Column("education")]
         [JsonPropertyName("education")]
         [MaxLength(1000)]
         public string? Education { get; set; }
 
         /// Comma-separated skill tags.
-        [Column("skills", TypeName = "nvarchar(1000)")]
+        [Column("skills")]
         [JsonPropertyName("skills")]
         [MaxLength(1000)]
         public string? Skills { get; set; }
 
-        [Column("address", TypeName = "nvarchar(500)")]
+        [Column("address")]
         [JsonPropertyName("address")]
         [MaxLength(500)]
         public string? Address { get; set; }

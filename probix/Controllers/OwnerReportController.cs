@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity.Submission;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Submission;
 using System.Globalization;
 using System.Security.Claims;
@@ -40,6 +41,7 @@ namespace ProBix.Controllers
         private static long ToMs(DateTime local) => new DateTimeOffset(local).ToUnixTimeMilliseconds();
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Get([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] int? assignedTo,
             [FromQuery] int? productPersonId, [FromQuery] string? source, [FromQuery] int? campaignId)
         {

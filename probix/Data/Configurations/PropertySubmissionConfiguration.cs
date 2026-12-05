@@ -23,7 +23,7 @@ namespace ProBix.Data.Configurations
             b.HasIndex(x => x.OnboardingAssigneeId);
             b.HasOne(x => x.AdCampaign).WithMany().HasForeignKey(x => x.AdCampaignId).OnDelete(DeleteBehavior.NoAction);
             b.HasIndex(x => x.AdCampaignId);
-            b.HasIndex(x => x.MetaLeadgenId).IsUnique().HasFilter("[meta_leadgen_id] IS NOT NULL");
+            b.HasIndex(x => x.MetaLeadgenId).IsUnique().HasFilter("\"meta_leadgen_id\" IS NOT NULL");
             b.HasIndex(x => new { x.Status, x.NextActionAt });
         }
     }

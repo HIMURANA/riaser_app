@@ -5,10 +5,14 @@ using ProBix.Entity.Leave;
 using ProBix.Model.Leave;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.Master
 {
     [Route("api/[controller]")]
     [ApiController]
+    [SelfService("lookup list for pickers; add / edit / delete need the master data permission on each action")]
     public class LeaveTypeController : ControllerBase
     {
         private readonly IMapper _mapper;
@@ -55,6 +59,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpPut()]
+
+        [RequirePermission("leave_type", EPermissionType.Write)]
         //[Authorize]
         public async Task<IActionResult> AddLeaveType([FromBody] LeaveTypeRequest leaveTypeRequest)
         {
@@ -91,6 +97,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpPatch()]
+
+        [RequirePermission("leave_type", EPermissionType.Write)]
         //[Authorize]
         public async Task<IActionResult> UpdateLeaveType([FromBody] LeaveTypeUpdateRequest leaveTypeUpdateRequest)
         {
@@ -130,6 +138,8 @@ namespace ProBix.Controllers.Master
         }
 
         [HttpDelete("{id}")]
+
+        [RequirePermission("leave_type", EPermissionType.Delete)]
         //[Authorize]
         public async Task<IActionResult> DeleteLeaveType(int id)
         {

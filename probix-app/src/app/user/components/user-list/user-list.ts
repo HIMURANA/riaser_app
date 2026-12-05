@@ -14,7 +14,7 @@ import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { IUser, UserRoles } from '@/auth/auth.model';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { environment } from '@/environments/environment';
 import { utcMsToLocalDate } from '@/shared/utils/calendar-date.util';
 import { ApiResponse } from '@/store/master/master.interface';
@@ -94,7 +94,7 @@ export class UserList {
         const user = this.userRoleStore.user();
         if (user?.isSuper) return true;
         const roles = this.userRoleStore.roles();
-        return roles?.some((r: any) => r.role?.accessLevel > 0 && r.role?.name === 'HR Executive') || false;
+        return this.menuStore.hasPermission(AccessKeyEnum.HrEmployeeRecords);
     }
 
     canAddEmployee(): boolean {

@@ -5,6 +5,7 @@ using ProBix.Data;
 using ProBix.Entity.Recruitment;
 using ProBix.Model.Recruitment;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Recruitment;
 using System.Security.Claims;
 
@@ -84,6 +85,7 @@ namespace ProBix.Controllers.Recruitment
         // ── Board ────────────────────────────────────────────────────────────
 
         [HttpGet("board")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Board([FromQuery(Name = "job_circular_id")] int jobCircularId)
         {
             try
@@ -142,6 +144,7 @@ namespace ProBix.Controllers.Recruitment
         // ── A candidate's steps ──────────────────────────────────────────────
 
         [HttpGet("candidate/{candidateId:int}/steps")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> CandidateSteps(int candidateId)
         {
             try
@@ -161,6 +164,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Starts the hiring process, or adds steps that were added to the circular after it started. Safe to repeat.
         [HttpPost("candidate/{candidateId:int}/start")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Start(int candidateId)
         {
             try
@@ -194,6 +198,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch("step/{id:int}/schedule")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Schedule(int id, [FromBody] ScheduleStepRequest request)
         {
             try
@@ -224,6 +229,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch("step/{id:int}/result")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Result(int id, [FromBody] StepResultRequest request)
         {
             try
@@ -282,6 +288,7 @@ namespace ProBix.Controllers.Recruitment
         }
 
         [HttpPatch("step/{id:int}/skip")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Skip(int id)
         {
             try
@@ -308,6 +315,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Undo a result so it can be re-recorded. A candidate rejected only because of this step is reopened.
         [HttpPatch("step/{id:int}/reset")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Reset(int id)
         {
             try
@@ -341,6 +349,7 @@ namespace ProBix.Controllers.Recruitment
 
         /// Everything currently scheduled and not yet decided, earliest first. The UI groups it into overdue / today / upcoming.
         [HttpGet("schedule")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetSchedule()
         {
             try
@@ -378,6 +387,7 @@ namespace ProBix.Controllers.Recruitment
         // ── Contact log ──────────────────────────────────────────────────────
 
         [HttpGet("candidate/{candidateId:int}/messages")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Messages(int candidateId)
         {
             try
@@ -416,6 +426,7 @@ namespace ProBix.Controllers.Recruitment
         /// Email: sent by the system (send=true) or just recorded (send=false). WhatsApp and Call are always recorded —
         /// HR makes the contact themselves (wa.me / phone) and logs what was said.
         [HttpPost("candidate/{candidateId:int}/messages")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> SendMessage(int candidateId, [FromBody] SendMessageRequest request)
         {
             try

@@ -6,6 +6,7 @@ using ProBix.Entity.Notification;
 using ProBix.Entity.Submission;
 using ProBix.Model.Submission;
 using ProBix.Service;
+using ProBix.Service.Access;
 using ProBix.Service.Media;
 using ProBix.Service.Submission;
 using System.Security.Claims;
@@ -21,6 +22,7 @@ namespace ProBix.Controllers.Submission
     [Route("api/property-submissions")]
     [ApiController]
     [Authorize]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class PropertySubmissionController : ControllerBase
     {
         private const string Key = "property_submissions";

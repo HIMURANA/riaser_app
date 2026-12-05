@@ -11,6 +11,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.SignalR;
 using ProBix.Hubs;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers
 {
@@ -64,6 +65,7 @@ namespace ProBix.Controllers
         // POST /api/Leave/upload-attachment — image/PDF supporting document (medical
         // certificate, approval letter, etc.) attached to a leave request.
         [HttpPost("upload-attachment")]
+        [SelfService("own leave request")]
         public async Task<IActionResult> UploadAttachment(IFormFile file)
         {
             try
@@ -100,6 +102,7 @@ namespace ProBix.Controllers
 
         // GET /api/Leave?userId=1  — get leaves for a user
         [HttpGet]
+        [PermissionCheckedInCode("own records, or another user's with leave approval")]
         public async Task<IActionResult> GetLeaves([FromQuery] int userId)
         {
             try
@@ -109,6 +112,8 @@ namespace ProBix.Controllers
                 {
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }
+                if (!await this.IsSelfOrHasAsync(userId, EPermissionType.Read, AccessKeys.LeaveApproval) && !await this.HasPermissionAsync(AccessKeys.LeaveOverview, EPermissionType.Write))
+                    return this.Forbidden("You can only see your own leaves.");
 
                 var leaves = await _db.leaves
                     .Include(l => l.User)
@@ -125,6 +130,7 @@ namespace ProBix.Controllers
 
         // POST /api/Leave  — Create leave request
         [HttpPost]
+        [SelfService("own leave request")]
         public async Task<IActionResult> CreateLeave([FromBody] LeaveCreateRequest request)
         {
             try
@@ -321,6 +327,7 @@ namespace ProBix.Controllers
 
         // DELETE /api/Leave/{id}  — Cancel a leave request (only if Pending)
         [HttpDelete("{id}")]
+        [PermissionCheckedInCode("own records, or another user's with leave approval")]
         public async Task<IActionResult> CancelLeave(int id)
         {
             try
@@ -334,6 +341,8 @@ namespace ProBix.Controllers
                 var leave = await _leaveRepository.FindOneAsync(l => l.Id == id);
                 if (leave == null)
                     return Ok(new { success = false, message = "Leave not found." });
+                if (leave.UserId != int.Parse(tokenUserIdStr) && !await this.HasPermissionAsync(AccessKeys.LeaveApproval, EPermissionType.Write))
+                    return this.Forbidden("You can only cancel your own leave.");
 
                 if (leave.Status != ELeaveStatusType.Pending)
                     return Ok(new { success = false, message = "Only pending leave requests can be cancelled." });
@@ -350,6 +359,7 @@ namespace ProBix.Controllers
 
         // GET /api/Leave/All  — get all leaves across organization with robust filtering
         [HttpGet("All")]
+        [PermissionCheckedInCode("own records, or another user's with leave approval")]
         public async Task<IActionResult> GetAllLeaves([FromQuery] int? branchId, [FromQuery] int? departmentId, [FromQuery] string? search, [FromQuery] int? month, [FromQuery] int? year, [FromQuery] long? startDate, [FromQuery] long? endDate)
         {
             try
@@ -359,6 +369,8 @@ namespace ProBix.Controllers
                 {
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }
+                if (!await this.HasAnyPermissionAsync(EPermissionType.Read, AccessKeys.LeaveOverview, AccessKeys.LeaveApproval, AccessKeys.AttendanceSheet))
+                    return this.Forbidden();
 
                 var leaves = await _db.leaves
                     .Include(l => l.User)
@@ -376,6 +388,7 @@ namespace ProBix.Controllers
         // GET /api/Leave/PendingReview?userId=  — leave requests where this user was
         // asked to take on the requester's responsibilities and hasn't responded yet.
         [HttpGet("PendingReview")]
+        [PermissionCheckedInCode("own records, or another user's with leave approval")]
         public async Task<IActionResult> GetPendingReviews([FromQuery] int userId)
         {
             try
@@ -385,6 +398,8 @@ namespace ProBix.Controllers
                 {
                     return Unauthorized(new { success = false, message = "Unauthorized User" });
                 }
+                if (!await this.IsSelfOrHasAsync(userId, EPermissionType.Read, AccessKeys.LeaveApproval) && !await this.HasPermissionAsync(AccessKeys.LeaveOverview, EPermissionType.Write))
+                    return this.Forbidden("You can only see your own leaves.");
 
                 var pending = await _db.leaves
                     .Include(l => l.User)
@@ -408,6 +423,7 @@ namespace ProBix.Controllers
 
         // PUT /api/Leave/{id}/approve
         [HttpPut("{id}/approve")]
+        [RequirePermission(AccessKeys.LeaveApproval, EPermissionType.Write)]
         public async Task<IActionResult> ApproveLeave(int id, [FromBody] LeaveActionRequest request)
         {
             try
@@ -449,6 +465,7 @@ namespace ProBix.Controllers
 
         // PUT /api/Leave/{id}/reject
         [HttpPut("{id}/reject")]
+        [RequirePermission(AccessKeys.LeaveApproval, EPermissionType.Write)]
         public async Task<IActionResult> RejectLeave(int id, [FromBody] LeaveActionRequest request)
         {
             try
@@ -490,6 +507,7 @@ namespace ProBix.Controllers
 
         // PUT /api/Leave/{id}/review/accept — the assigned colleague accepts taking on responsibilities
         [HttpPut("{id}/review/accept")]
+        [PermissionCheckedInCode("own records, or another user's with leave approval")]
         public async Task<IActionResult> AcceptReview(int id, [FromBody] LeaveActionRequest request)
         {
             return await RespondToReview(id, request, accept: true);
@@ -497,6 +515,7 @@ namespace ProBix.Controllers
 
         // PUT /api/Leave/{id}/review/reject — the assigned colleague declines
         [HttpPut("{id}/review/reject")]
+        [PermissionCheckedInCode("own records, or another user's with leave approval")]
         public async Task<IActionResult> RejectReview(int id, [FromBody] LeaveActionRequest request)
         {
             return await RespondToReview(id, request, accept: false);

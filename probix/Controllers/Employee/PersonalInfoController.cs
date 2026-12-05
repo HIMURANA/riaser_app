@@ -5,6 +5,7 @@ using ProBix.Entity.Employee;
 using ProBix.Entity.Master;
 using ProBix.Repository;
 using ProBix.Service;
+using ProBix.Service.Access;
 using System.Security.Claims;
 using System.Text.Json.Serialization;
 
@@ -52,25 +53,10 @@ namespace ProBix.Controllers.Employee
             }
         }
 
-        private async Task<bool> IsCallerHrOrAdmin()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userRoleIdClaim = User.Claims.FirstOrDefault(c => c.Type == "user_role_id")?.Value;
-
-            if (userIdClaim == null) return false;
-
-            var user = await _userRepository.FindOneAsync(u => u.Id.ToString() == userIdClaim);
-            if (user?.IsSuper == true) return true;
-
-            if (userRoleIdClaim == null) return false;
-            var userRole = await _userRoleRepository.FindOneAsync(ur => ur.Id.ToString() == userRoleIdClaim);
-            if (userRole == null) return false;
-
-            var role = await _roleRepository.FindOneAsync(r => r.Id == userRole.RoleId);
-            return role != null && role.DepartmentId == 6 && role.AccessLevel > 0;
-        }
+        private Task<bool> IsCallerHrOrAdmin() => this.HasPermissionAsync(AccessKeys.HrEmployeeRecords); // Access Rules key, managed in Role Permission
 
         [HttpGet("{userId:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> GetPersonalInfo(int userId)
         {
             try
@@ -92,6 +78,7 @@ namespace ProBix.Controllers.Employee
         }
 
         [HttpPatch("{userId:int}")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> SavePersonalInfo(int userId, [FromBody] PersonalInfoRequest request)
         {
             try
@@ -154,6 +141,7 @@ namespace ProBix.Controllers.Employee
         }
 
         [HttpPost("upload-attachment")]
+        [SelfService("upload of a file for one's own record")]
         public async Task<IActionResult> UploadAttachment(IFormFile file)
         {
             try
@@ -189,6 +177,7 @@ namespace ProBix.Controllers.Employee
         }
 
         [HttpPost("upload-cv")]
+        [SelfService("upload of a file for one's own record")]
         public async Task<IActionResult> UploadCv(IFormFile file)
         {
             try
@@ -226,6 +215,7 @@ namespace ProBix.Controllers.Employee
         // GET /api/PersonalInfo/{userId}/cv-pdf — HR downloads a modern-design CV combining
         // basic profile, personal info, family info, address, education and work experience.
         [HttpGet("{userId:int}/cv-pdf")]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> DownloadCvPdf(int userId)
         {
             try

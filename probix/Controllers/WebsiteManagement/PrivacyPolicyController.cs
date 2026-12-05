@@ -5,12 +5,16 @@ using ProBix.Entity.Website;
 using ProBix.Model.Website;
 using ProBix.Repository;
 
+using ProBix.Service;
+using ProBix.Service.Access;
+
 namespace ProBix.Controllers.WebsiteManagement
 {
     // Singleton content block (one row, no list/delete).
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
+    [RequirePermission("privacy_policy")] // website screen; flag from HTTP method
     public class PrivacyPolicyController : ControllerBase
     {
         private readonly IMapper _mapper;

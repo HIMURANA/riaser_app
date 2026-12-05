@@ -54,7 +54,7 @@ namespace ProBix.Entity.Recruitment
         public int JobCircularId { get; set; }
 
         [Required]
-        [Column("name", TypeName = "nvarchar(255)")]
+        [Column("name")]
         [JsonPropertyName("name")]
         [MaxLength(255)]
         public string Name { get; set; } = string.Empty;
@@ -73,7 +73,7 @@ namespace ProBix.Entity.Recruitment
         public decimal? PassMark { get; set; }
 
         /// Pass condition 2 (guidance shown to the evaluator), e.g. "Must pass the practical task".
-        [Column("condition_note", TypeName = "nvarchar(1000)")]
+        [Column("condition_note")]
         [JsonPropertyName("condition_note")]
         [MaxLength(1000)]
         public string? ConditionNote { get; set; }
@@ -108,13 +108,13 @@ namespace ProBix.Entity.Recruitment
         public long? ScheduledAt { get; set; }
 
         /// Room, address or meeting link.
-        [Column("venue", TypeName = "nvarchar(500)")]
+        [Column("venue")]
         [JsonPropertyName("venue")]
         [MaxLength(500)]
         public string? Venue { get; set; }
 
         /// Free text so it can name external people or the MD, not only system users.
-        [Column("interviewer", TypeName = "nvarchar(255)")]
+        [Column("interviewer")]
         [JsonPropertyName("interviewer")]
         [MaxLength(255)]
         public string? Interviewer { get; set; }
@@ -166,12 +166,12 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("status")]
         public EMessageStatus Status { get; set; }
 
-        [Column("to_address", TypeName = "nvarchar(255)")]
+        [Column("to_address")]
         [JsonPropertyName("to_address")]
         [MaxLength(255)]
         public string? ToAddress { get; set; }
 
-        [Column("subject", TypeName = "nvarchar(500)")]
+        [Column("subject")]
         [JsonPropertyName("subject")]
         [MaxLength(500)]
         public string? Subject { get; set; }
@@ -180,7 +180,7 @@ namespace ProBix.Entity.Recruitment
         [JsonPropertyName("body")]
         public string? Body { get; set; }
 
-        [Column("error", TypeName = "nvarchar(1000)")]
+        [Column("error")]
         [JsonPropertyName("error")]
         [MaxLength(1000)]
         public string? Error { get; set; }

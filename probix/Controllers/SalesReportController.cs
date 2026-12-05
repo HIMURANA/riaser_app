@@ -5,7 +5,10 @@ using ProBix.Data;
 using ProBix.Entity.Lead;
 using ProBix.Entity.Product;
 using ProBix.Entity.Sale;
+using ProBix.Entity.Auth;
 using ProBix.Repository;
+using ProBix.Service;
+using ProBix.Service.Access;
 using System.Globalization;
 using System.Security.Claims;
 
@@ -23,7 +26,6 @@ namespace ProBix.Controllers
     public class SalesReportController : ControllerBase
     {
         private const int MaxRangeDays = 366;
-        private const int QcSupervisorRoleId = 11;
 
         private readonly AppDbContext _db;
         private readonly IUserRepository _userRoleRepository;
@@ -37,6 +39,7 @@ namespace ProBix.Controllers
         private static long ToMs(DateTime local) => new DateTimeOffset(local).ToUnixTimeMilliseconds();
 
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Get([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] int? branchId, [FromQuery] int? userId)
         {
             // ---- period validation -------------------------------------------------------------
@@ -62,15 +65,21 @@ namespace ProBix.Controllers
                 .Where(b => !branchId.HasValue || b.Id == branchId.Value)
                 .Select(b => new { b.Id, b.Name }).ToListAsync();
 
+            var advisorRoles = RowAccess.RolesWith(_db, AccessKeys.PoolSalesAdvisor);
             var advisorRows = await (from ur in _db.UserRoles.AsNoTracking()
-                                     where ur.Role!.DepartmentId == 2 && ur.Role.AccessLevel == 1
+                                     where advisorRoles.Contains(ur.RoleId)
                                            && ur.User!.IsActive != false && ur.User.IsSuper != true
                                      select new { ur.UserId, ur.BranchId }).ToListAsync();
             var advisorBranch = advisorRows
                 .GroupBy(a => a.UserId).ToDictionary(g => g.Key, g => g.First().BranchId);
 
             // ---- sales in period ---------------------------------------------------------------
+            // Business lines (purpose_sell / rent / land of the selected role): sales, lead work and targets of these lines only.
+            var lines = await this.BusinessLinesAsync(_db);
+            var allLines = lines.All;
+            var lineList = lines.List;
             var salesQuery = _db.Sales.AsNoTracking().Where(s => s.SaleDate >= fromMs && s.SaleDate < toMs);
+            salesQuery = salesQuery.Where(s => allLines || lineList.Contains(s.Product!.Purpose));
             if (branchId.HasValue) salesQuery = salesQuery.Where(s => s.BranchId == branchId.Value);
             if (userId.HasValue) salesQuery = salesQuery.Where(s => s.SalePersonId == userId.Value);
 
@@ -114,12 +123,14 @@ namespace ProBix.Controllers
 
             // ---- lead assignment + funnel ------------------------------------------------------
             var assigned = (await _db.LeadActivities.AsNoTracking()
+                    .Where(a => allLines || lineList.Contains(a.Lead!.ClientRequirment!.Purpose))
                     .Where(a => a.AssignTo != null && sellerIds.Contains(a.AssignTo.Value) && a.CreatedAt >= fromMs && a.CreatedAt < toMs
                                 && (a.Status == LeadActivityStatus.Assign || a.Status == LeadActivityStatus.Transfer))
                     .Select(a => new { a.LeadId, AssignTo = a.AssignTo!.Value }).ToListAsync())
                 .GroupBy(a => a.AssignTo).ToDictionary(g => g.Key, g => g.Select(x => x.LeadId).Distinct().Count());
 
             var progress = (await _db.LeadActivities.AsNoTracking()
+                    .Where(a => allLines || lineList.Contains(a.Lead!.ClientRequirment!.Purpose))
                     .Where(a => sellerIds.Contains(a.CreatedBy) && a.CreatedAt >= fromMs && a.CreatedAt < toMs
                                 && a.Status >= LeadActivityStatus.KYC && a.Status <= LeadActivityStatus.Junk)
                     .Select(a => new { a.CreatedBy, a.LeadId, a.Status, a.TokenAmount }).ToListAsync())
@@ -127,11 +138,13 @@ namespace ProBix.Controllers
 
             // ---- follow-ups (credited to whoever completed them, else the lead's current assignee) ----
             var followUps = await _db.LeadFollowUp.AsNoTracking()
+                    .Where(f => allLines || lineList.Contains(f.Lead!.ClientRequirment!.Purpose))
                 .Where(f => f.FollowUpDate >= fromMs && f.FollowUpDate < toMs
                             && f.CompletedNote != "Lead reassigned" && f.CompletedNote != "Lead transferred")
                 .Select(f => new { f.LeadId, f.IsCompleted, f.CompletedDate, f.FollowUpDate, f.UpdatedBy }).ToListAsync();
             var fuLeadIds = followUps.Select(f => f.LeadId).Distinct().ToList();
             var currentAssignee = (await _db.LeadActivities.AsNoTracking()
+                    .Where(a => allLines || lineList.Contains(a.Lead!.ClientRequirment!.Purpose))
                     .Where(a => a.AssignTo != null && fuLeadIds.Contains(a.LeadId)
                                 && (a.Status == LeadActivityStatus.Assign || a.Status == LeadActivityStatus.Transfer))
                     .Select(a => new { a.LeadId, AssignTo = a.AssignTo!.Value, a.CreatedAt, a.Id }).ToListAsync())
@@ -158,6 +171,7 @@ namespace ProBix.Controllers
 
             // ---- follow-up SLA -----------------------------------------------------------------
             var slaBySeller = (await _db.LeadFollowUpSla.AsNoTracking()
+                    .Where(s => allLines || lineList.Contains(s.Lead!.ClientRequirment!.Purpose))
                     .Where(s => sellerIds.Contains(s.AssignedTo) && s.AssignedAt >= fromMs && s.AssignedAt < toMs
                                 && s.Status != ELeadFollowUpSlaStatus.Superseded)
                     .Select(s => new { s.AssignedTo, s.Status, s.ResponseMinutes }).ToListAsync())
@@ -175,6 +189,7 @@ namespace ProBix.Controllers
 
             var allTargets = await _db.MonthlyTargets.AsNoTracking().Where(t => t.IsActive).ToListAsync();
             var monthAchieved = (await _db.Sales.AsNoTracking()
+                    .Where(s => allLines || lineList.Contains(s.Product!.Purpose))
                     .Where(s => s.Status == ESaleStatus.Confirmed && (!branchId.HasValue || s.BranchId == branchId.Value)
                                 && s.Year >= from.Year - 0 && s.Year <= to.Year)
                     .Select(s => new { s.BranchId, s.Year, s.Month, Purpose = s.Product!.Purpose, s.TotalCommission }).ToListAsync())
@@ -372,23 +387,18 @@ namespace ProBix.Controllers
             if (userRole == null || role == null)
                 return (null, null, Ok(new { success = false, message = "User role not found" }));
 
-            // Admin / Head of Sales / QC: everything.
-            if (role.AccessLevel >= 100 || (role.DepartmentId == 2 && role.AccessLevel >= 3) || role.Id == QcSupervisorRoleId)
-                return (requestedBranch, requestedUser, null);
-
-            // Sales Manager: their own branch only.
-            if (role.DepartmentId == 2 && role.AccessLevel == 2)
-                return (userRole.BranchId ?? requestedBranch, requestedUser, null);
-
-            // Sales Advisor: only themselves.
-            if (role.DepartmentId == 2 && role.AccessLevel == 1)
-                return (userRole.BranchId, int.Parse(callerId), null);
-
-            var granted = await _db.MenuPermissions.AsNoTracking()
-                .AnyAsync(p => p.RoleId == role.Id && p.IsRead && p.Menu!.ContentKey == "sales_report");
-            if (granted) return (requestedBranch, requestedUser, null);
-
-            return (null, null, StatusCode(403, new { success = false, message = "Not allowed" }));
+            // Who sees what is the data scope of "sales_report" in the Role Permission screen (no read = not allowed).
+            switch (await this.DataScopeAsync(AccessKeys.SalesReport))
+            {
+                case EDataScope.All:
+                    return (requestedBranch, requestedUser, null);
+                case EDataScope.Branch:
+                    return (userRole.BranchId ?? requestedBranch, requestedUser, null);
+                case EDataScope.Own:
+                    return (userRole.BranchId, int.Parse(callerId), null);
+                default:
+                    return (null, null, StatusCode(403, new { success = false, message = "Not allowed" }));
+            }
         }
 
         private class SaleRow

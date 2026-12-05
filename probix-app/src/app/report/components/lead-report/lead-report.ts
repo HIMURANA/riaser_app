@@ -1,3 +1,4 @@
+import { AccessKeyEnum, ContentKeyEnum } from '@/core/models/permission.model';
 import { ManagementReportService } from '@/report/services/management-report.service';
 import { MenuStore } from '@/store/user/menu.store';
 import { WeekStartService } from '@/shared/services/week-start.service';
@@ -44,6 +45,7 @@ const addDays = (d: Date, n: number) => {
     styleUrls: ['../sales-report/sales-report.scss', './lead-report.scss']
 })
 export class LeadReport {
+    private readonly menuStore = inject(MenuStore);
     private mgmtReport = inject(ManagementReportService);
     private mgmtMenu = inject(MenuStore);
     /** The management report PDF of this module is only offered to people who may open the Management Report. */
@@ -88,11 +90,10 @@ export class LeadReport {
 
     // ---- who is looking -------------------------------------------------------------------------
     private role = computed(() => this.userRoleStore.roles()?.[0]?.role);
-    private dept = computed(() => this.role()?.departmentId);
-    private level = computed(() => this.role()?.accessLevel ?? 0);
-    /** Advisors and customer-care executives only ever see their own leads. */
-    isOwnOnly = computed(() => (this.dept() == 2 || this.dept() == 4) && this.level() == 1);
-    isBranchScoped = computed(() => (this.dept() == 2 || this.dept() == 4) && this.level() == 2);
+    /** Data scope of lead_report (Role Permission screen): own = only my leads, branch = my branch. */
+    private scope = computed(() => this.menuStore.dataScope(ContentKeyEnum.LeadReport));
+    isOwnOnly = computed(() => this.scope() === 'own');
+    isBranchScoped = computed(() => this.scope() === 'branch');
     canPickBranch = computed(() => !this.isOwnOnly() && !this.isBranchScoped());
     canPickSeller = computed(() => !this.isOwnOnly());
 
@@ -102,7 +103,7 @@ export class LeadReport {
         const branch = this.branchId();
         return this.usersStore
             .users()
-            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => r.role.departmentId == 2 && r.role.accessLevel == 1 && (branch == null || r.branchId == branch)))
+            .filter((u) => u.user?.isActive !== false && u.roles.some((r) => this.menuStore.roleInPool(r.roleId, AccessKeyEnum.PoolSalesAdvisor) && (branch == null || r.branchId == branch)))
             .map((u) => ({ label: u.user.name, value: u.user.id }));
     });
 

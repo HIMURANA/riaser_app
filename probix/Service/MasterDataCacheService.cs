@@ -5,6 +5,7 @@ using ProBix.Entity.Auth;
 using ProBix.Entity.Lead;
 using ProBix.Entity.Product;
 using ProBix.Model.Master.Dto;
+using ProBix.Service.Access;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 public class MasterDataCacheService
 {
@@ -177,13 +178,26 @@ public class MasterDataCacheService
 
             //if (userRole.Role.DepartmentId != 3)
             //{
+                // Same visibility as the lead list (LeadRepository.GetLead): data scope of lead_manage, and for "own" the
+                // sales advisor pool decides between "assigned to me" and "entered by me".
+                var leadAccess = await RowAccess.ForAsync(db, userRole!, AccessKeys.LeadManage, AccessKeys.PoolSalesAdvisor);
+                var isSeller = leadAccess.IsOwn && leadAccess.InPool;
+                var isCareExec = leadAccess.IsOwn && !leadAccess.InPool;
+                var leadBranchUsers = leadAccess.IsBranch ? leadAccess.BranchUsers(db) : null;
+
                 leadFollowUpsQuery = db.LeadFollowUp.Include(f => f.Lead).ThenInclude(l=> l.ClientInformation).Include(x=> x.Lead.ClientRequirment).AsNoTracking().Where(l => l.IsCompleted == false);
 
-                if (userRole?.Role?.AccessLevel == 1 && userRole.Role.DepartmentId == 2)
-                    leadFollowUpsQuery = leadFollowUpsQuery.Where(l => l.CreatedBy == userRole.UserId);
+                if (isSeller)
+                    leadFollowUpsQuery = leadFollowUpsQuery.Where(l => l.CreatedBy == userRole!.UserId);
 
-                leadQuery = db.Leads
-               .AsNoTracking()
+                // Business lines (purpose_*): only follow-ups of leads in the role's lines.
+                if (leadAccess.Purposes != null)
+                {
+                    var leadLines = leadAccess.Purposes.ToList();
+                    leadFollowUpsQuery = leadFollowUpsQuery.Where(f => f.Lead != null && f.Lead.ClientRequirment != null && leadLines.Contains(f.Lead.ClientRequirment.Purpose));
+                }
+
+                leadQuery = leadAccess.ApplyPurposeToLeads(db.Leads.AsNoTracking())
                .Select(l => new LeadQueryDto
                {
                    Lead = l,
@@ -197,10 +211,13 @@ public class MasterDataCacheService
                        .FirstOrDefault(),
                });
                 // 🔐 Role based filtering
-                if (userRole?.Role.AccessLevel == 1 && userRole.Role.DepartmentId == 4)
-                    leadQuery = leadQuery.Where(x => x.Lead.CreatedBy == userRole.UserId);
+                if (isCareExec)
+                    leadQuery = leadQuery.Where(x => x.Lead.CreatedBy == userRole!.UserId);
 
-                if (userRole?.Role.AccessLevel == 1 && userRole.Role.DepartmentId == 2)
+                if (leadBranchUsers != null)
+                    leadQuery = leadQuery.Where(x => leadBranchUsers.Contains(x.Lead.CreatedBy) || (x.Assign != null && x.Assign.AssignTo != null && leadBranchUsers.Contains(x.Assign.AssignTo.Value)));
+
+                if (isSeller)
                     // A lead whose follow-up deadline was missed is taken off the seller's panel.
                     leadQuery = leadQuery.Where(x => x.Assign != null && x.Assign.AssignTo == userRole.UserId
                         && !db.LeadFollowUpSla
@@ -218,23 +235,21 @@ public class MasterDataCacheService
                 .AsNoTracking()
                 .Where(p => p.isCompleted == false);
 
-            var productQuery = db.ProductBasicInfo
+            // Same visibility as the product list (ProductRepository): data scope of manage_product.
+            var productAccess = await RowAccess.ForAsync(db, userRole!, AccessKeys.ManageProduct, AccessKeys.PoolDataCollector);
+            var productQuery = productAccess.ApplyToProducts(db.ProductBasicInfo
                 .Include(p => p.ProductOnboardActivities)
-                .AsQueryable();
+                .AsQueryable());
 
-            if (userRole?.Role.AccessLevel == 1 && userRole?.Role?.DepartmentId == 3)
+            if (productAccess.Purposes != null)
             {
-                productQuery = productQuery.Where(p => p.DcId == userRole.UserId);
+                var productLines = productAccess.Purposes.ToList();
+                productFollowUpsQuery = productFollowUpsQuery.Where(f => f.Product != null && productLines.Contains(f.Product.Purpose));
             }
-            else if (userRole?.Role.AccessLevel == 2 && userRole?.Role?.DepartmentId == 3)
-            {
-                productFollowUpsQuery = productFollowUpsQuery.Where(l => l.CreatedBy == userRole.UserId);
-                productQuery = productQuery.Where(p => p.ProductPersonId == userRole.UserId);
-            }
-            else if (userRole?.Role.AccessLevel == 3 && userRole?.Role?.DepartmentId == 3)
-            {
-                productQuery = productQuery.Where(p => p.BranchId == userRole.BranchId);
-            }
+
+            // Product persons (own scope, not data collectors) see only the follow-ups they created.
+            if (productAccess.IsOwn && !productAccess.InPool)
+                productFollowUpsQuery = productFollowUpsQuery.Where(l => l.CreatedBy == userRole!.UserId);
 
             var totalProduct = productQuery.Where(p =>
                         p.ProductOnboardActivities

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Entity.Website;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers.WebsiteManagement
 {
@@ -14,6 +15,7 @@ namespace ProBix.Controllers.WebsiteManagement
     [ApiController]
     [Authorize]
     [Route("api/website-texts")]
+    [PermissionCheckedInCode("each action checks its content key in the controller / workflow service")]
     public class WebsiteTextsController : ControllerBase
     {
         /// The screen is opened from several menus (one per website group, each with its own key); any of them grants access.

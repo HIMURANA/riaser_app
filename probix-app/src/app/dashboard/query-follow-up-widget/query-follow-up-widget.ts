@@ -19,7 +19,7 @@ import {
 } from '@/lead-management/models/ad-query.model';
 import { DepartmentEnum } from '@/shared/constants/util.constant';
 import { AdQueryService } from '@/lead-management/services/ad-query.service';
-import { ContentKeyEnum, PermissionEnum } from '@/core/models/permission.model';
+import { ContentKeyEnum, PermissionEnum, AccessKeyEnum } from '@/core/models/permission.model';
 import { MenuStore } from '@/store/user/menu.store';
 import { UserRoleStore } from '@/store/user/user-role.store';
 import { UsersStore } from '@/store/user/users.store';
@@ -345,7 +345,7 @@ export class QueryFollowUpWidget implements OnInit, OnDestroy {
     salesPeople = computed(() =>
         this.usersStore
             .users()
-            .filter((u: any) => u.user?.isActive !== false && u.roles?.some((r: any) => r.role?.departmentId == DepartmentEnum.Sales))
+            .filter((u: any) => u.user?.isActive !== false && u.roles?.some((r: any) => this.menuStore.roleInPool(r?.roleId, AccessKeyEnum.PoolSalesAdvisor)))
             .map((u: any) => ({ label: u.user.name, value: u.user.id }))
     );
 

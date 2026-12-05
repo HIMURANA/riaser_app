@@ -15,7 +15,7 @@ namespace ProBix.Entity.Auth
         public int Id { get; set; }
 
         [Required]
-        [Column("phone", TypeName = "varchar(100)")]
+        [Column("phone")]
         [MaxLength(100)]
         public string? Phone { get; set; }
 

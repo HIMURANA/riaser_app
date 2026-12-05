@@ -22,6 +22,7 @@ namespace ProBix.Controllers
     /// </summary>
     [ApiController]
     [Route("iclock")]
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous] // public by design: called by an external service (signature/token checked inside), not by a logged-in user
     public class IClockController : ControllerBase
     {
         private readonly AppDbContext _db;

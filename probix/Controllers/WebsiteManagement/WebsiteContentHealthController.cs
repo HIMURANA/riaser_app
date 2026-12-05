@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProBix.Data;
 using ProBix.Service;
+using ProBix.Service.Access;
 
 namespace ProBix.Controllers.WebsiteManagement
 {
@@ -30,6 +31,7 @@ namespace ProBix.Controllers.WebsiteManagement
 
         /// GET api/website-content-health
         [HttpGet]
+        [PermissionCheckedInCode("checked in the action")]
         public async Task<IActionResult> Get()
         {
             var allowed = false;
